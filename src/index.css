@@ -1,0 +1,172 @@
+/* ============================================================
+   Life Solution — Design System
+   Professional advisor-facing desktop UI
+   ============================================================ */
+
+:root {
+  /* Brand */
+  --navy-900: #0A1F44;
+  --navy-800: #12294F;
+  --navy-700: #1B3A6B;
+  --primary:  #0B5FFF;
+  --primary-dark: #0847C4;
+  --primary-soft: #E8F0FF;
+
+  /* Accents */
+  --gold:     #C9972B;
+  --gold-soft:#FBF3E0;
+  --danger:   #D64545;
+  --danger-soft:#FDECEC;
+  --success:  #1F9D64;
+  --success-soft:#E7F6EE;
+
+  /* Neutrals */
+  --ink:      #10192B;
+  --ink-2:    #44506A;
+  --ink-3:    #7A869F;
+  --line:     #E4E9F2;
+  --line-2:   #F0F3F9;
+  --surface:  #FFFFFF;
+  --canvas:   #F5F7FB;
+
+  /* Elevation */
+  --sh-sm: 0 1px 2px rgba(16,25,43,.06), 0 1px 3px rgba(16,25,43,.04);
+  --sh-md: 0 4px 12px rgba(16,25,43,.06), 0 2px 4px rgba(16,25,43,.04);
+  --sh-lg: 0 12px 32px rgba(16,25,43,.10), 0 4px 8px rgba(16,25,43,.04);
+  --sh-xl: 0 24px 64px rgba(16,25,43,.14);
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+
+  --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  --font-si: 'Noto Sans Sinhala', 'Iskoola Pota', 'Segoe UI', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+/* The content area does the scrolling, not the document — keeps the
+   top bar pinned and stops the whole page sliding under it. */
+body { overflow: hidden; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Sinhala text renders with a taller line box */
+[lang="si"], .si { font-family: var(--font-si); line-height: 1.75; }
+
+h1, h2, h3, h4, .display { font-family: var(--font-display); letter-spacing: -.02em; color: var(--ink); }
+h1 { font-size: 2rem; font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 1.15rem; font-weight: 650; }
+
+/* ---------- App shell ---------- */
+.app-shell { height: 100%; display: flex; flex-direction: column; background: var(--canvas); }
+
+.topbar {
+  height: 64px; flex: 0 0 64px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  box-shadow: var(--sh-sm);
+  position: sticky; top: 0; z-index: 50;
+}
+
+.brand { display: flex; align-items: center; gap: 11px; font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; color: var(--navy-900); letter-spacing: -.02em; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--navy-700) 100%);
+  display: grid; place-items: center; color: #fff;
+  box-shadow: 0 4px 10px rgba(11,95,255,.28);
+}
+.brand-sub { font-family: var(--font-ui); font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); display: block; margin-top: -3px; }
+
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-link {
+  padding: 8px 14px; border-radius: var(--r-sm); text-decoration: none;
+  color: var(--ink-2); font-weight: 550; font-size: .875rem; transition: all .15s;
+}
+.nav-link:hover { background: var(--line-2); color: var(--ink); }
+.nav-link.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 650; }
+
+.app-main { flex: 1 1 auto; min-height: 0; padding: 32px; overflow-y: auto; overflow-x: hidden; }
+
+/* ---------- Language switch ---------- */
+.lang-switch { display: inline-flex; background: var(--line-2); border-radius: 999px; padding: 3px; gap: 2px; }
+.lang-switch button {
+  border: none; background: transparent; cursor: pointer;
+  padding: 5px 13px; border-radius: 999px; font-size: .76rem; font-weight: 650;
+  color: var(--ink-3); font-family: inherit; transition: all .15s;
+}
+.lang-switch button.on { background: var(--surface); color: var(--primary-dark); box-shadow: var(--sh-sm); }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--sh-md);
+}
+.card-pad { padding: 28px; }
+
+.section-label {
+  font-size: .7rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px solid transparent; border-radius: var(--r-md);
+  padding: 12px 22px; font-family: inherit; font-size: .92rem; font-weight: 650;
+  cursor: pointer; transition: all .16s ease; white-space: nowrap;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(11,95,255,.24); }
+.btn-primary:not(:disabled):hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(11,95,255,.32); }
+.btn-ghost { background: var(--surface); color: var(--ink-2); border-color: var(--line); }
+.btn-ghost:hover { background: var(--line-2); color: var(--ink); }
+.btn-dark { background: var(--navy-900); color: #fff; }
+.btn-dark:hover { background: var(--navy-800); }
+.btn-lg { padding: 15px 30px; font-size: 1rem; }
+
+/* ---------- Inputs ---------- */
+.field-label { display: block; font-size: .82rem; font-weight: 600; color: var(--ink-2); margin-bottom: 7px; }
+.input {
+  width: 100%; padding: 13px 15px; font-family: inherit; font-size: .95rem; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
+  transition: border-color .15s, box-shadow .15s; outline: none;
+}
+.input::placeholder { color: var(--ink-3); }
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.input-lg { padding: 16px 18px; font-size: 1.05rem; }
+
+/* ---------- Utility ---------- */
+.muted { color: var(--ink-3); }
+.row { display: flex; align-items: center; }
+.gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; }
+.center { display: grid; place-items: center; }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #C9D2E3; border-radius: 8px; border: 3px solid var(--canvas); }
+::-webkit-scrollbar-thumb:hover { background: #A9B6CE; }
+
+/* Electron: no text selection chrome on UI, but allow it in report */
+.no-select { user-select: none; }
+
+@media print {
+  .topbar, .no-print { display: none !important; }
+  html, body { height: auto; overflow: visible; }
+  body, .app-shell { background: #fff; height: auto; }
+  .app-main { padding: 0; overflow: visible; height: auto; }
+  .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+}

@@ -1,0 +1,753 @@
+import React from 'react';
+
+/* ============================================================
+   THE SCENE
+   ------------------------------------------------------------
+   Two illustrated worlds the film moves between:
+
+     CinematicScene — the life being built. Sky, hills, ground, the
+                      client's own household, and the things they
+                      are saving for arriving one by one.
+     HospitalScene  — where it ends up if nothing was standing
+                      behind those dreams.
+
+   Everything is SVG. Depth comes from layers that drift at
+   different rates under the camera push, and volume comes from
+   gradient shading rather than flat fills, so it reads closer to
+   an illustration than to a cartoon.
+   ============================================================ */
+
+const SKIN = { hi: '#FBD9BC', mid: '#EFBE97', low: '#D89C72', line: '#B87E58' };
+const HAIR = { dark: '#241C2E', mid: '#33283F', hi: '#4A3A57' };
+
+/* ---------- shared paint ---------- */
+
+function SceneDefs() {
+  return (
+    <defs>
+      <linearGradient id="sky-day" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#8FBEF0" />
+        <stop offset="38%" stopColor="#C6DDF7" />
+        <stop offset="72%" stopColor="#E8EEF9" />
+        <stop offset="100%" stopColor="#FBF0DC" />
+      </linearGradient>
+      <linearGradient id="sky-dusk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#070B16" />
+        <stop offset="50%" stopColor="#131C31" />
+        <stop offset="100%" stopColor="#1E293B" />
+      </linearGradient>
+
+      <radialGradient id="sun" cx="50%" cy="50%">
+        <stop offset="0%" stopColor="#FFFDF2" stopOpacity=".98" />
+        <stop offset="38%" stopColor="#FDE9A8" stopOpacity=".5" />
+        <stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
+      </radialGradient>
+
+      <linearGradient id="hill-far" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#A9C3E8" />
+        <stop offset="100%" stopColor="#CFDDF2" />
+      </linearGradient>
+      <linearGradient id="hill-mid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#8FB894" />
+        <stop offset="100%" stopColor="#B7D2B4" />
+      </linearGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#CFE0C8" />
+        <stop offset="45%" stopColor="#DCE9D6" />
+        <stop offset="100%" stopColor="#C9DCC4" />
+      </linearGradient>
+
+      <linearGradient id="skin" x1="0.2" y1="0" x2="0.9" y2="1">
+        <stop offset="0%" stopColor={SKIN.hi} />
+        <stop offset="55%" stopColor={SKIN.mid} />
+        <stop offset="100%" stopColor={SKIN.low} />
+      </linearGradient>
+      <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor={HAIR.hi} />
+        <stop offset="45%" stopColor={HAIR.mid} />
+        <stop offset="100%" stopColor={HAIR.dark} />
+      </linearGradient>
+
+      {/* car paint: a curved highlight across the flank */}
+      <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#FFD98A" />
+        <stop offset="30%" stopColor="#F2A93B" />
+        <stop offset="62%" stopColor="#DE8E1E" />
+        <stop offset="100%" stopColor="#B5730F" />
+      </linearGradient>
+      <linearGradient id="windshield" x1="0" y1="0" x2="0.7" y2="1">
+        <stop offset="0%" stopColor="#F0F7FF" />
+        <stop offset="42%" stopColor="#A9C9EC" />
+        <stop offset="100%" stopColor="#6E93BC" />
+      </linearGradient>
+      <radialGradient id="alloy" cx="42%" cy="38%">
+        <stop offset="0%" stopColor="#F1F5F9" />
+        <stop offset="65%" stopColor="#B6C0CE" />
+        <stop offset="100%" stopColor="#7C8899" />
+      </radialGradient>
+      <radialGradient id="headlamp" cx="50%" cy="50%">
+        <stop offset="0%" stopColor="#FFFDF0" />
+        <stop offset="100%" stopColor="#FDE68A" stopOpacity=".08" />
+      </radialGradient>
+
+      <linearGradient id="wall" x1="0" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" stopColor="#FDFEFF" />
+        <stop offset="60%" stopColor="#EDF1F9" />
+        <stop offset="100%" stopColor="#DCE3F0" />
+      </linearGradient>
+      <linearGradient id="roof" x1="0" y1="0" x2="0.6" y2="1">
+        <stop offset="0%" stopColor="#9F73E8" />
+        <stop offset="55%" stopColor="#7C3AED" />
+        <stop offset="100%" stopColor="#5B21B6" />
+      </linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#EAF3FF" />
+        <stop offset="48%" stopColor="#9DC4EE" />
+        <stop offset="100%" stopColor="#7FA7D4" />
+      </linearGradient>
+
+      {/* hospital */}
+      <linearGradient id="ward" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#132033" />
+        <stop offset="100%" stopColor="#0B1220" />
+      </linearGradient>
+      <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F1F5FB" />
+        <stop offset="100%" stopColor="#C9D6E6" />
+      </linearGradient>
+      <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#94A3B8" />
+        <stop offset="45%" stopColor="#E2E8F0" />
+        <stop offset="100%" stopColor="#7C8899" />
+      </linearGradient>
+
+      {/* soft top-lit shading, which is what gives the figures their
+          moulded, three-dimensional toon look */}
+      <radialGradient id="skin3d" cx="36%" cy="28%">
+        <stop offset="0%" stopColor="#FFE6CE" />
+        <stop offset="58%" stopColor="#F6C79F" />
+        <stop offset="100%" stopColor="#DCA378" />
+      </radialGradient>
+      <radialGradient id="hair3d" cx="34%" cy="24%">
+        <stop offset="0%" stopColor="#6B4A38" />
+        <stop offset="55%" stopColor="#4E3427" />
+        <stop offset="100%" stopColor="#33211A" />
+      </radialGradient>
+      <linearGradient id="sole" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#FFFFFF" />
+        <stop offset="100%" stopColor="#DDE3EC" />
+      </linearGradient>
+
+      <radialGradient id="contact" cx="50%" cy="50%">
+        <stop offset="0%" stopColor="#0F172A" stopOpacity=".32" />
+        <stop offset="70%" stopColor="#0F172A" stopOpacity=".08" />
+        <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+  );
+}
+
+/* ---------- face ---------- */
+
+function Face({ mood, long, eyesClosed = false }) {
+  const closed = eyesClosed || mood === 'happy';
+  return (
+    <g>
+      {/* ears */}
+      <ellipse cx="-24" cy="2" rx="4.6" ry="6.4" fill="#F2C39A" />
+      <ellipse cx="24" cy="2" rx="4.6" ry="6.4" fill="#F2C39A" />
+
+      {/* a big rounded head, lit from the upper left */}
+      <ellipse cx="0" cy="-2" rx="24.5" ry="25.5" fill="url(#skin3d)" />
+      <ellipse cx="-8" cy="-10" rx="11" ry="9" fill="#FFF0DE" opacity=".38" />
+
+      {/* hair */}
+      {long ? (
+        <>
+          {/* ponytail behind the head */}
+          <path d="M20 -12 C34 -14 40 0 37 16 C35 28 28 33 22 30 C28 20 28 2 20 -6 Z" fill="url(#hair3d)" />
+          <circle cx="23" cy="-13" r="5.2" fill="#E14D5A" />
+          <circle cx="21.6" cy="-14.4" r="1.7" fill="#FF8A93" opacity=".8" />
+          {/* fringe and crown */}
+          <path d="M-25 -3 C-26 -23 -14 -31 0 -31 C14 -31 26 -23 25 -3 C22 -15 13 -20 0 -20 C-13 -20 -22 -15 -25 -3 Z" fill="url(#hair3d)" />
+          <path d="M-25 -3 C-27 -16 -19 -25 -8 -27 C-14 -20 -17 -12 -18 -3 Z" fill="#7A5540" opacity=".55" />
+          <path d="M-22 -12 C-14 -22 4 -25 14 -18" stroke="#8C6249" strokeWidth="2" fill="none" opacity=".55" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          {/* short hair with a swept fringe */}
+          <path d="M-25 -4 C-26 -24 -14 -32 0 -32 C14 -32 26 -24 25 -4 C21 -17 12 -22 0 -22 C-12 -22 -21 -17 -25 -4 Z" fill="url(#hair3d)" />
+          <path d="M-24 -8 C-20 -24 -6 -30 10 -27 C-2 -22 -12 -16 -18 -5 Z" fill="#7A5540" opacity=".5" />
+          <path d="M-16 -20 C-6 -27 8 -27 17 -20" stroke="#8C6249" strokeWidth="2.2" fill="none" opacity=".6" strokeLinecap="round" />
+        </>
+      )}
+
+      {/* brows */}
+      <path d={mood === 'sad' ? 'M-15 -10 Q-9 -5.5 -3 -8' : 'M-15 -11.5 Q-9 -15.5 -3 -11.5'}
+        stroke="#4A3226" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <path d={mood === 'sad' ? 'M3 -8 Q9 -5.5 15 -10' : 'M3 -11.5 Q9 -15.5 15 -11.5'}
+        stroke="#4A3226" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+
+      {/* big friendly eyes */}
+      {closed ? (
+        <>
+          <path d="M-14 -1 Q-8.5 -6.5 -3 -1" stroke="#3A2A22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d="M3 -1 Q8.5 -6.5 14 -1" stroke="#3A2A22" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <ellipse cx="-8.5" cy="-1" rx="5.4" ry={mood === 'sad' ? 5.2 : 6.2} fill="#FFFFFF" />
+          <ellipse cx="8.5" cy="-1" rx="5.4" ry={mood === 'sad' ? 5.2 : 6.2} fill="#FFFFFF" />
+          <ellipse cx="-8.2" cy="0" rx="4" ry={mood === 'sad' ? 4 : 4.8} fill="#5A3A22" />
+          <ellipse cx="8.8" cy="0" rx="4" ry={mood === 'sad' ? 4 : 4.8} fill="#5A3A22" />
+          <circle cx="-8.2" cy="0.4" r="2.3" fill="#231610" />
+          <circle cx="8.8" cy="0.4" r="2.3" fill="#231610" />
+          <circle cx="-6.6" cy="-2.4" r="1.7" fill="#fff" />
+          <circle cx="10.4" cy="-2.4" r="1.7" fill="#fff" />
+          <circle cx="-9.8" cy="2.6" r=".9" fill="#fff" opacity=".65" />
+          <circle cx="7.2" cy="2.6" r=".9" fill="#fff" opacity=".65" />
+          {/* lash line */}
+          <path d="M-14 -2.6 q5.5 -5 11 0" stroke="#3A2A22" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <path d="M3 -2.6 q5.5 -5 11 0" stroke="#3A2A22" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        </>
+      )}
+
+      {/* nose */}
+      <ellipse cx="0" cy="7" rx="2" ry="1.5" fill="#DCA378" opacity=".75" />
+
+      {/* cheeks */}
+      <ellipse cx="-15" cy="8" rx="4.8" ry="3.2" fill="#F58C87" opacity={mood === 'sad' ? '.28' : '.42'} />
+      <ellipse cx="15" cy="8" rx="4.8" ry="3.2" fill="#F58C87" opacity={mood === 'sad' ? '.28' : '.42'} />
+
+      {/* mouth */}
+      {mood === 'happy' && (
+        <>
+          <path d="M-8 12 Q0 20 8 12 Z" fill="#8E4038" />
+          <path d="M-6 12.6 Q0 15.4 6 12.6 Z" fill="#fff" />
+        </>
+      )}
+      {mood === 'neutral' && <path d="M-6 13 Q0 16 6 13" stroke="#8E4038" strokeWidth="2.2" fill="none" strokeLinecap="round" />}
+      {mood === 'sad' && (
+        <>
+          <path d="M-6 16 Q0 11 6 16" stroke="#8E4038" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <path d="M-12.5 4 q-1.7 5.4 0 8 q1.7-2.6 0-8 Z" fill="#8FD6F2" opacity=".92" />
+        </>
+      )}
+    </g>
+  );
+}
+
+/* ---------- figures ---------- */
+
+/* Proportions are closer to life than to a cartoon: the head is about
+   a seventh of the body, shoulders are wider than the waist, and the
+   limbs taper towards the wrist. */
+/* Toon proportions: a large rounded head, a short soft body and
+   chunky limbs, shaded from the upper left so everything reads as
+   moulded rather than flat. */
+function Sneaker({ x, y, flip = false, colour = '#E9EDF3' }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
+      <path d="M-8 -7 q9 -3 15 1 q4 2 4 6 h-27 q0 -5 8 -7 Z" fill={colour} />
+      <path d="M-12 0 h23 a3.5 3.5 0 0 1 0 7 h-23 a3.5 3.5 0 0 1 0 -7 Z" fill="url(#sole)" />
+      <path d="M-4 -6 l3 6 M1 -7 l3 7" stroke="#fff" strokeWidth="1.4" opacity=".85" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Person({ x = 0, mood = 'neutral', shirt = '#5AA9E6', shirtDark = '#3E86C4', long = false, scale = 1, dress = false }) {
+  const armsUp = mood === 'happy';
+  const trousers = long ? '#F2842B' : '#4A6FA5';
+  const trousersDark = long ? '#CC6A16' : '#3A5883';
+  const shoe = long ? '#F05A5A' : '#E9EDF3';
+
+  return (
+    <g transform={`translate(${x} 0) scale(${scale})`}>
+      <ellipse cx="0" cy="128" rx="36" ry="7.5" fill="url(#contact)" />
+
+      {/* legs */}
+      {dress || long ? (
+        <>
+          <path d="M-11 74 q-2 22 -1 40 l11 0 q1 -20 2 -40 Z" fill={trousers} />
+          <path d="M11 74 q2 22 1 40 l-11 0 q-1 -20 -2 -40 Z" fill={trousersDark} />
+          <path d="M-10 92 q-1 12 -1 22 l10 0 q1 -12 1 -22 Z" fill="#F2C39A" />
+          <path d="M10 92 q1 12 1 22 l-10 0 q-1 -12 -1 -22 Z" fill="#E8B48C" />
+        </>
+      ) : (
+        <>
+          <path d="M-12 72 q-3 26 -2 46 l13 0 q1 -24 2 -46 Z" fill={trousers} />
+          <path d="M12 72 q3 26 2 46 l-13 0 q-1 -24 -2 -46 Z" fill={trousersDark} />
+          {/* turn-ups, like the reference */}
+          <path d="M-14 110 h13 v6 h-13 Z" fill="#6C8FC0" />
+          <path d="M1 110 h13 v6 h-13 Z" fill="#5A7BAC" />
+        </>
+      )}
+      <Sneaker x={-8} y={116} colour={shoe} />
+      <Sneaker x={8} y={116} flip colour={shoe} />
+
+      {/* body — soft and rounded */}
+      <path d="M-20 34 q-4 12 -3 26 q1 14 3 20 q10 5 20 5 q10 0 20 -5 q2 -6 3 -20 q1 -14 -3 -26 q-8 -7 -20 -7 q-12 0 -20 7 Z" fill={shirt} />
+      <path d="M6 28 q9 2 14 6 q4 12 3 26 q-1 14 -3 20 q-8 4 -16 5 Z" fill={shirtDark} opacity=".45" />
+      <path d="M-16 34 q7 -5 16 -5 q9 0 16 5 q1 4 1 6 q-8 -5 -17 -5 q-9 0 -17 5 Z" fill="#fff" opacity=".2" />
+
+      {!dress && !long && (
+        <>
+          {/* button placket and pocket, as on the reference shirt */}
+          <path d="M0 30 L0 82" stroke={shirtDark} strokeWidth="1.6" opacity=".7" />
+          {[44, 56, 68].map((cy) => <circle key={cy} cx="0" cy={cy} r="1.7" fill="#fff" opacity=".9" />)}
+          <rect x="-16" y="44" width="10" height="9" rx="1.6" fill={shirtDark} opacity=".35" />
+          <path d="M-22 34 q6 4 8 10" stroke={shirtDark} strokeWidth="1.6" fill="none" opacity=".5" />
+          <path d="M22 34 q-6 4 -8 10" stroke={shirtDark} strokeWidth="1.6" fill="none" opacity=".5" />
+        </>
+      )}
+
+      {/* arms */}
+      <path d={armsUp ? 'M-19 38 q-16 -10 -21 -26' : 'M-19 40 q-12 14 -14 30'}
+        stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
+      <path d={armsUp ? 'M19 38 q16 -10 21 -26' : 'M19 40 q12 14 14 30'}
+        stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
+      {/* forearms in skin, so the sleeve reads as short */}
+      <path d={armsUp ? 'M-36 0 q-3 -6 -4 -12' : 'M-32 58 q-1 7 -1 12'}
+        stroke="#F2C39A" strokeWidth="10" fill="none" strokeLinecap="round" />
+      <path d={armsUp ? 'M36 0 q3 -6 4 -12' : 'M32 58 q1 7 1 12'}
+        stroke="#F2C39A" strokeWidth="10" fill="none" strokeLinecap="round" />
+      <circle cx={armsUp ? -40 : -33} cy={armsUp ? -14 : 72} r="6.4" fill="url(#skin3d)" />
+      <circle cx={armsUp ? 40 : 33} cy={armsUp ? -14 : 72} r="6.4" fill="url(#skin3d)" />
+
+      {/* neck */}
+      <path d="M-6 14 h12 v14 q-6 4 -12 0 Z" fill="#E8B48C" />
+      <g transform="translate(0 -6)"><Face mood={mood} long={long} /></g>
+    </g>
+  );
+}
+
+function Child({ x = 0, mood = 'neutral', shirt = '#59C08A', shirtDark = '#3E9A6B', long = false }) {
+  return (
+    <g transform={`translate(${x} 46) scale(.62)`}>
+      <ellipse cx="0" cy="128" rx="32" ry="7" fill="url(#contact)" />
+      <path d="M-11 74 q-3 24 -2 44 l12 0 q1 -22 2 -44 Z" fill={long ? '#F2842B' : '#4A6FA5'} />
+      <path d="M11 74 q3 24 2 44 l-12 0 q-1 -22 -2 -44 Z" fill={long ? '#CC6A16' : '#3A5883'} />
+      <Sneaker x={-7} y={116} colour={long ? '#F05A5A' : '#E9EDF3'} />
+      <Sneaker x={7} y={116} flip colour={long ? '#F05A5A' : '#E9EDF3'} />
+      <path d="M-19 34 q-4 12 -3 26 q1 14 3 20 q9 5 19 5 q10 0 19 -5 q2 -6 3 -20 q1 -14 -3 -26 q-8 -7 -19 -7 q-11 0 -19 7 Z" fill={shirt} />
+      <path d="M6 28 q9 2 13 6 q4 12 3 26 q-1 14 -3 20 q-7 4 -15 5 Z" fill={shirtDark} opacity=".42" />
+      <path d="M-18 40 q-11 14 -13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
+      <path d="M18 40 q11 14 13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
+      <path d="M-30 60 q-1 6 -1 10" stroke="#F2C39A" strokeWidth="9" fill="none" strokeLinecap="round" />
+      <path d="M30 60 q1 6 1 10" stroke="#F2C39A" strokeWidth="9" fill="none" strokeLinecap="round" />
+      <circle cx="-31" cy="72" r="5.8" fill="url(#skin3d)" />
+      <circle cx="31" cy="72" r="5.8" fill="url(#skin3d)" />
+      <path d="M-6 14 h12 v14 q-6 4 -12 0 Z" fill="#E8B48C" />
+      <g transform="translate(0 -6)"><Face mood={mood} long={long} /></g>
+    </g>
+  );
+}
+
+/* ---------- the things they are saving for ---------- */
+
+function Prop({ show, children, delay = 0, slideFrom = 0 }) {
+  const hidden = slideFrom ? `translateX(${slideFrom}px) scale(.96)` : 'translateY(14px) scale(.94)';
+  return (
+    <g
+      style={{
+        opacity: show ? 1 : 0,
+        transform: show ? 'translate(0,0) scale(1)' : hidden,
+        transition: `opacity 1.1s ease ${delay}s, transform 1.4s cubic-bezier(.22,1,.36,1) ${delay}s`,
+        transformOrigin: 'center bottom',
+      }}
+    >
+      {children}
+    </g>
+  );
+}
+
+/** A sedan in profile: curved roofline, greenhouse, alloys, reflections. */
+export function Car({ scale = 1, headlights = false, wheels = true }) {
+  const wheel = (cx) => (
+    <g className={wheels ? 'scene-wheel' : undefined} style={{ transformOrigin: `${cx}px 61px` }}>
+      <circle cx={cx} cy="61" r="13.5" fill="#181F2E" />
+      <circle cx={cx} cy="61" r="7.6" fill="url(#alloy)" />
+      {[0, 60, 120, 180, 240, 300].map((deg) => (
+        <rect key={deg} x={cx - 0.9} y="54" width="1.8" height="14" rx=".9" fill="#8894A6" transform={`rotate(${deg} ${cx} 61)`} />
+      ))}
+      <circle cx={cx} cy="61" r="2.2" fill="#E2E8F0" />
+    </g>
+  );
+
+  return (
+    <g transform={`scale(${scale})`}>
+      <ellipse cx="60" cy="70" rx="66" ry="7.5" fill="url(#contact)" />
+
+      <path d="M2 52 C2 42 6 37 14 35 L28 32 C36 22 46 16 60 15 C74 14 86 18 96 27 L110 31 C116 33 118 38 118 46 L118 56 C118 60 115 62 111 62 L9 62 C5 62 2 59 2 55 Z"
+        fill="url(#paint)" />
+      <path d="M8 44 C30 39 90 39 114 45 L114 49 C90 43 30 43 8 48 Z" fill="#fff" opacity=".3" />
+      <path d="M2 56 L118 56 L118 58 C118 60 115 62 111 62 L9 62 C5 62 2 59 2 56 Z" fill="#8A5709" opacity=".55" />
+
+      <path d="M32 32 C39 24 47 19 58 18 L58 33 Z" fill="url(#windshield)" />
+      <path d="M62 18 C72 18 82 22 90 29 L62 33 Z" fill="url(#windshield)" />
+      <path d="M34 31 C40 25 47 21 55 20 L55 24 C48 25 41 28 37 32 Z" fill="#fff" opacity=".45" />
+      <path d="M58 18 L58 33 M62 18 L62 33" stroke="#8A5709" strokeWidth="1.4" opacity=".6" />
+
+      <path d="M58 33 L58 56" stroke="#A96C0D" strokeWidth="1.2" opacity=".6" />
+      <path d="M30 36 L30 56" stroke="#A96C0D" strokeWidth="1" opacity=".4" />
+      <rect x="46" y="41" width="9" height="2.6" rx="1.3" fill="#8A5709" opacity=".65" />
+      <rect x="70" y="41" width="9" height="2.6" rx="1.3" fill="#8A5709" opacity=".65" />
+
+      <path d="M112 38 q7 3 6 9 l-8 0 Z" fill="#FFF6D8" />
+      {headlights && <ellipse cx="132" cy="45" rx="42" ry="15" fill="url(#headlamp)" />}
+      <path d="M6 39 q-5 3 -4 8 l7 0 Z" fill="#F87171" />
+
+      {wheel(32)}
+      {wheel(92)}
+      <path d="M18.5 61 a13.5 13.5 0 0 1 27 0" fill="none" stroke="#A96C0D" strokeWidth="2" opacity=".5" />
+      <path d="M78.5 61 a13.5 13.5 0 0 1 27 0" fill="none" stroke="#A96C0D" strokeWidth="2" opacity=".5" />
+    </g>
+  );
+}
+
+function CarProp({ show }) {
+  return (
+    <Prop show={show} delay={.1} slideFrom={110}>
+      <g transform="translate(180 52) scale(.86)"><Car /></g>
+    </Prop>
+  );
+}
+
+function House({ show }) {
+  return (
+    <Prop show={show}>
+      <g transform="translate(-58 -18)">
+        <ellipse cx="62" cy="150" rx="86" ry="10" fill="url(#contact)" />
+        <path d="M14 56 L14 148 L110 148 L110 56 Z" fill="url(#wall)" />
+        <path d="M86 56 L110 56 L110 148 L86 148 Z" fill="#C9D5E8" opacity=".5" />
+        <path d="M0 60 L62 12 L124 60 L116 67 L62 24 L8 67 Z" fill="url(#roof)" />
+        <path d="M62 12 L124 60 L116 67 L62 24 Z" fill="#4C1D95" opacity=".45" />
+        {[0, 1, 2].map((i) => (
+          <path key={i} d={`M${10 + i * 4} ${63 - i * 5} L62 ${21 - i * 5} L${114 - i * 4} ${63 - i * 5}`}
+            stroke="#EDE9FE" strokeWidth="1" fill="none" opacity=".22" />
+        ))}
+        <path d="M92 30 L104 30 L104 44 L92 35 Z" fill="#6D28D9" />
+        <rect x="48" y="104" width="28" height="44" rx="2" fill="#5B21B6" />
+        <rect x="52" y="108" width="20" height="17" rx="1.5" fill="#7C3AED" opacity=".55" />
+        <circle cx="70" cy="128" r="1.9" fill="#FDE68A" />
+        <rect x="43" y="146" width="38" height="5" rx="2" fill="#D3DCEC" />
+        {[[22, 72], [82, 72], [22, 110]].map(([wx, wy], i) => (
+          <g key={i}>
+            <rect x={wx} y={wy} width="24" height="22" rx="2" fill="url(#glass)" stroke="#fff" strokeWidth="2.4" />
+            <path d={`M${wx + 2} ${wy + 20} L${wx + 20} ${wy + 2}`} stroke="#fff" strokeWidth="2.4" opacity=".5" />
+            <path d={`M${wx + 12} ${wy} L${wx + 12} ${wy + 22}`} stroke="#fff" strokeWidth="1.6" opacity=".85" />
+          </g>
+        ))}
+        <path d="M4 148 q12 -14 24 0 Z" fill="#7FB98A" />
+        <circle cx="120" cy="134" r="14" fill="#77B383" />
+        <rect x="118" y="134" width="4" height="15" fill="#8B6A4A" />
+      </g>
+    </Prop>
+  );
+}
+
+function GradCap({ show }) {
+  return (
+    <Prop show={show} delay={.05}>
+      <g transform="translate(112 -126)">
+        <path d="M0 17 L40 0 L80 17 L40 34 Z" fill="#3B1E78" />
+        <path d="M40 0 L80 17 L40 34 Z" fill="#2A1258" />
+        <path d="M12 24 L12 44 Q40 58 68 44 L68 24" fill="none" stroke="#4C1D95" strokeWidth="5.5" />
+        <path d="M80 17 L80 44" stroke="#F59E0B" strokeWidth="3.6" strokeLinecap="round" />
+        <circle cx="80" cy="47" r="5.4" fill="#F59E0B" />
+        <path d="M18 42 q22 10 44 0" stroke="#fff" strokeWidth="2" opacity=".28" fill="none" />
+      </g>
+    </Prop>
+  );
+}
+
+function PlaneProp({ show }) {
+  return (
+    <Prop show={show} delay={.15}>
+      <g transform="translate(-330 -196)">
+        <path d="M0 22 C42 14 74 9 100 5 L118 -9 L127 0 L114 15 L127 31 L118 40 L98 27 C72 25 38 25 0 28 Z"
+          fill="#F2F7FF" stroke="#AEC3E0" strokeWidth="1.4" />
+        <path d="M30 26 L15 50 L26 50 L47 28 Z" fill="#D3E2F5" />
+        <path d="M0 22 C42 14 74 9 100 5 L100 9 C74 13 42 19 0 26 Z" fill="#C9DAF0" opacity=".7" />
+        {[66, 78, 90].map((cx) => <circle key={cx} cx={cx} cy="16" r="2.2" fill="#8FB6E2" />)}
+        <path d="M-74 26 q36 -5 74 -4" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".7" fill="none" />
+        <path d="M-128 28 q44 -7 60 -4" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".35" fill="none" />
+      </g>
+    </Prop>
+  );
+}
+
+/* ---------- background ---------- */
+
+function Birds() {
+  const bird = (k) => (
+    <path key={k} d="M0 0 q5 -5 10 0 q5 -5 10 0" fill="none" stroke="#54658A" strokeWidth="1.7" strokeLinecap="round" />
+  );
+  return (
+    <g className="scene-birds" opacity=".6">
+      <g transform="translate(-140 -246) scale(.9)">{bird(1)}</g>
+      <g transform="translate(-104 -230) scale(.72)">{bird(2)}</g>
+      <g transform="translate(-118 -212) scale(.6)">{bird(3)}</g>
+    </g>
+  );
+}
+
+function Tree({ x, y, s: sc = 1, dark }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${sc})`} className="scene-tree">
+      <path d="M-3.5 0 C-3 -14 -4 -24 -2.5 -36 L2.5 -36 C4 -24 3 -14 3.5 0 Z" fill="#7A5B3E" />
+      <path d="M-2 -22 L-9 -30" stroke="#7A5B3E" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M2 -26 L9 -33" stroke="#7A5B3E" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="0" cy="-46" r="21" fill={dark ? '#25392C' : '#6DAE7C'} />
+      <circle cx="-14" cy="-37" r="14" fill={dark ? '#203226' : '#5F9E6F'} />
+      <circle cx="14" cy="-38" r="15" fill={dark ? '#2B4433' : '#79BC88'} />
+      <circle cx="-2" cy="-58" r="13" fill={dark ? '#2F4B37' : '#86C795'} />
+      <circle cx="9" cy="-52" r="9" fill={dark ? '#345239' : '#93D2A0'} opacity=".85" />
+    </g>
+  );
+}
+
+function Rain({ on }) {
+  if (!on) return null;
+  const drops = Array.from({ length: 52 }, (_, i) => ({
+    x: -420 + (i * 33) % 840,
+    d: (i % 8) * 0.24,
+    l: 12 + (i % 4) * 7,
+  }));
+  return (
+    <g className="scene-rain" opacity=".45">
+      {drops.map((r, i) => (
+        <line key={i} x1={r.x} y1="-260" x2={r.x - 6} y2={-260 + r.l}
+          stroke="#8FA2C4" strokeWidth="1.3" strokeLinecap="round"
+          style={{ animationDelay: `${r.d}s` }} />
+      ))}
+    </g>
+  );
+}
+
+function Backdrop({ dark, drift }) {
+  return (
+    <g style={{ transform: `translateX(${drift * -0.25}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
+      <rect x="-900" y="-420" width="1800" height="900" fill={dark ? 'url(#sky-dusk)' : 'url(#sky-day)'} style={{ transition: 'all 1.8s ease' }} />
+
+      <g opacity={dark ? 0 : 1} style={{ transition: 'opacity 1.8s ease' }}>
+        <circle cx="330" cy="-230" r="155" fill="url(#sun)" />
+        <g className="scene-rays" style={{ transformOrigin: '330px -230px' }}>
+          {Array.from({ length: 12 }).map((_, i) => (
+            <rect key={i} x="328" y="-332" width="4" height="32" rx="2" fill="#FDE68A" opacity=".3"
+              transform={`rotate(${i * 30} 330 -230)`} />
+          ))}
+        </g>
+        <circle cx="330" cy="-230" r="33" fill="#FFFDF0" opacity=".95" />
+      </g>
+
+      <g opacity={dark ? .75 : 0} style={{ transition: 'opacity 2.2s ease' }}>
+        {[[-380, -300], [-210, -350], [-60, -270], [120, -330], [280, -290], [430, -350], [-500, -230], [520, -240], [200, -390], [-300, -390]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 2.1 : 1.3} fill="#DCE4F2" />
+        ))}
+      </g>
+
+      <Birds />
+
+      <g opacity={dark ? .1 : .95} style={{ transition: 'opacity 1.8s ease' }}>
+        <g className="scene-cloud a" transform="translate(-420 -250)">
+          <ellipse cx="0" cy="0" rx="54" ry="20" fill="#fff" />
+          <ellipse cx="38" cy="6" rx="38" ry="15" fill="#fff" />
+          <ellipse cx="-34" cy="7" rx="32" ry="13" fill="#fff" />
+          <ellipse cx="4" cy="-8" rx="26" ry="14" fill="#fff" />
+        </g>
+        <g className="scene-cloud b" transform="translate(360 -300) scale(.75)">
+          <ellipse cx="0" cy="0" rx="52" ry="20" fill="#fff" />
+          <ellipse cx="40" cy="6" rx="36" ry="14" fill="#fff" />
+          <ellipse cx="-2" cy="-9" rx="24" ry="13" fill="#fff" />
+        </g>
+        <g className="scene-cloud c" transform="translate(60 -196) scale(.55)">
+          <ellipse cx="0" cy="0" rx="48" ry="18" fill="#fff" />
+          <ellipse cx="34" cy="5" rx="32" ry="13" fill="#fff" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function Hills({ drift }) {
+  return (
+    <>
+      <g style={{ transform: `translateX(${drift * -0.5}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
+        <path d="M-900 130 Q-620 10 -360 96 Q-120 172 120 84 Q380 -12 640 96 Q820 168 900 120 L900 480 L-900 480 Z" fill="url(#hill-far)" />
+      </g>
+      <g style={{ transform: `translateX(${drift * -0.8}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
+        <path d="M-900 190 Q-600 96 -300 168 Q-40 232 260 156 Q560 76 900 176 L900 480 L-900 480 Z" fill="url(#hill-mid)" />
+      </g>
+    </>
+  );
+}
+
+/* ============================================================
+   The life being built
+   ============================================================ */
+
+export default function CinematicScene({
+  mood = 'neutral',
+  household = {},
+  props = {},
+  drift = 0,
+  dark = false,
+  breathing = true,
+  accident = false,
+}) {
+  const { couple = false, children = 0, leadIsFemale = false } = household;
+  const kids = Math.min(Number(children) || 0, 3);
+  const spread = couple ? 52 : 0;
+  const kidStart = spread + 48;
+
+  return (
+    <svg className="scene-svg" viewBox="-366 -232 732 378" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <SceneDefs />
+      <Backdrop dark={dark} drift={drift} />
+      <Hills drift={drift} />
+
+      <g style={{ transform: `translateX(${drift * -1}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
+        <path d="M-900 200 Q0 168 900 200 L900 480 L-900 480 Z" fill="url(#ground)" opacity={dark ? .2 : 1} style={{ transition: 'opacity 1.8s ease' }} />
+
+        <Tree x={-398} y={130} s={1} dark={dark} />
+        <Tree x={330} y={134} s={.85} dark={dark} />
+        <Tree x={92} y={126} s={.55} dark={dark} />
+
+        <g transform="translate(0 8)">
+          <PlaneProp show={props.plane} />
+          <House show={props.house} />
+          <GradCap show={props.graduation} />
+          <CarProp show={props.car} />
+        </g>
+      </g>
+
+      <Rain on={dark} />
+
+      {/* the car that comes out of nowhere */}
+      {accident && (
+        <g className="accident-car">
+          <g transform="translate(0 86) scale(1.05)"><Car headlights /></g>
+        </g>
+      )}
+
+      <g transform="translate(-250 8)">
+        <g className={breathing ? 'scene-cast breathe' : 'scene-cast'}>
+          <Person
+            x={-spread} mood={mood} long={leadIsFemale} dress={leadIsFemale}
+            shirt={leadIsFemale ? '#59C08A' : '#5AA9E6'}
+            shirtDark={leadIsFemale ? '#3E9A6B' : '#3E86C4'}
+          />
+          {couple && (
+            <Person
+              x={spread} mood={mood} long={!leadIsFemale} dress={!leadIsFemale} scale={.97}
+              shirt={leadIsFemale ? '#5AA9E6' : '#59C08A'}
+              shirtDark={leadIsFemale ? '#3E86C4' : '#3E9A6B'}
+            />
+          )}
+          {Array.from({ length: kids }).map((_, i) => (
+            <Child
+              key={i} x={kidStart + i * 44} mood={mood} long={i % 2 === 1}
+              shirt={['#F59E0B', '#10B981', '#06B6D4'][i % 3]}
+              shirtDark={['#C2740B', '#0B7A4E', '#0891B2'][i % 3]}
+            />
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/* ============================================================
+   The hospital
+   ============================================================ */
+
+export function HospitalScene({ flatline = false, household = {} }) {
+  const { couple = false, children = 0 } = household;
+  const kids = Math.min(Number(children) || 0, 2);
+
+  return (
+    <svg className="scene-svg" viewBox="-366 -232 732 378" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <SceneDefs />
+
+      <rect x="-900" y="-420" width="1800" height="900" fill="url(#ward)" />
+      <rect x="-900" y="120" width="1800" height="360" fill="#0E1826" />
+      <path d="M-900 120 L900 120" stroke="#1E2C42" strokeWidth="2" />
+
+      {/* window onto the night */}
+      <g opacity=".55">
+        <rect x="-370" y="-170" width="150" height="120" rx="6" fill="#101B2E" stroke="#22314A" strokeWidth="3" />
+        <path d="M-295 -170 L-295 -50 M-370 -110 L-220 -110" stroke="#22314A" strokeWidth="3" />
+        {[[-340, -140], [-260, -130], [-310, -80], [-245, -70]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="1.5" fill="#93A6C6" />
+        ))}
+      </g>
+
+      {/* pool of light over the bed */}
+      <ellipse cx="20" cy="30" rx="330" ry="180" fill="#5B7CA8" opacity=".13" />
+
+      {/* drip stand */}
+      <g transform="translate(-170 -110)">
+        <rect x="-2" y="0" width="4" height="230" rx="2" fill="url(#steel)" />
+        <path d="M-22 230 L22 230" stroke="#94A3B8" strokeWidth="4" strokeLinecap="round" />
+        <path d="M-14 0 L14 0" stroke="#94A3B8" strokeWidth="4" strokeLinecap="round" />
+        <path d="M8 4 h26 a4 4 0 0 1 4 4 v46 a4 4 0 0 1 -4 4 h-26 Z" fill="#DCE9F7" opacity=".9" />
+        <path d="M8 30 h34 v24 a4 4 0 0 1 -4 4 h-26 a4 4 0 0 1 -4 -4 Z" fill="#8FD1F0" opacity=".85" />
+        <path d="M25 58 q6 40 -14 70 q-18 26 -10 52" stroke="#9FB4CE" strokeWidth="2" fill="none" />
+        <circle className="drip" cx="25" cy="66" r="2.4" fill="#8FD1F0" />
+      </g>
+
+      {/* bed */}
+      <g transform="translate(-60 -6)">
+        <ellipse cx="120" cy="152" rx="205" ry="13" fill="#000" opacity=".35" />
+        <rect x="-70" y="-10" width="10" height="120" rx="5" fill="url(#steel)" />
+        <rect x="-70" y="-10" width="70" height="8" rx="4" fill="url(#steel)" />
+        <rect x="-64" y="60" width="330" height="16" rx="6" fill="url(#steel)" />
+        <rect x="-52" y="76" width="8" height="66" rx="4" fill="#7C8899" />
+        <rect x="242" y="76" width="8" height="66" rx="4" fill="#7C8899" />
+        <circle cx="-48" cy="146" r="7" fill="#334155" />
+        <circle cx="246" cy="146" r="7" fill="#334155" />
+
+        <path d="M-60 60 L262 60 L262 40 Q150 24 40 34 Q-20 40 -60 46 Z" fill="url(#sheet)" />
+        <path d="M40 34 Q150 24 262 40 L262 48 Q150 32 40 42 Z" fill="#B7C6DA" opacity=".7" />
+        <path d="M96 30 q26 -8 54 -4" stroke="#AEBFD4" strokeWidth="2" fill="none" opacity=".8" />
+        <path d="M150 40 q40 -6 78 2" stroke="#AEBFD4" strokeWidth="2" fill="none" opacity=".6" />
+
+        <path d="M-52 44 q28 -22 62 -10 q10 4 6 14 q-34 10 -68 6 Z" fill="#EEF3FA" />
+        <g transform="translate(4 24) rotate(-74)">
+          <Face mood="sad" long={false} eyesClosed />
+        </g>
+        <path d="M18 16 q16 6 14 22" stroke="#CBD5E1" strokeWidth="2" fill="none" opacity=".8" />
+        <path d="M46 46 q34 -6 64 -2" stroke={SKIN.mid} strokeWidth="11" fill="none" strokeLinecap="round" />
+        <rect x="100" y="38" width="12" height="8" rx="2" fill="#E2E8F0" />
+      </g>
+
+      {/* monitor */}
+      <g transform="translate(196 -164)">
+        <rect x="0" y="0" width="184" height="120" rx="10" fill="#0B1524" stroke="#25344C" strokeWidth="3" />
+        <rect x="10" y="10" width="164" height="78" rx="6" fill="#061019" />
+        <path
+          className={flatline ? 'ecg flat' : 'ecg'}
+          d={flatline
+            ? 'M12 49 L172 49'
+            : 'M12 49 L44 49 L52 27 L60 71 L68 49 L92 49 L100 41 L108 57 L116 49 L172 49'}
+          stroke={flatline ? '#F87171' : '#34D399'} strokeWidth="2.6" fill="none"
+          strokeLinecap="round" strokeLinejoin="round"
+        />
+        <circle cx="160" cy="100" r="4" fill={flatline ? '#F87171' : '#34D399'} className={flatline ? '' : 'pulse-dot'} />
+        <rect x="14" y="94" width="40" height="6" rx="3" fill="#1E3350" />
+        <rect x="60" y="94" width="26" height="6" rx="3" fill="#1E3350" />
+        <rect x="88" y="120" width="8" height="46" fill="#1B2738" />
+      </g>
+
+      {/* family at the foot of the bed */}
+      <g transform="translate(276 40) scale(.6)" opacity=".92">
+        <Person x={0} mood="sad" shirt="#2F3E5C" shirtDark="#26324A" long={!couple} />
+        {couple && <Person x={58} mood="sad" shirt="#4A3550" shirtDark="#3A2940" long dress scale={.97} />}
+        {Array.from({ length: kids }).map((_, i) => (
+          <Child key={i} x={112 + i * 44} mood="sad" shirt="#3B4A66" shirtDark="#2E3A50" long={i % 2 === 1} />
+        ))}
+      </g>
+    </svg>
+  );
+}

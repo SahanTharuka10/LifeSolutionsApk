@@ -1,0 +1,1256 @@
+<title>Life Solution SRS</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /* ============================================================
+     Light palette on bare :root — the complete set.
+     ============================================================ */
+  :root {
+    --paper:      #FBFCFE;
+    --surface:    #FFFFFF;
+    --surface-2:  #F3F6FB;
+    --ink:        #16202F;
+    --ink-2:      #2E3B4F;
+    --muted:      #5C6B82;
+    --faint:      #8492A8;
+    --rule:       #DAE1EB;
+    --rule-soft:  #EAEFF6;
+
+    --accent:      #3B4CCA;
+    --accent-ink:  #2C3A9E;
+    --accent-soft: #EDF0FE;
+
+    --ok:      #1B7A52;
+    --ok-soft: #E6F4ED;
+    --partial:      #96620F;
+    --partial-soft: #FBF1DF;
+    --gap:      #A6383B;
+    --gap-soft: #FBECEC;
+
+    --sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --serif: 'IBM Plex Serif', ui-serif, Georgia, 'Times New Roman', serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+    --rail: 268px;
+    --measure: 68ch;
+  }
+
+  /* System dark — an explicit light choice must still win */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0E1420;
+      --surface:    #141C2B;
+      --surface-2:  #1A2334;
+      --ink:        #E5EBF4;
+      --ink-2:      #C6D0DF;
+      --muted:      #93A1B8;
+      --faint:      #6C7B93;
+      --rule:       #26324610;
+      --rule:       #263246;
+      --rule-soft:  #1D2738;
+
+      --accent:      #93A3FF;
+      --accent-ink:  #B3BEFF;
+      --accent-soft: #1B2246;
+
+      --ok:      #5BC994;
+      --ok-soft: #122E23;
+      --partial:      #E0AC5A;
+      --partial-soft: #2E2413;
+      --gap:      #F08A8C;
+      --gap-soft: #2E1719;
+    }
+  }
+
+  /* Explicit dark choice wins over a light OS */
+  :root[data-theme="dark"] {
+    --paper:      #0E1420;
+    --surface:    #141C2B;
+    --surface-2:  #1A2334;
+    --ink:        #E5EBF4;
+    --ink-2:      #C6D0DF;
+    --muted:      #93A1B8;
+    --faint:      #6C7B93;
+    --rule:       #263246;
+    --rule-soft:  #1D2738;
+
+    --accent:      #93A3FF;
+    --accent-ink:  #B3BEFF;
+    --accent-soft: #1B2246;
+
+    --ok:      #5BC994;
+    --ok-soft: #122E23;
+    --partial:      #E0AC5A;
+    --partial-soft: #2E2413;
+    --gap:      #F08A8C;
+    --gap-soft: #2E1719;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- shell ---------- */
+
+  .shell {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  /* ---------- contents rail ---------- */
+
+  .rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 40px 26px 40px 32px;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .mark {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .mark span {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-top: 4px;
+  }
+
+  .toc { display: flex; flex-direction: column; gap: 1px; }
+  .toc a {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 8px;
+    padding: 5px 8px 5px 6px;
+    border-radius: 5px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.845rem;
+    line-height: 1.4;
+    border-left: 2px solid transparent;
+    transition: color .12s, background .12s, border-color .12s;
+  }
+  .toc a .n {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .toc a:hover { color: var(--ink); background: var(--surface-2); }
+  .toc a.on {
+    color: var(--accent-ink);
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+  .toc a.on .n { color: var(--accent); }
+  .toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---------- document body ---------- */
+
+  .doc { padding: 40px 48px 120px; min-width: 0; }
+  .measure { max-width: var(--measure); }
+
+  h1, h2, h3, h4 {
+    font-family: var(--serif);
+    font-weight: 600;
+    color: var(--ink);
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .titleblock { padding-bottom: 26px; border-bottom: 2px solid var(--ink); margin-bottom: 30px; }
+  .eyebrow {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 2.5rem; line-height: 1.12; letter-spacing: -0.022em; }
+  .subtitle { color: var(--muted); font-size: 1.06rem; margin-top: 10px; max-width: 56ch; }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 1px;
+    margin-top: 26px;
+    background: var(--rule-soft);
+    border: 1px solid var(--rule-soft);
+  }
+  .fact { background: var(--paper); padding: 11px 14px; }
+  .fact dt {
+    font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--faint); margin-bottom: 3px;
+  }
+  .fact dd { margin: 0; font-size: 0.9rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  section { padding-top: 46px; scroll-margin-top: 20px; }
+  section > h2 {
+    font-size: 1.62rem;
+    letter-spacing: -0.018em;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 22px;
+    display: grid;
+    grid-template-columns: 2.1rem 1fr;
+    gap: 4px;
+    align-items: baseline;
+  }
+  section > h2 .n {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    margin: 30px 0 10px;
+    letter-spacing: -0.01em;
+  }
+  h3 .n {
+    font-family: var(--mono);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--faint);
+    margin-right: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  h4 {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin: 24px 0 8px;
+  }
+
+  p { margin: 0 0 13px; max-width: var(--measure); }
+  ul, ol { margin: 0 0 14px; padding-left: 20px; max-width: var(--measure); }
+  li { margin-bottom: 5px; }
+  li::marker { color: var(--faint); }
+
+  a { color: var(--accent-ink); text-decoration-color: var(--rule); text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+  code, .m {
+    font-family: var(--mono);
+    font-size: 0.855em;
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--ink-2);
+  }
+
+  /* ---------- tables ---------- */
+
+  .scroll { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--rule); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+  th, td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+  thead th {
+    font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--faint);
+    background: var(--surface-2); border-bottom: 1px solid var(--rule);
+    white-space: nowrap; position: sticky; top: 0;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.id, td.num { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.id { color: var(--accent-ink); font-weight: 500; }
+  td.num { text-align: right; }
+
+  .pill {
+    display: inline-block; font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; white-space: nowrap;
+  }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.partial { background: var(--partial-soft); color: var(--partial); }
+  .pill.gap { background: var(--gap-soft); color: var(--gap); }
+
+  /* ---------- callout ---------- */
+
+  .note {
+    border-left: 3px solid var(--accent);
+    background: var(--surface-2);
+    padding: 14px 18px;
+    margin: 18px 0;
+    max-width: var(--measure);
+    font-size: 0.93rem;
+  }
+  .note.warn { border-left-color: var(--gap); }
+  .note p:last-child { margin-bottom: 0; }
+  .note strong { color: var(--ink); }
+
+  /* ---------- diagram ---------- */
+
+  figure { margin: 22px 0 26px; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-size: 0.79rem; color: var(--faint); margin-top: 9px;
+    padding-top: 8px; border-top: 1px solid var(--rule-soft);
+  }
+  .dg-box { fill: var(--surface); stroke: var(--rule); }
+  .dg-box-a { fill: var(--accent-soft); stroke: var(--accent); }
+  .dg-store { fill: var(--surface-2); stroke: var(--rule); stroke-dasharray: 3 3; }
+  .dg-t { font-family: var(--sans); font-size: 11px; font-weight: 500; fill: var(--ink); }
+  .dg-s { font-family: var(--mono); font-size: 9px; fill: var(--muted); }
+  .dg-l { stroke: var(--faint); stroke-width: 1.2; fill: none; }
+
+  footer {
+    margin-top: 60px; padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.82rem; color: var(--faint);
+    max-width: var(--measure);
+  }
+
+  /* ---------- responsive ---------- */
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail {
+      position: static; height: auto; border-right: none;
+      border-bottom: 1px solid var(--rule); padding: 26px 24px;
+    }
+    .toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    .doc { padding: 28px 24px 80px; }
+    h1 { font-size: 1.95rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  @media print {
+    .rail { display: none; }
+    .shell { display: block; max-width: none; }
+    .doc { padding: 0; }
+    body { background: #fff; color: #000; font-size: 10.5pt; }
+    section { break-inside: auto; page-break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    .scroll, figure, .note { break-inside: avoid; }
+  }
+
+  html { scroll-behavior: smooth; }
+</style>
+
+<div class="shell">
+
+  <nav class="rail" aria-label="Contents">
+    <div class="mark">
+      Life Solution
+      <span>SRS · v1.0</span>
+    </div>
+    <div class="toc" id="toc">
+      <a href="#s1"><span class="n">1</span><span>Introduction</span></a>
+      <a href="#s2"><span class="n">2</span><span>Overall Description</span></a>
+      <a href="#s3"><span class="n">3</span><span>External Interfaces</span></a>
+      <a href="#s4"><span class="n">4</span><span>Functional Requirements</span></a>
+      <a href="#s5"><span class="n">5</span><span>Non-Functional Requirements</span></a>
+      <a href="#s6"><span class="n">6</span><span>System Architecture</span></a>
+      <a href="#s7"><span class="n">7</span><span>Data Model</span></a>
+      <a href="#s8"><span class="n">8</span><span>Algorithms</span></a>
+      <a href="#s9"><span class="n">9</span><span>Verification</span></a>
+      <a href="#s10"><span class="n">10</span><span>Limitations</span></a>
+      <a href="#s11"><span class="n">11</span><span>Future Work</span></a>
+      <a href="#s12"><span class="n">12</span><span>Appendices</span></a>
+    </div>
+  </nav>
+
+  <main class="doc">
+
+    <header class="titleblock">
+      <div class="eyebrow">Software Requirements Specification</div>
+      <h1>Life Solution — Advisor Console</h1>
+      <p class="subtitle">
+        A desktop application that turns an insurance conversation into a personalised,
+        narrated film built from the client's own goals.
+      </p>
+
+      <dl class="facts">
+        <div class="fact"><dt>Version</dt><dd>1.0.0</dd></div>
+        <div class="fact"><dt>Document</dt><dd>SRS Rev. 1</dd></div>
+        <div class="fact"><dt>Date</dt><dd>2 Sep 2026</dd></div>
+        <div class="fact"><dt>Platform</dt><dd>Windows desktop</dd></div>
+        <div class="fact"><dt>Application ID</dt><dd>lk.lifesolution.advisor</dd></div>
+        <div class="fact"><dt>Source size</dt><dd>5,830 lines</dd></div>
+      </dl>
+    </header>
+
+    <!-- ================================================= 1 -->
+    <section id="s1">
+      <h2><span class="n">1</span><span>Introduction</span></h2>
+
+      <h3><span class="n">1.1</span>Purpose</h3>
+      <p>
+        This document specifies the requirements for <strong>Life Solution — Advisor
+        Console</strong>, a desktop application used by a life-insurance advisor during a
+        face-to-face meeting with a prospective client. It defines the system's scope,
+        its functional and non-functional requirements, its architecture and data model,
+        and the limitations that a reader must understand before deploying it.
+      </p>
+      <p>
+        The intended readers are the developer maintaining the system, the advisor
+        operating it, and any reviewer assessing its fitness for purpose.
+      </p>
+
+      <h3><span class="n">1.2</span>Scope</h3>
+      <p>
+        The advisor opens the application on a laptop and hands it to the client. The
+        client answers a short intake form, lists the goals they are saving toward, and
+        then watches those goals play out on a timeline year by year — followed by what
+        happens to them if the client's income stops. The session ends in a printable
+        plan recommending cover.
+      </p>
+      <p>
+        The system is <strong>a sales and advisory instrument, not a policy
+        administration system</strong>. It does not issue policies, take payments,
+        transmit data to an insurer, or produce a binding quotation. Every monetary
+        figure it displays is an illustration for discussion.
+      </p>
+
+      <h3><span class="n">1.3</span>Definitions</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Advisor</strong></td><td>The insurance agent who signs in and operates the application.</td></tr>
+            <tr><td><strong>Client</strong></td><td>The prospective policyholder who answers the questions. Does not sign in.</td></tr>
+            <tr><td><strong>Intake</strong></td><td>Stage 1 — the ten-question form capturing the client's circumstances.</td></tr>
+            <tr><td><strong>Dream</strong></td><td>A financial goal with a target amount and a target year.</td></tr>
+            <tr><td><strong>Horizon</strong></td><td>The planning window, either 5 or 10 years.</td></tr>
+            <tr><td><strong>Film</strong></td><td>Stage 3 — the narrated animated sequence.</td></tr>
+            <tr><td><strong>Story</strong></td><td>One of ten written narratives, selected by rule to match the client.</td></tr>
+            <tr><td><strong>Beat</strong></td><td>One narration line plus its on-screen caption.</td></tr>
+            <tr><td><strong>Cover</strong></td><td>The sum assured a recommended product would pay.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">1.4</span>References</h3>
+      <ul>
+        <li>Project source repository — <code>D:\Mobile App\Life Solution</code></li>
+        <li><code>README.md</code> — operating and maintenance guide</li>
+        <li>IEEE Std 830-1998 — structure of this document</li>
+      </ul>
+    </section>
+
+    <!-- ================================================= 2 -->
+    <section id="s2">
+      <h2><span class="n">2</span><span>Overall Description</span></h2>
+
+      <h3><span class="n">2.1</span>Product Perspective</h3>
+      <p>
+        Life Solution is a self-contained desktop product with no server component. It is
+        a React single-page application packaged inside an Electron shell and installed on
+        the advisor's own machine. All state lives in that machine's browser storage.
+      </p>
+      <p>
+        It has no external interfaces: no network calls, no database, no third-party
+        service. This is deliberate — the advisor must be able to run a full client
+        session in a home or office with no internet connection.
+      </p>
+
+      <h3><span class="n">2.2</span>Product Functions</h3>
+      <p>The system performs six functions, in the order a session uses them:</p>
+      <ol>
+        <li><strong>Authenticate the advisor</strong> and hold the session.</li>
+        <li><strong>Capture the client's circumstances</strong> through a progressive form that adapts to the answers given.</li>
+        <li><strong>Capture the client's goals</strong> — amount and target year for each.</li>
+        <li><strong>Present the film</strong> — a narrated sequence built entirely from the two preceding steps.</li>
+        <li><strong>Produce the plan</strong> — a printable summary with a matched narrative and recommended products.</li>
+        <li><strong>Administer advisor accounts</strong> and store completed client records locally.</li>
+      </ol>
+
+      <h3><span class="n">2.3</span>User Characteristics</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>User</th><th>Expertise assumed</th><th>Interaction</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Advisor</strong></td>
+              <td>Domain-competent; basic computer literacy. No technical training.</td>
+              <td>Signs in, drives the horizon and amounts, plays the film, prints the plan.</td>
+            </tr>
+            <tr>
+              <td><strong>Client</strong></td>
+              <td>None assumed. May be unfamiliar with computers and may read Sinhala only.</td>
+              <td>Answers questions by tapping choices; types a name, an age and an income.</td>
+            </tr>
+            <tr>
+              <td><strong>Administrator</strong></td>
+              <td>The senior advisor. Same literacy as above.</td>
+              <td>Creates and removes advisor accounts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">2.4</span>Constraints</h3>
+      <ul>
+        <li><strong>Offline operation.</strong> No function may depend on a network connection.</li>
+        <li><strong>Bilingual.</strong> Every client-facing string must exist in Sinhala and English, switchable at any moment without losing state.</li>
+        <li><strong>No installation of media assets.</strong> All artwork is vector drawn in code and all sound is synthesised at runtime, so the installer carries no image, video or audio files.</li>
+        <li><strong>Windows desktop.</strong> Minimum window 1024 × 680.</li>
+        <li><strong>Single machine.</strong> No data is shared between installations.</li>
+      </ul>
+
+      <h3><span class="n">2.5</span>Assumptions and Dependencies</h3>
+      <ul>
+        <li>The machine has a working audio output and an English text-to-speech voice installed (standard on Windows).</li>
+        <li>The advisor is present throughout; the client is never left alone with the application.</li>
+        <li>Cover amounts and premium rates in <code>packages.js</code> will be replaced with the insurer's real products before commercial use.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================= 3 -->
+    <section id="s3">
+      <h2><span class="n">3</span><span>External Interface Requirements</span></h2>
+
+      <h3><span class="n">3.1</span>User Interfaces</h3>
+      <p>Seven screens, reached through an in-application hash router:</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Route</th><th>Screen</th><th>Access</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td class="id">/login</td><td>Advisor Sign In</td><td>Public</td><td>Authenticate the advisor.</td></tr>
+            <tr><td class="id">/survey</td><td>Stage 1 — Details</td><td>Advisor</td><td>Ten-question progressive intake.</td></tr>
+            <tr><td class="id">/dreams</td><td>Stage 2 — Dreams</td><td>Advisor</td><td>Goal table with inline amount and year.</td></tr>
+            <tr><td class="id">/journey</td><td>Stage 3 — Film</td><td>Advisor</td><td>The narrated sequence.</td></tr>
+            <tr><td class="id">/report</td><td>Stage 4 — Plan</td><td>Advisor</td><td>Printable summary and recommendations.</td></tr>
+            <tr><td class="id">/problems</td><td>Problem Board</td><td>Advisor</td><td>Four reference talking points with problem and solution.</td></tr>
+            <tr><td class="id">/admin</td><td>Admin Central</td><td>Admin only</td><td>Create and delete advisor accounts.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A persistent header carries the four-stage progress indicator, the language
+        switch, a global mute control and sign-out. Completed stages show a tick; the
+        current stage is highlighted.
+      </p>
+
+      <h3><span class="n">3.2</span>Hardware Interfaces</h3>
+      <p>
+        Audio output via the Web Audio API and the platform speech synthesiser. No other
+        hardware is addressed. There is no printer driver interaction beyond the standard
+        system print dialog.
+      </p>
+
+      <h3><span class="n">3.3</span>Software Interfaces</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Interface</th><th>Used for</th><th>Failure behaviour</th></tr></thead>
+          <tbody>
+            <tr><td><code>localStorage</code></td><td>All persistence</td><td>Reads are wrapped; corrupt data starts a fresh session rather than crashing.</td></tr>
+            <tr><td><code>Web Audio API</code></td><td>Music and effects</td><td>Silence; the film continues.</td></tr>
+            <tr><td><code>SpeechSynthesis</code></td><td>Narration</td><td>Falls through to captions only.</td></tr>
+            <tr><td><code>window.print()</code></td><td>Plan output</td><td>Standard system dialog.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================= 4 -->
+    <section id="s4">
+      <h2><span class="n">4</span><span>Functional Requirements</span></h2>
+
+      <p>
+        Status reflects the system as built and verified. <span class="pill ok">Done</span>
+        means implemented and exercised end to end;
+        <span class="pill partial">Partial</span> means implemented with a stated
+        constraint; <span class="pill gap">Gap</span> means specified but not implemented.
+      </p>
+
+      <h3><span class="n">4.1</span>Authentication</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Requirement</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="id">FR-1.1</td><td>The system shall require a username and password before any client screen is reachable.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-1.2</td><td>The system shall trim leading and trailing whitespace from both fields before comparison.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-1.3</td><td>The system shall offer a reveal control on the password field.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-1.4</td><td>The system shall restore the signed-in advisor after an application restart.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-1.5</td><td>The system shall restrict <code>/admin</code> to the administrator account.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-1.6</td><td>The system shall store credentials in a form that cannot be read from the shipped application.</td><td><span class="pill gap">Gap</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">4.2</span>Stage 1 — Client Intake</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Requirement</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="id">FR-2.1</td><td>The system shall present questions one at a time, revealing the next only when the current one is answered.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-2.2</td><td>The system shall collapse an answered question to a single editable summary line.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-2.3</td><td>The system shall omit questions that do not apply, evaluated against answers already given.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-2.4</td><td>The system shall ask for each child's name and age individually rather than as a count alone.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-2.5</td><td>The system shall reject a name under three characters, an age outside 18–75, and a non-positive income.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-2.6</td><td>The system shall require an explicit confirmation before advancing from a typed field, so the next question does not appear mid-typing.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-2.7</td><td>The system shall preserve a partially completed form across an application restart.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-2.8</td><td>The system shall save a completed intake as a dated client record.</td><td><span class="pill ok">Done</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The ten questions, in order, with their conditions:
+      </p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>Field</th><th>Type</th><th>Group</th><th>Shown when</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="id">fullName</td><td>Text</td><td>About You</td><td>Always</td></tr>
+            <tr><td class="num">2</td><td class="id">age</td><td>Number</td><td>About You</td><td>Always</td></tr>
+            <tr><td class="num">3</td><td class="id">gender</td><td>Choice</td><td>About You</td><td>Always</td></tr>
+            <tr><td class="num">4</td><td class="id">maritalStatus</td><td>Choice</td><td>Your Family</td><td>Always</td></tr>
+            <tr><td class="num">5</td><td class="id">spouseWorking</td><td>Choice</td><td>Your Family</td><td>Married only</td></tr>
+            <tr><td class="num">6</td><td class="id">childrenCount</td><td>Choice</td><td>Your Family</td><td>Married, divorced or widowed</td></tr>
+            <tr><td class="num">7</td><td class="id">children</td><td>Name + age rows</td><td>Your Family</td><td>Children &gt; 0</td></tr>
+            <tr><td class="num">8</td><td class="id">dependentParents</td><td>Choice</td><td>Your Family</td><td>Always</td></tr>
+            <tr><td class="num">9</td><td class="id">occupation</td><td>Choice</td><td>Work &amp; Income</td><td>Always</td></tr>
+            <tr><td class="num">10</td><td class="id">monthlyIncome</td><td>Number</td><td>Work &amp; Income</td><td>Always</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">4.3</span>Stage 2 — Dream Plan</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Requirement</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="id">FR-3.1</td><td>The system shall offer a planning horizon of 5 or 10 years.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-3.2</td><td>The system shall present a catalogue of goals, hiding those that do not apply to the client.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-3.3</td><td>The system shall reveal an amount field and a target-year field in the same row the moment a goal is ticked.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-3.4</td><td>The system shall seed each amount from the client's income rather than requiring one to be invented.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-3.5</td><td>The system shall stagger seeded target years so goals are spread rather than stacked on one year.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-3.6</td><td>The system shall show the client's age alongside every selectable year.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-3.7</td><td>The system shall maintain a running total of all selected goals.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-3.8</td><td>The system shall preserve the plan when the advisor navigates away and returns.</td><td><span class="pill ok">Done</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The catalogue holds <strong>13 goals</strong>, of which four are conditional:
+        <code>higher_studies</code> (age ≤ 42), <code>wedding</code> (unmarried),
+        <code>child_education</code> (has children) and <code>child_wedding</code>
+        (a child aged 12 or over).
+      </p>
+
+      <h3><span class="n">4.4</span>Stage 3 — The Film</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Requirement</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="id">FR-4.1</td><td>The system shall greet the client by name at the opening of the film.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.2</td><td>The system shall advance through the horizon one year at a time, showing which year it is standing in.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.3</td><td>The system shall position each goal on the timeline at its target year, not at an evenly spaced slot.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.4</td><td>The system shall reveal a goal only when the progress line reaches its point on the axis.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.5</td><td>The system shall pass quickly over a year in which nothing was planned.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.6</td><td>The system shall state, after each goal, how much of the plan is now realised.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.7</td><td>The system shall draw the client's own household — one adult or a couple, plus their children.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.8</td><td>The system shall show a house, vehicle, graduation and travel in the scene as those goals are reached.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.9</td><td>The system shall depict an accident and a hospital admission after all goals are reached.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.10</td><td>The system shall then remove each goal in turn and return the total to zero.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.11</td><td>The system shall narrate every beat aloud with a synchronised on-screen caption.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.12</td><td>The system shall lower the music while a line is spoken.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.13</td><td>The system shall show progress through the film and allow replay and mute at any point.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-4.14</td><td>The system shall narrate in Sinhala with a Sinhala voice.</td><td><span class="pill partial">Partial</span></td></tr>
+            <tr><td class="id">FR-4.15</td><td>The system shall allow the film to be paused mid-play.</td><td><span class="pill gap">Gap</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Film sequence</h4>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Phase</th><th>Duration</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td class="id">ready</td><td class="num">—</td><td>Title card with goal count and total. Awaits the advisor.</td></tr>
+            <tr><td class="id">intro</td><td class="num">10.9 s</td><td>Greeting by name, then two opening lines.</td></tr>
+            <tr><td class="id">building</td><td class="num">variable</td><td>One pass per year of the horizon. A year with a goal holds ~8 s; an empty year ~1.2 s.</td></tr>
+            <tr><td class="id">achieved</td><td class="num">9.0 s</td><td>Everything reached. Household celebrates; sparkles; totals held.</td></tr>
+            <tr><td class="id">accident</td><td class="num">7.0 s</td><td>Vehicle crosses at speed, impact, screen shake, world darkens.</td></tr>
+            <tr><td class="id">hospital</td><td class="num">11.0 s</td><td>Ward scene — bed, drip, cardiac monitor, family at the foot.</td></tr>
+            <tr><td class="id">reversing</td><td class="num">10.2 s</td><td>Goals lifted from the timeline one by one; total counts down.</td></tr>
+            <tr><td class="id">zero</td><td class="num">2.0 s +</td><td>Flat line, closing statement, and the route to Stage 4.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Total running time is approximately 90–110 seconds depending on the horizon and
+        the number of goals. All durations are held in a single <code>RUNTIME</code>
+        constant.
+      </p>
+
+      <h3><span class="n">4.5</span>Stage 4 — The Plan</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Requirement</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="id">FR-5.1</td><td>The system shall select one narrative from ten that best matches the client's circumstances.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.2</td><td>The system shall write that narrative using the client's own name, age, children, income and retirement year.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.3</td><td>The system shall give the same client the same narrative on every run.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.4</td><td>The system shall recommend cover no lower than the client's own stated goal total.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.5</td><td>The system shall estimate a monthly premium from the client's age.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.6</td><td>The system shall restate the goals the cover has to carry.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.7</td><td>The system shall restate every answer the client gave.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.8</td><td>The system shall produce a printable document and state that all figures are illustrative.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-5.9</td><td>The system shall start a fresh session for a new client without restarting the application.</td><td><span class="pill ok">Done</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">4.6</span>Language, Sound and Administration</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Requirement</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="id">FR-6.1</td><td>The system shall switch between Sinhala and English at any point without losing session state.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-6.2</td><td>The system shall remember the chosen language between runs.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-6.3</td><td>The system shall render Sinhala with correct script and line spacing.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-6.4</td><td>The system shall generate all music and effects at runtime, shipping no audio files.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-6.5</td><td>The system shall provide a single control that silences all audio including narration.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-6.6</td><td>The administrator shall be able to create and delete advisor accounts.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-6.7</td><td>The system shall retain the most recent 300 client records.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">FR-6.8</td><td>The administrator shall be able to review or export stored client records.</td><td><span class="pill gap">Gap</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================= 5 -->
+    <section id="s5">
+      <h2><span class="n">5</span><span>Non-Functional Requirements</span></h2>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Attribute</th><th>Requirement</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="id">NFR-1</td><td>Performance</td><td>The window shall paint within 3 s of launch and never show a white flash before content.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-2</td><td>Performance</td><td>The production bundle shall stay under 500 kB before compression. <em>Measured: 439 kB / 146 kB gzipped.</em></td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-3</td><td>Availability</td><td>Every function shall operate with no network connection.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-4</td><td>Reliability</td><td>Corrupt or absent stored data shall start a clean session rather than crash.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-5</td><td>Reliability</td><td>An in-progress intake shall survive an unexpected close.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-6</td><td>Usability</td><td>A client with no computer experience shall complete the intake unaided in about two minutes.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-7</td><td>Usability</td><td>Narration shall be slow enough to follow and phrased one clause at a time.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-8</td><td>Accessibility</td><td>Every spoken line shall carry an equivalent on-screen caption.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-9</td><td>Portability</td><td>The product shall install from a single Windows installer with a desktop shortcut.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-10</td><td>Maintainability</td><td>Products, goals and narration shall each be editable in one file without touching component code.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-11</td><td>Maintainability</td><td>The project shall pass its linter with no errors.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-12</td><td>Privacy</td><td>No client data shall leave the machine.</td><td><span class="pill ok">Done</span></td></tr>
+            <tr><td class="id">NFR-13</td><td>Security</td><td>Credentials shall not be readable from the distributed application.</td><td><span class="pill gap">Gap</span></td></tr>
+            <tr><td class="id">NFR-14</td><td>Security</td><td>Stored client records shall be encrypted at rest.</td><td><span class="pill gap">Gap</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <p>
+          <strong>NFR-13 and NFR-14 are open.</strong> Both are consequences of the
+          no-server constraint and are addressed in <a href="#s10">§10</a>. They must be
+          resolved before the product is used with real client data on a shared or
+          unattended machine.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================= 6 -->
+    <section id="s6">
+      <h2><span class="n">6</span><span>System Architecture</span></h2>
+
+      <h3><span class="n">6.1</span>Structure</h3>
+      <p>
+        The Electron main process owns the window, the application menu and the
+        single-instance lock. It loads the built React application from disk and exposes
+        nothing but three read-only values through a context-isolated preload bridge. The
+        renderer holds all application logic.
+      </p>
+
+      <figure>
+        <svg viewBox="0 0 760 330" role="img" aria-label="Architecture: Electron shell wrapping a React renderer; four stage components reading and writing four local storage keys through shared data and utility modules.">
+          <!-- shell -->
+          <rect class="dg-box" x="8" y="8" width="744" height="314" rx="6"/>
+          <text class="dg-s" x="20" y="26">ELECTRON MAIN — window, menu, single instance</text>
+
+          <!-- renderer -->
+          <rect class="dg-box" x="24" y="38" width="712" height="272" rx="5"/>
+          <text class="dg-s" x="36" y="56">RENDERER — React 18 · HashRouter</text>
+
+          <!-- stages -->
+          <rect class="dg-box-a" x="40" y="70" width="150" height="46" rx="4"/>
+          <text class="dg-t" x="52" y="90">Stage 1 · Intake</text>
+          <text class="dg-s" x="52" y="105">Survey.jsx</text>
+
+          <rect class="dg-box-a" x="212" y="70" width="150" height="46" rx="4"/>
+          <text class="dg-t" x="224" y="90">Stage 2 · Dreams</text>
+          <text class="dg-s" x="224" y="105">DreamPlan.jsx</text>
+
+          <rect class="dg-box-a" x="384" y="70" width="150" height="46" rx="4"/>
+          <text class="dg-t" x="396" y="90">Stage 3 · Film</text>
+          <text class="dg-s" x="396" y="105">DreamJourney.jsx</text>
+
+          <rect class="dg-box-a" x="556" y="70" width="160" height="46" rx="4"/>
+          <text class="dg-t" x="568" y="90">Stage 4 · Plan</text>
+          <text class="dg-s" x="568" y="105">SummaryReport.jsx</text>
+
+          <path class="dg-l" d="M190 93 h22"/><path class="dg-l" d="M362 93 h22"/><path class="dg-l" d="M534 93 h22"/>
+          <path class="dg-l" d="M206 89 l6 4 -6 4"/><path class="dg-l" d="M378 89 l6 4 -6 4"/><path class="dg-l" d="M550 89 l6 4 -6 4"/>
+
+          <!-- shared modules -->
+          <rect class="dg-box" x="40" y="146" width="330" height="60" rx="4"/>
+          <text class="dg-s" x="52" y="164">DATA — pure, no UI</text>
+          <text class="dg-t" x="52" y="182">questions · dreams · packages · stories · narration</text>
+          <text class="dg-s" x="52" y="196">the whole configurable surface of the product</text>
+
+          <rect class="dg-box" x="386" y="146" width="330" height="60" rx="4"/>
+          <text class="dg-s" x="398" y="164">UTILITIES</text>
+          <text class="dg-t" x="398" y="182">audio · speech · voiceover · format</text>
+          <text class="dg-s" x="398" y="196">synthesised sound and narration routing</text>
+
+          <path class="dg-l" d="M115 116 v30"/><path class="dg-l" d="M111 140 l4 6 4 -6"/>
+          <path class="dg-l" d="M459 116 v30"/><path class="dg-l" d="M455 140 l4 6 4 -6"/>
+
+          <!-- stores -->
+          <rect class="dg-store" x="40" y="236" width="160" height="54" rx="4"/>
+          <text class="dg-t" x="52" y="256">ls_survey_draft</text>
+          <text class="dg-s" x="52" y="272">in-progress intake</text>
+
+          <rect class="dg-store" x="212" y="236" width="160" height="54" rx="4"/>
+          <text class="dg-t" x="224" y="256">ls_active_client</text>
+          <text class="dg-s" x="224" y="272">current session</text>
+
+          <rect class="dg-store" x="384" y="236" width="160" height="54" rx="4"/>
+          <text class="dg-t" x="396" y="256">ls_dream_plan</text>
+          <text class="dg-s" x="396" y="272">goals + horizon</text>
+
+          <rect class="dg-store" x="556" y="236" width="160" height="54" rx="4"/>
+          <text class="dg-t" x="568" y="256">ls_clients</text>
+          <text class="dg-s" x="568" y="272">completed records</text>
+
+          <path class="dg-l" d="M115 206 v30"/><path class="dg-l" d="M111 230 l4 6 4 -6"/>
+          <path class="dg-l" d="M459 206 v30"/><path class="dg-l" d="M455 230 l4 6 4 -6"/>
+        </svg>
+        <figcaption>
+          Figure 1 — Component and storage structure. Each stage reads what the previous
+          stage wrote; nothing crosses the machine boundary.
+        </figcaption>
+      </figure>
+
+      <h3><span class="n">6.2</span>Design Principles</h3>
+      <ul>
+        <li><strong>Content out of components.</strong> Questions, goals, products, stories and narration are data files with no UI code. Changing the product range or the script requires no component change.</li>
+        <li><strong>One stage, one writer.</strong> Each stage owns its storage key; later stages read but do not rewrite earlier ones.</li>
+        <li><strong>Degrade, never fail.</strong> Missing audio, missing voice, corrupt storage and blocked storage all reduce the experience rather than break it.</li>
+        <li><strong>No binary assets.</strong> Artwork is SVG drawn in code; sound is synthesised. The installer carries none.</li>
+      </ul>
+
+      <h3><span class="n">6.3</span>Technology Stack</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Layer</th><th>Technology</th><th>Version</th></tr></thead>
+          <tbody>
+            <tr><td>Desktop shell</td><td>Electron</td><td class="num">33.4.11</td></tr>
+            <tr><td>UI framework</td><td>React + React DOM</td><td class="num">18.3.1</td></tr>
+            <tr><td>Routing</td><td>react-router-dom (HashRouter)</td><td class="num">6.27</td></tr>
+            <tr><td>Animation</td><td>framer-motion</td><td class="num">11.11</td></tr>
+            <tr><td>Icons</td><td>lucide-react</td><td class="num">0.453</td></tr>
+            <tr><td>Build</td><td>Vite</td><td class="num">5.4</td></tr>
+            <tr><td>Packaging</td><td>electron-builder (NSIS)</td><td class="num">25.1</td></tr>
+            <tr><td>Linting</td><td>ESLint + react, react-hooks</td><td class="num">9.39</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <code>HashRouter</code> rather than <code>BrowserRouter</code> is required: the
+        packaged application loads over <code>file://</code>, where path-based routing
+        cannot resolve.
+      </p>
+    </section>
+
+    <!-- ================================================= 7 -->
+    <section id="s7">
+      <h2><span class="n">7</span><span>Data Model</span></h2>
+
+      <h3><span class="n">7.1</span>Persistent Storage</h3>
+      <p>All state is held in <code>localStorage</code> on the advisor's machine.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Key</th><th>Written by</th><th>Contents</th><th>Lifetime</th></tr></thead>
+          <tbody>
+            <tr><td class="id">life_solution_user</td><td>Sign in</td><td>Signed-in advisor username</td><td>Until sign-out</td></tr>
+            <tr><td class="id">life_solution_accounts</td><td>Admin</td><td>Advisor accounts, username and password</td><td>Permanent</td></tr>
+            <tr><td class="id">life_solution_lang</td><td>Header</td><td><code>EN</code> or <code>SI</code></td><td>Permanent</td></tr>
+            <tr><td class="id">life_solution_sound</td><td>Header</td><td>Mute state</td><td>Permanent</td></tr>
+            <tr><td class="id">ls_survey_draft</td><td>Stage 1</td><td>In-progress answers</td><td>Until reset</td></tr>
+            <tr><td class="id">ls_active_client</td><td>Stage 1</td><td>The record the session is working on</td><td>Until next client</td></tr>
+            <tr><td class="id">ls_dream_plan</td><td>Stage 2</td><td>Horizon, goals, client id</td><td>Until next client</td></tr>
+            <tr><td class="id">ls_clients</td><td>Stage 1</td><td>Completed records, newest 300</td><td>Permanent</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">7.2</span>Client Record</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td class="id">id</td><td>String</td><td><code>C</code> + creation timestamp</td></tr>
+            <tr><td class="id">createdAt</td><td>ISO 8601</td><td>Date shown on the plan</td></tr>
+            <tr><td class="id">advisor</td><td>String</td><td>Username who ran the session</td></tr>
+            <tr><td class="id">answers</td><td>Object</td><td>The ten intake fields, keyed by question id</td></tr>
+            <tr><td class="id">answers.children</td><td>Array</td><td><code>{ name, age }</code> per child</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">7.3</span>Dream Plan</h3>
+      <p>
+        <code>{ horizon: 5 | 10, clientId: string, dreams: { [id]: { amount, year } } }</code>
+      </p>
+
+      <h3><span class="n">7.4</span>Catalogues</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Catalogue</th><th>File</th><th>Entries</th><th>Editable for business change</th></tr></thead>
+          <tbody>
+            <tr><td>Intake questions</td><td class="id">data/questions.js</td><td class="num">10</td><td>Yes — add, remove or re-condition</td></tr>
+            <tr><td>Goal catalogue</td><td class="id">data/dreams.js</td><td class="num">13</td><td>Yes — names, amounts, conditions</td></tr>
+            <tr><td>Insurance products</td><td class="id">data/packages.js</td><td class="num">6</td><td><strong>Yes — replace with real products</strong></td></tr>
+            <tr><td>Client narratives</td><td class="id">data/stories.js</td><td class="num">10</td><td>Yes — text, matching rules, cost references</td></tr>
+            <tr><td>Narration script</td><td class="id">data/narration.js</td><td class="num">36</td><td>Yes — all three language fields</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================= 8 -->
+    <section id="s8">
+      <h2><span class="n">8</span><span>Key Algorithms</span></h2>
+
+      <h3><span class="n">8.1</span>Narrative Selection</h3>
+      <p>
+        Each of the ten narratives scores itself against the client's answers; the highest
+        score is presented. Scores are additive over independent conditions — for example
+        the sole-breadwinner narrative scores 70 for a single earner, plus 25 for having
+        children, plus 10 for dependent parents.
+      </p>
+      <p>
+        Ties are broken by a deterministic hash of the client's name, so
+        <strong>the same client always receives the same narrative</strong> — a
+        requirement for advisor credibility across repeat meetings.
+      </p>
+
+      <h3><span class="n">8.2</span>Suggested Cover</h3>
+      <p>
+        Base cover is ten years of income, clamped to between 0.6× and 3× the product's
+        nominal cover and rounded to the nearest 100,000. The headline figure on the plan
+        is then <strong>raised to at least the client's own goal total</strong>, so the
+        recommendation is never smaller than the sum the client just watched disappear.
+      </p>
+
+      <h3><span class="n">8.3</span>Premium Estimate</h3>
+      <p>
+        Each product carries a rate per 1,000 of cover at five age bands (18, 30, 40, 50,
+        60). The client's age selects the nearest band at or below it; the premium is
+        cover ÷ 1,000 × rate, rounded to the nearest 50.
+      </p>
+      <div class="note">
+        <p>
+          <strong>These rates are illustrative placeholders.</strong> They produce
+          plausible figures for discussion but carry no actuarial authority. Replacing
+          them with the insurer's real rate table is a prerequisite for commercial use.
+        </p>
+      </div>
+
+      <h3><span class="n">8.4</span>Film Scheduling</h3>
+      <p>
+        The film is a schedule of timers computed once when playback starts. For each year
+        of the horizon the progress line is given a target and a duration; goals falling in
+        that year are revealed after the line arrives, never before. Empty years are given
+        a short move and almost no hold, which is what makes the full years read as
+        significant.
+      </p>
+
+      <h3><span class="n">8.5</span>Narration Routing</h3>
+      <p>Each line resolves through four routes, in order:</p>
+      <ol>
+        <li>A recorded file at <code>public/voice/&lt;lang&gt;/&lt;id&gt;.mp3</code>.</li>
+        <li>A platform voice for that language.</li>
+        <li>For Sinhala only — the English engine reading a phonetic transcription held in the script.</li>
+        <li>Silence, with the caption carrying the line.</li>
+      </ol>
+      <p>
+        Probe results are cached, so a missing file costs one failed request per line per
+        session. Lines are split at clause boundaries and queued separately, which
+        produces the natural pauses that make the delivery followable.
+      </p>
+    </section>
+
+    <!-- ================================================= 9 -->
+    <section id="s9">
+      <h2><span class="n">9</span><span>Verification</span></h2>
+
+      <h3><span class="n">9.1</span>Method</h3>
+      <p>
+        Verification was performed by driving the running application rather than by unit
+        test. Each stage was exercised through its real interface, and the DOM was sampled
+        over time to confirm that timed sequences fired in the correct order — a technique
+        necessary because the film's correctness is largely a property of its schedule.
+      </p>
+
+      <h3><span class="n">9.2</span>Coverage</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Case</th><th>Method</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Married client with two children</td><td>Full walkthrough</td><td>Spouse and children questions shown; couple and two children drawn</td></tr>
+            <tr><td>Unmarried client, no children</td><td>Full walkthrough</td><td>Spouse and children questions omitted; wedding goal offered; single figure drawn</td></tr>
+            <tr><td>Conditional goal catalogue</td><td>Both walkthroughs</td><td>Wedding shown only when unmarried; children's goals only when children exist</td></tr>
+            <tr><td>Narrative selection</td><td>Both walkthroughs</td><td>Correct narrative and arithmetic — verified against hand calculation</td></tr>
+            <tr><td>Film beat order</td><td>DOM sampling over a full run</td><td>All beats fired in order with correct captions</td></tr>
+            <tr><td>Goal reveal timing</td><td>DOM sampling</td><td>Reveals at 6 s, 15 s, 21 s of a 30 s build — matching year positions 0.2, 0.5, 0.7</td></tr>
+            <tr><td>Plan persistence</td><td>Reload after selection</td><td>Goals survive navigation and reload</td></tr>
+            <tr><td>Sinhala narration route</td><td>Instrumented speech engine</td><td>Phonetic transcription spoken clause by clause at reduced rate</td></tr>
+            <tr><td>Build and lint</td><td><code>npm run build</code>, <code>npm run lint</code></td><td>Build succeeds; lint exits clean</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">9.3</span>Defects Found and Resolved</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Defect</th><th>Cause</th><th>Resolution</th></tr></thead>
+          <tbody>
+            <tr><td>Application rendered a blank page</td><td>A constant referenced before initialisation in the intake module</td><td>Declaration order corrected</td></tr>
+            <tr><td>Film page blank after a change</td><td><code>Map</code> imported as an icon shadowed the built-in constructor</td><td>Icon aliased; built-in restored</td></tr>
+            <tr><td>Narration caption froze on the first line</td><td>Exit animation blocking the next entry</td><td>Captions cross-fade instead of waiting</td></tr>
+            <tr><td>Dream plan erased on revisit</td><td>Save ran before the restore completed</td><td>Writes deferred until state is hydrated</td></tr>
+            <tr><td>Progress bars flashed full before filling</td><td>No explicit starting width</td><td>All bars start at zero</td></tr>
+            <tr><td>Whole document scrolled under the header</td><td>Unbounded flex child</td><td>Content area made the scroll container</td></tr>
+            <tr><td>Goals revealed before the line reached them</td><td>Reveal keyed to index rather than position</td><td>Reveal keyed to position on the time axis</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <p>
+          <strong>Two of these passed both build and lint.</strong> The shadowed
+          constructor and the reference-before-initialisation were runtime faults only.
+          Loading the application after a change is therefore part of the verification
+          procedure, not an optional step.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================= 10 -->
+    <section id="s10">
+      <h2><span class="n">10</span><span>Known Limitations</span></h2>
+
+      <h3><span class="n">10.1</span>Authentication is not secure</h3>
+      <p>
+        Credentials are compared in the renderer against values held in the application
+        bundle. Anyone who can open the application can read them. Advisor accounts created
+        through the admin screen are stored in <code>localStorage</code> as plain text.
+      </p>
+      <p>
+        This is acceptable only for a single advisor's own laptop. It is
+        <strong>not</strong> acceptable on a shared machine, and it is not a basis for any
+        access-control claim.
+      </p>
+
+      <h3><span class="n">10.2</span>Client data is unencrypted</h3>
+      <p>
+        Up to 300 client records — names, ages, incomes, children's names and ages — are
+        held unencrypted in browser storage. Anyone with access to the machine profile can
+        read them. Under most data-protection expectations this would require encryption
+        at rest and a retention policy.
+      </p>
+
+      <h3><span class="n">10.3</span>No Sinhala voice exists on Windows</h3>
+      <p>
+        Microsoft ships no Sinhala speech voice, so Sinhala narration is produced by the
+        English engine reading a phonetic transcription. It is understandable but
+        accented. The system is built to prefer recorded audio the moment it is supplied;
+        <a href="#s11">§11</a> describes the path.
+      </p>
+
+      <h3><span class="n">10.4</span>Figures are illustrative</h3>
+      <p>
+        Product names, cover amounts, premium rates and the treatment costs quoted in the
+        narratives are placeholders chosen for plausibility. They are clearly disclaimed
+        on the plan, but they must be replaced before use with real clients.
+      </p>
+
+      <h3><span class="n">10.5</span>Smaller matters</h3>
+      <ul>
+        <li>The film cannot be paused once started; it can only be replayed.</li>
+        <li>Stored client records cannot be reviewed or exported from within the application.</li>
+        <li>Below about 900 px the film's timeline crowds. The window minimum of 1024 px prevents this in practice.</li>
+        <li>The installer carries no application icon until one is supplied.</li>
+        <li>The Problem Board holds four fixed talking points with figures that are not sourced.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================= 11 -->
+    <section id="s11">
+      <h2><span class="n">11</span><span>Future Work</span></h2>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Priority</th><th>Item</th><th>Rationale</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill gap">High</span></td><td>Replace placeholder products with the insurer's real rate table</td><td>Prerequisite for any commercial use</td></tr>
+            <tr><td><span class="pill gap">High</span></td><td>Hash credentials and move verification out of the renderer</td><td>Closes NFR-13</td></tr>
+            <tr><td><span class="pill gap">High</span></td><td>Encrypt stored client records and add a retention limit</td><td>Closes NFR-14</td></tr>
+            <tr><td><span class="pill partial">Medium</span></td><td>Record the 36 narration lines in a real Sinhala voice</td><td>Playback path already built; files alone are needed</td></tr>
+            <tr><td><span class="pill partial">Medium</span></td><td>Client record browser with export</td><td>Closes FR-6.8</td></tr>
+            <tr><td><span class="pill partial">Medium</span></td><td>Pause and resume during the film</td><td>Closes FR-4.15; useful when a client interrupts</td></tr>
+            <tr><td><span class="pill ok">Low</span></td><td>Application icon and signed installer</td><td>Presentation and install trust</td></tr>
+            <tr><td><span class="pill ok">Low</span></td><td>Automated regression tests over the film schedule</td><td>The two runtime-only defects would have been caught</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Supplying a Sinhala voice</h4>
+      <p>
+        Running <code>node tools/generate-voice.mjs si --list</code> prints all 36 lines
+        and the filename each requires. Recording them under those names in
+        <code>public/voice/si/</code>, or generating them with the same tool and a speech
+        service key, is sufficient — no code change is involved.
+      </p>
+    </section>
+
+    <!-- ================================================= 12 -->
+    <section id="s12">
+      <h2><span class="n">12</span><span>Appendices</span></h2>
+
+      <h3><span class="n">A</span>Source Inventory</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>File</th><th>Lines</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td class="id">components/Characters.jsx</td><td class="num">753</td><td>All scene artwork — household, props, backdrop, hospital</td></tr>
+            <tr><td class="id">components/DreamJourney.jsx</td><td class="num">638</td><td>Film schedule, phases, narration, timeline</td></tr>
+            <tr><td class="id">data/stories.js</td><td class="num">449</td><td>Ten narratives, scoring, cost references</td></tr>
+            <tr><td class="id">components/Survey.jsx</td><td class="num">387</td><td>Stage 1 progressive form</td></tr>
+            <tr><td class="id">journey.css</td><td class="num">379</td><td>Film stage styling</td></tr>
+            <tr><td class="id">utils/audio.js</td><td class="num">270</td><td>Synthesised music and 11 effects</td></tr>
+            <tr><td class="id">components/SummaryReport.jsx</td><td class="num">262</td><td>Stage 4 printable plan</td></tr>
+            <tr><td class="id">components/DreamPlan.jsx</td><td class="num">223</td><td>Stage 2 goal table</td></tr>
+            <tr><td class="id">data/narration.js</td><td class="num">200</td><td>36 lines in three fields each</td></tr>
+            <tr><td class="id">data/dreams.js</td><td class="num">199</td><td>13 goals with conditions and seed amounts</td></tr>
+            <tr><td class="id">data/packages.js</td><td class="num">178</td><td>6 products, rate bands, premium maths</td></tr>
+            <tr><td class="id">App.jsx</td><td class="num">174</td><td>Shell, routing, stage indicator, language</td></tr>
+            <tr><td class="id">utils/voiceover.js</td><td class="num">139</td><td>Four-route narration resolution</td></tr>
+            <tr><td class="id">components/Login.jsx</td><td class="num">139</td><td>Advisor sign in</td></tr>
+            <tr><td class="id">tools/generate-voice.mjs</td><td class="num">130</td><td>Voice file generator</td></tr>
+            <tr><td class="id">data/questions.js</td><td class="num">127</td><td>10 questions with conditions and validation</td></tr>
+            <tr><td class="id">electron/main.cjs</td><td class="num">114</td><td>Window, menu, single instance</td></tr>
+            <tr><td class="id">utils/speech.js</td><td class="num">104</td><td>Voice selection and clause splitting</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Remaining files — stylesheets, Problem Board, Admin Central, formatting helpers — account for the balance of 5,830 lines.</p>
+
+      <h3><span class="n">B</span>Build and Run</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Command</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td class="id">npm run electron:start</td><td>Build and open the desktop application</td></tr>
+            <tr><td class="id">npm run electron:dev</td><td>Development window with hot reload</td></tr>
+            <tr><td class="id">npm run dev</td><td>Browser only, at localhost:5173</td></tr>
+            <tr><td class="id">npm run dist</td><td>Windows installer into <code>release/</code></td></tr>
+            <tr><td class="id">npm run lint</td><td>ESLint across the project</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="n">C</span>Requirement Summary</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Group</th><th>Total</th><th>Done</th><th>Partial</th><th>Gap</th></tr></thead>
+          <tbody>
+            <tr><td>Authentication</td><td class="num">6</td><td class="num">5</td><td class="num">0</td><td class="num">1</td></tr>
+            <tr><td>Stage 1 — Intake</td><td class="num">8</td><td class="num">8</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>Stage 2 — Dreams</td><td class="num">8</td><td class="num">8</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>Stage 3 — Film</td><td class="num">15</td><td class="num">13</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td>Stage 4 — Plan</td><td class="num">9</td><td class="num">9</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>Language, sound, admin</td><td class="num">8</td><td class="num">7</td><td class="num">0</td><td class="num">1</td></tr>
+            <tr><td>Non-functional</td><td class="num">14</td><td class="num">12</td><td class="num">0</td><td class="num">2</td></tr>
+            <tr><td><strong>Total</strong></td><td class="num"><strong>68</strong></td><td class="num"><strong>62</strong></td><td class="num"><strong>1</strong></td><td class="num"><strong>5</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Life Solution — Advisor Console · Software Requirements Specification, Revision 1 ·
+      2 September 2026. Prepared against the source at version 1.0.0. All monetary
+      figures within the application are illustrative and carry no actuarial authority.
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // Highlight the section currently in view in the contents rail.
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+    var sections = links
+      .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+      .filter(Boolean);
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+
+    var visible = new Set();
+
+    function paint() {
+      var top = null;
+      sections.forEach(function (s) {
+        if (visible.has(s.id) && top === null) top = s.id;
+      });
+      if (!top) return;
+      links.forEach(function (a) {
+        a.classList.toggle('on', a.getAttribute('href') === '#' + top);
+      });
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) visible.add(e.target.id);
+        else visible.delete(e.target.id);
+      });
+      paint();
+    }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { io.observe(s); });
+    links[0].classList.add('on');
+  })();
+</script>

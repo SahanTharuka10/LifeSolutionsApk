@@ -1,0 +1,223 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import {
+  GraduationCap, Home, Map as MapIcon, Car, Heart, BookOpen, Gift, HeartPulse,
+  Users, Plane, Briefcase, Unlock, Sunset, Check, ArrowRight, Sparkles,
+} from 'lucide-react';
+import { availableDreams, selectedDreams, dreamTotal } from '../data/dreams';
+import { t, num, firstName } from '../utils/format';
+import { startMusic } from '../utils/audio';
+
+const ICONS = { GraduationCap, Home, Map: MapIcon, Car, Heart, BookOpen, Gift, HeartPulse, Users, Plane, Briefcase, Unlock, Sunset };
+
+const PLAN_KEY = 'ls_dream_plan';
+
+export default function DreamPlan({ lang, soundOn }) {
+  const navigate = useNavigate();
+  const si = lang === 'SI';
+  const thisYear = new Date().getFullYear();
+
+  const record = useMemo(() => {
+    try { return JSON.parse(localStorage.getItem('ls_active_client') || 'null'); } catch { return null; }
+  }, []);
+  const a = record?.answers || {};
+
+  const [horizon, setHorizon] = useState(10);
+  const [dreams, setDreams] = useState({});
+  // Nothing is written back until the saved plan has been read, or the
+  // first render would overwrite it with an empty one.
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
+      if (saved && saved.clientId === record?.id) {
+        setHorizon(saved.horizon || 10);
+        setDreams(saved.dreams || {});
+      }
+    } catch { /* start fresh */ }
+    setHydrated(true);
+  }, [record?.id]);
+
+  useEffect(() => { if (soundOn) startMusic(); }, [soundOn]);
+
+  const plan = useMemo(() => ({ horizon, dreams }), [horizon, dreams]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(PLAN_KEY, JSON.stringify({ ...plan, clientId: record?.id }));
+  }, [plan, record?.id, hydrated]);
+
+  if (!record?.answers?.fullName) {
+    return (
+      <div className="card card-pad" style={{ maxWidth: 520, margin: '80px auto', textAlign: 'center' }}>
+        <h3>{si ? 'මුලින්ම තොරතුරු පුරවන්න' : 'Fill the intake form first'}</h3>
+        <button className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => navigate('/survey')}>
+          {si ? 'ප්‍රශ්නාවලියට යන්න' : 'Go to the form'}
+        </button>
+      </div>
+    );
+  }
+
+  const catalogue = availableDreams(a);
+  const chosen = selectedDreams(plan);
+  const total = dreamTotal(plan);
+  const years = Array.from({ length: horizon }, (_, i) => thisYear + i + 1);
+
+  const setField = (id, patch) =>
+    setDreams((p) => ({ ...p, [id]: { ...(p[id] || {}), ...patch } }));
+
+  /* Ticking a dream fills in a realistic amount and a sensible year, so
+     the advisor is adjusting numbers rather than inventing them. */
+  const toggle = (d) => {
+    setDreams((p) => {
+      if (p[d.id]) { const n = { ...p }; delete n[d.id]; return n; }
+      // Each new dream lands a year after the last one picked, so the
+      // advisor is spreading a plan rather than correcting a column of
+      // identical years.
+      const used = Object.values(p).map((v) => Number(v?.year) || 0);
+      const next = used.length ? Math.max(...used) + 1 : thisYear + 2;
+      return {
+        ...p,
+        [d.id]: {
+          amount: d.typical ? Math.round(d.typical(a) / 50000) * 50000 : 500000,
+          year: Math.min(next, thisYear + horizon),
+        },
+      };
+    });
+  };
+
+  const proceed = () => {
+    localStorage.setItem(PLAN_KEY, JSON.stringify({ ...plan, clientId: record.id }));
+    navigate('/journey');
+  };
+
+  return (
+    <div style={{ maxWidth: 980, margin: '0 auto', paddingBottom: 150 }}>
+      {/* header */}
+      <div style={{ marginBottom: 22 }}>
+        <div className="section-label">{si ? 'දෙවන පියවර' : 'Stage 2'}</div>
+        <h1 className={si ? 'si' : ''} style={{ marginTop: 4, fontSize: '2.15rem' }}>
+          {si ? `${firstName(a.fullName)}ගේ සිහින ජීවිතය` : `${firstName(a.fullName)}'s dream life`}
+        </h1>
+        <p className={si ? 'si muted' : 'muted'} style={{ marginTop: 6, maxWidth: 660 }}>
+          {si
+            ? 'ඉටු කරගන්නට අවශ්‍ය දේ තෝරන්න. තෝරූ සැණින් මුදලත් වර්ෂයත් එතැනම දිස්වේ — අවශ්‍ය නම් වෙනස් කරන්න.'
+            : 'Tick everything you want to reach. The money and the year appear right there — change them to suit.'}
+        </p>
+      </div>
+
+      {/* horizon */}
+      <div className="card" style={{ padding: '18px 24px', marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
+        <div>
+          <div className="section-label">{si ? 'සැලසුම් කාලය' : 'Planning horizon'}</div>
+          <p className={si ? 'si muted' : 'muted'} style={{ fontSize: '.86rem', marginTop: 3 }}>
+            {si ? 'කොපමණ කාලයක් ඉදිරියට බලනවාද?' : 'How far ahead are we looking?'}
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          {[5, 10].map((h) => (
+            <button key={h} onClick={() => setHorizon(h)} className={`horizon-btn${horizon === h ? ' on' : ''}`}>
+              {si ? `අවුරුදු ${h}` : `${h} years`}
+              <span>{thisYear + 1}–{thisYear + h}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* dream table */}
+      <div className="card dream-table" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="dream-head">
+          <span className="section-label" style={{ flex: 1 }}>{si ? 'ඔබේ සිහින' : 'Your dreams'}</span>
+          <span className="section-label dream-col-amt">{si ? 'අවශ්‍ය මුදල' : 'Money needed'}</span>
+          <span className="section-label dream-col-year">{si ? 'වර්ෂය' : 'By year'}</span>
+        </div>
+
+        {catalogue.map((d) => {
+          const Icon = ICONS[d.icon] || Sparkles;
+          const val = dreams[d.id];
+          const picked = !!val;
+
+          return (
+            <div key={d.id} className={`dream-row${picked ? ' picked' : ''}`}>
+              {/* tick + label — the whole block toggles the dream */}
+              <button className="dream-pick" onClick={() => toggle(d)} aria-pressed={picked}>
+                <span className={`dream-tick${picked ? ' on' : ''}`} style={picked ? { background: d.color, borderColor: d.color } : undefined}>
+                  {picked && <Check size={13} strokeWidth={3.5} />}
+                </span>
+                <span className="dream-icon" style={{ background: picked ? d.color : `${d.color}18`, color: picked ? '#fff' : d.color }}>
+                  <Icon size={19} />
+                </span>
+                <span className="dream-label">
+                  <span className={si ? 'si dream-name' : 'dream-name'}>{t(d.name, lang)}</span>
+                  <span className={si ? 'si dream-note' : 'dream-note'}>{t(d.note, lang)}</span>
+                </span>
+              </button>
+
+              {/* value and time, inline, the moment it is ticked */}
+              {picked ? (
+                <motion.div
+                  className="dream-fields"
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: .22 }}
+                >
+                  <div className="dream-col-amt money-field">
+                    <span>LKR</span>
+                    <input
+                      type="number" min="0" step="50000"
+                      value={val.amount ?? ''}
+                      onChange={(e) => setField(d.id, { amount: e.target.value })}
+                    />
+                  </div>
+                  <select
+                    className="dream-col-year year-field"
+                    value={val.year ?? ''}
+                    onChange={(e) => setField(d.id, { year: Number(e.target.value) })}
+                  >
+                    {years.map((y) => (
+                      <option key={y} value={y}>
+                        {y} · {si ? `වයස ${Number(a.age) + (y - thisYear)}` : `age ${Number(a.age) + (y - thisYear)}`}
+                      </option>
+                    ))}
+                  </select>
+                </motion.div>
+              ) : (
+                <div className="dream-fields empty">
+                  <span className="dream-col-amt">—</span>
+                  <span className="dream-col-year">—</span>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* running total */}
+      <AnimatePresence>
+        {chosen.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="dream-total-bar"
+          >
+            <div>
+              <div className="dream-total-label">{si ? 'මුළු සිහින වටිනාකම' : 'Total dream value'}</div>
+              <div className="dream-total-value">LKR {num(total)}</div>
+              <div className={si ? 'si dream-total-sub' : 'dream-total-sub'}>
+                {si
+                  ? `සිහින ${chosen.length}ක් · ${thisYear + 1} සිට ${thisYear + horizon} දක්වා`
+                  : `${chosen.length} dream${chosen.length > 1 ? 's' : ''} · ${thisYear + 1} to ${thisYear + horizon}`}
+              </div>
+            </div>
+            <button className="btn btn-lg dream-cta" onClick={proceed}>
+              <Sparkles size={18} /> {si ? 'චිත්‍රපටය බලන්න' : 'Play the film'} <ArrowRight size={18} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
