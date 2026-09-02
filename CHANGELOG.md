@@ -14,8 +14,15 @@ versions follow Semantic Versioning.
 - Version control: repository initialised, current tree committed as the v1.0.0
   baseline.
 
+### Changed
+- Rebuilt the Windows installer from the current source
+  (`release/Life Solution Setup 1.0.0.exe`, 82 MB). The previously installed copy
+  predated this session's fixes.
+
 ### Notes
 - No application code changed in Phase 0 or Phase A.
+- The rebuilt installer still reports version 1.0.0, the same as the copy already
+  installed, despite containing different code. Version stamping is Phase K4.
 
 ## [1.0.0] — 2026-09-01
 
