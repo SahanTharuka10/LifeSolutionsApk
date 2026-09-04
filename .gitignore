@@ -26,5 +26,5 @@ dist-ssr
 # Build output
 release
 
-# Optional recorded narration (large, generated)
-public/voice/*/*.mp3
+# Piper and the voice model: build-time only, never shipped
+.voicebuild

@@ -64,3 +64,22 @@ narrated ~100-second film, printable plan, NSIS Windows installer, SRS Rev. 1.
 ### Unchanged
 - No logic touched: storage contract, schedule structure, needs figures,
   narration script and routing all as they were.
+
+## Narration voice
+
+### Added
+- The film is now narrated by a real neural voice (Piper, en_GB Jenny)
+  rather than the Windows SAPI voice. 36 lines in each language,
+  pre-generated to `public/voice/<lang>/*.mp3` — 2.4 MB total.
+- `tools/build-voice.mjs` regenerates the audio from `narration.js`.
+  Piper and the 60 MB voice model live in `.voicebuild/`, which is
+  git-ignored and never ships. The app makes no network call at runtime.
+- Delivery is deliberately unhurried: phonemes stretched 1.22x, 0.55s
+  between sentences, and slight noise on duration so it does not sound
+  metronomic. 112s of English, 185s of Sinhala.
+- Sinhala is read from the phonetic transcription already in the script.
+  Far better than the Windows voice, still not a native recording.
+
+### Fixed
+- Vite no longer watches `release/`; packaging used to kill the dev
+  server with an EBUSY on electron-builder's temp files.

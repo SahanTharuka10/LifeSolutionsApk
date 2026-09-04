@@ -11,6 +11,13 @@ export default defineConfig({
   // Relative base so the built app loads from file:// inside Electron.
   base: './',
   plugins: [react()],
+  server: {
+    watch: {
+      // Packaging writes tens of thousands of files into release/ and the
+      // watcher dies on the temp files electron-builder leaves behind.
+      ignored: ['**/release/**', '**/.voicebuild/**'],
+    },
+  },
   resolve: {
     alias: {
       'lucide-react': resolve(__dirname, 'node_modules/lucide-react')

@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+/* ============================================================
+   Build the narration audio.
+   ------------------------------------------------------------
+   Runs Piper locally over every line in src/data/narration.js and
+   writes public/voice/<lang>/<id>.mp3 — which is exactly where the
+   app looks first.
+
+   Nothing here ships. Piper and the voice model live in
+   .voicebuild/ (git-ignored); only the generated mp3 files go into
+   the installer, which is the one binary exception the project
+   allows. The app makes no network call at runtime either way.
+
+   Setup, once:
+
+     mkdir .voicebuild && cd .voicebuild
+     # piper_windows_amd64.zip  -> extract so .voicebuild/piper/piper.exe exists
+     # en_GB-jenny_dioco-medium.onnx      -> jenny.onnx
+     # en_GB-jenny_dioco-medium.onnx.json -> jenny.onnx.json
+
+   Then:
+
+     node tools/build-voice.mjs        # both languages
+     node tools/build-voice.mjs en     # one language
+     node tools/build-voice.mjs --force
+
+   Sinhala is read from the phonetic transcription in the script,
+   because no Sinhala Piper voice exists. It is the same words the
+   captions carry, spoken by an English voice — better than the
+   Windows voice by a wide margin, and still not a substitute for a
+   native recording.
+   ============================================================ */
+
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import * as lamejs from '@breezystack/lamejs';
+
+const ROOT = process.cwd();
+const BUILD = path.join(ROOT, '.voicebuild');
+const PIPER = path.join(BUILD, 'piper', 'piper.exe');
+const MODEL = path.join(BUILD, 'jenny.onnx');
+const CONFIG = path.join(BUILD, 'jenny.onnx.json');
+
+/* Unhurried and warm: a storyteller's pace, not a announcement.
+   length_scale stretches every phoneme; sentence_silence is the beat
+   between sentences; the noise settings add the small irregularities
+   that stop a synthetic voice sounding metronomic. */
+const VOICE = {
+  length_scale: '1.22',
+  sentence_silence: '0.55',
+  noise_scale: '0.72',
+  noise_w: '0.90',
+};
+
+const MP3_KBPS = 64;
+
+const args = process.argv.slice(2);
+const force = args.includes('--force');
+const langs = args.filter((a) => !a.startsWith('--'));
+const targets = langs.length ? langs : ['en', 'si'];
+
+for (const p of [PIPER, MODEL, CONFIG]) {
+  if (!existsSync(p)) {
+    console.error(`Missing: ${path.relative(ROOT, p)}`);
+    console.error('See the setup notes at the top of this file.');
+    process.exit(1);
+  }
+}
+
+const { LINES } = await import(pathToFileURL(path.join(ROOT, 'src/data/narration.js')).href);
+const ids = Object.keys(LINES);
+
+/** Piper writes 16-bit mono WAV; lamejs turns it into a small mp3. */
+function wavToMp3(wavPath) {
+  const buf = readFileSync(wavPath);
+
+  // walk the RIFF chunks rather than assuming a 44-byte header
+  let pos = 12;
+  let fmt = null;
+  let data = null;
+  while (pos + 8 <= buf.length) {
+    const id = buf.toString('ascii', pos, pos + 4);
+    const size = buf.readUInt32LE(pos + 4);
+    if (id === 'fmt ') fmt = { channels: buf.readUInt16LE(pos + 10), rate: buf.readUInt32LE(pos + 12) };
+    if (id === 'data') { data = buf.subarray(pos + 8, pos + 8 + size); break; }
+    pos += 8 + size + (size % 2);
+  }
+  if (!fmt || !data) throw new Error(`unreadable wav: ${wavPath}`);
+
+  const samples = new Int16Array(data.buffer, data.byteOffset, Math.floor(data.length / 2));
+  const enc = new lamejs.Mp3Encoder(fmt.channels, fmt.rate, MP3_KBPS);
+  const out = [];
+  const BLOCK = 1152;
+  for (let i = 0; i < samples.length; i += BLOCK) {
+    const chunk = enc.encodeBuffer(samples.subarray(i, i + BLOCK));
+    if (chunk.length) out.push(Buffer.from(chunk));
+  }
+  const tail = enc.flush();
+  if (tail.length) out.push(Buffer.from(tail));
+  return { mp3: Buffer.concat(out), seconds: samples.length / fmt.rate / fmt.channels };
+}
+
+for (const lang of targets) {
+  const outDir = path.join(ROOT, 'public', 'voice', lang);
+  mkdirSync(outDir, { recursive: true });
+
+  let made = 0;
+  let skipped = 0;
+  let total = 0;
+  let bytes = 0;
+
+  console.log(`\n${lang} — ${ids.length} lines`);
+
+  for (const id of ids) {
+    const line = LINES[id];
+    // Sinhala is spoken from its phonetic transcription; English from the text.
+    const text = lang === 'si' ? line.siSay : line.en;
+    if (!text) { console.warn(`  - ${id}: no ${lang} text`); skipped++; continue; }
+
+    const mp3Path = path.join(outDir, `${id}.mp3`);
+    if (existsSync(mp3Path) && !force) { skipped++; continue; }
+
+    const wavPath = path.join(BUILD, `${lang}-${id}.wav`);
+    try {
+      execFileSync(PIPER, [
+        '--model', MODEL,
+        '--config', CONFIG,
+        '--output_file', wavPath,
+        '--length_scale', VOICE.length_scale,
+        '--sentence_silence', VOICE.sentence_silence,
+        '--noise_scale', VOICE.noise_scale,
+        '--noise_w', VOICE.noise_w,
+      ], { input: text, stdio: ['pipe', 'ignore', 'ignore'] });
+
+      const { mp3, seconds } = wavToMp3(wavPath);
+      writeFileSync(mp3Path, mp3);
+      rmSync(wavPath, { force: true });
+
+      made++;
+      total += seconds;
+      bytes += mp3.length;
+      console.log(`  + ${id}.mp3  ${seconds.toFixed(1)}s  ${(mp3.length / 1024).toFixed(0)} kB`);
+    } catch (err) {
+      console.error(`  x ${id}: ${err.message.split('\n')[0]}`);
+    }
+  }
+
+  console.log(`  ${made} written, ${skipped} skipped — ${total.toFixed(0)}s of audio, ${(bytes / 1048576).toFixed(2)} MB`);
+}
+
+console.log('\nRun "npm run build" and the film speaks with these files.');
