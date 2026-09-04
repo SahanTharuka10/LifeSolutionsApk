@@ -156,6 +156,17 @@ function SceneDefs() {
         <stop offset="100%" stopColor="#FFF3C4" stopOpacity="0" />
       </radialGradient>
 
+      <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#4A5462" />
+        <stop offset="30%" stopColor="#3A434F" />
+        <stop offset="100%" stopColor="#2B323C" />
+      </linearGradient>
+      <radialGradient id="burst" cx="50%" cy="50%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity=".95" />
+        <stop offset="35%" stopColor="#FFE9A8" stopOpacity=".55" />
+        <stop offset="100%" stopColor="#FFB020" stopOpacity="0" />
+      </radialGradient>
+
       <radialGradient id="contact" cx="50%" cy="50%">
         <stop offset="0%" stopColor="#0F172A" stopOpacity=".32" />
         <stop offset="70%" stopColor="#0F172A" stopOpacity=".08" />
@@ -710,12 +721,49 @@ export default function CinematicScene({
 
       <Rain on={dark} />
 
-      {/* The lorry that comes out of nowhere. It sweeps toward the family
-          and the frame cuts at the moment of contact — the impact is
-          heard and felt, never depicted. */}
+      {/* The collision, staged on a road in front of the family: their own
+          car enters from the left, the lorry closes from the right, and
+          they meet head-on in the middle of the frame. Only the vehicles
+          are involved — no person is ever shown being struck. */}
       {accident && (
-        <g className="accident-lorry">
-          <g transform="translate(0 -14) scale(.92)"><Lorry /></g>
+        <g className="accident-stage">
+          {/* the road they are both on */}
+          <g className="accident-road">
+            <path d="M-460 118 L460 118 L520 196 L-520 196 Z" fill="url(#asphalt)" />
+            <path d="M-460 118 L460 118" stroke="#5D6875" strokeWidth="2" opacity=".7" />
+            {[-360, -200, -40, 120, 280].map((x) => (
+              <path key={x} d={`M${x} 156 l46 0`} stroke="#E8EDF5" strokeWidth="5" opacity=".5" strokeLinecap="round" />
+            ))}
+          </g>
+
+          {/* their car, coming from the left */}
+          <g className="accident-car-in">
+            <g transform="translate(0 84) scale(.86)"><Car headlights /></g>
+            <g className="speed-lines" opacity=".5">
+              {[104, 122, 140].map((y, i) => (
+                <path key={y} d={`M${-70 - i * 26} ${y} l${-52 - i * 14} 0`} stroke="#F3F7FF" strokeWidth="2.4" strokeLinecap="round" />
+              ))}
+            </g>
+          </g>
+
+          {/* the lorry, closing from the right */}
+          <g className="accident-lorry">
+            <g transform="translate(0 -6) scale(.86)"><Lorry /></g>
+            <g className="speed-lines" opacity=".45">
+              {[70, 96, 122].map((y, i) => (
+                <path key={y} d={`M${300 + i * 24} ${y} l${56 + i * 16} 0`} stroke="#DDE5F2" strokeWidth="2.6" strokeLinecap="round" />
+              ))}
+            </g>
+          </g>
+
+          {/* the moment of contact */}
+          <g className="accident-burst">
+            <circle cx="20" cy="132" r="86" fill="url(#burst)" />
+            {[[-64,-46],[-30,-72],[10,-84],[52,-70],[84,-42],[-78,-8],[96,-6],[-56,26],[74,30],[16,42],[-20,-96],[46,-98]].map(([dx, dy], i) => (
+              <rect key={i} x={20 + dx} y={132 + dy} width={i % 3 === 0 ? 7 : 4.5} height={i % 3 === 0 ? 5 : 3.5}
+                rx="1" fill={i % 2 ? '#D8E2F0' : '#F2A93B'} transform={`rotate(${i * 37} ${20 + dx} ${132 + dy})`} />
+            ))}
+          </g>
         </g>
       )}
 
@@ -811,7 +859,7 @@ export function HospitalScene({ flatline = false, household = {} }) {
       </g>
 
       {/* monitor */}
-      <g transform="translate(196 -164)">
+      <g transform="translate(120 -186)">
         <rect x="0" y="0" width="184" height="120" rx="10" fill="#0B1524" stroke="#25344C" strokeWidth="3" />
         <rect x="10" y="10" width="164" height="78" rx="6" fill="#061019" />
         <path

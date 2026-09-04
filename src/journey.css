@@ -8,7 +8,7 @@
   position: relative; height: 100%; min-height: 640px; overflow: hidden;
   display: flex; flex-direction: column; background: #E8EEFB;
 }
-.journey-stage.shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97) 3; }
+.journey-stage.shake { animation: shake .42s cubic-bezier(.36,.07,.19,.97) 3; }
 
 @keyframes shake {
   10%, 90% { transform: translate(-3px, 1px) rotate(-.25deg); }
@@ -158,6 +158,8 @@
 
 .journey-card {
   position: absolute; width: 172px; text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .5s ease, transform .6s cubic-bezier(.22,1,.36,1);
   padding: 9px 10px; border-radius: 14px;
   background: rgba(255,255,255,.72); backdrop-filter: blur(10px);
   box-shadow: 0 8px 22px rgba(15,23,42,.10);
@@ -166,7 +168,9 @@
 .journey-root[data-dark='true'] .journey-card {
   background: rgba(15,23,42,.62); box-shadow: none;
 }
-.journey-node.above .journey-card { bottom: calc(50% + 42px); }
+.journey-node.above .journey-card { bottom: calc(50% + 42px); transform: translateY(14px) scale(.94); }
+.journey-node.below .journey-card { transform: translateY(-14px) scale(.94); }
+.journey-card.show { opacity: 1; transform: none; }
 .journey-node.below .journey-card { top: calc(50% + 42px); }
 .journey-card-year {
   font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em;
@@ -283,20 +287,80 @@
 .journey-scene.reversing,
 .journey-scene.zero { transform: scale(1.02); filter: none; }
 
-/* The lorry bears down from the right, headlights first, and the frame
-   cuts at contact. The approach is long and the impact is a single
-   frame — suggestion carries further than depiction, and it is the only
-   defensible choice with a client's children in the room. */
-.accident-lorry {
-  animation: lorry-approach 3.4s cubic-bezier(.38,.02,.72,1) forwards;
-  transform-origin: 50% 100%;
+/* ---------- the collision ----------
+   Timeline, from the moment the accident phase begins:
+     0.00s  road fades up, their car enters from the left
+     0.45s  the lorry enters from the right, headlights first
+     3.60s  contact — burst, shake, flash, and the impact in the audio
+     4.20s  both vehicles have stopped where they met
+   Everything below is timed off that, and the audio is scheduled to
+   match it in DreamJourney rather than drifting on its own clock. */
+
+.accident-road {
+  animation: road-in .7s ease-out both;
 }
-@keyframes lorry-approach {
-  0%   { transform: translateX(1180px) scale(.42); opacity: 0; }
+@keyframes road-in {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.accident-car-in {
+  animation: car-enter 3.6s cubic-bezier(.30,.05,.62,1) forwards;
+}
+@keyframes car-enter {
+  0%   { transform: translateX(-620px) scale(.72); opacity: 0; }
+  10%  { opacity: 1; }
+  78%  { transform: translateX(-190px) scale(.94); }
+  96%  { transform: translateX(-96px) scale(1); }
+  100% { transform: translateX(-88px) scale(1); }
+}
+
+.accident-lorry {
+  animation: lorry-enter 3.15s cubic-bezier(.34,.04,.66,1) .45s forwards;
+  opacity: 0;
+}
+@keyframes lorry-enter {
+  0%   { transform: translateX(760px) scale(.78); opacity: 0; }
   12%  { opacity: 1; }
-  62%  { transform: translateX(190px) scale(.82); }
-  88%  { transform: translateX(-150px) scale(1.16); }
-  100% { transform: translateX(-250px) scale(1.3); opacity: .96; }
+  78%  { transform: translateX(300px) scale(.96); }
+  96%  { transform: translateX(176px) scale(1); }
+  100% { transform: translateX(168px) scale(1); opacity: 1; }
+}
+
+/* the vehicles jolt back off each other on contact */
+.journey-root[data-impact='true'] .accident-car-in {
+  animation: car-recoil .55s cubic-bezier(.2,.9,.3,1) forwards;
+}
+@keyframes car-recoil {
+  0%   { transform: translateX(-88px) scale(1) rotate(0deg); }
+  40%  { transform: translateX(-132px) scale(1) rotate(-5deg); }
+  100% { transform: translateX(-120px) scale(1) rotate(-3.5deg); }
+}
+.journey-root[data-impact='true'] .accident-lorry {
+  animation: lorry-recoil .55s cubic-bezier(.2,.9,.3,1) forwards;
+  opacity: 1;
+}
+@keyframes lorry-recoil {
+  0%   { transform: translateX(168px) scale(1) rotate(0deg); }
+  40%  { transform: translateX(196px) scale(1) rotate(1.6deg); }
+  100% { transform: translateX(190px) scale(1) rotate(1deg); }
+}
+
+.speed-lines { animation: speed-fade 3.6s linear forwards; }
+@keyframes speed-fade {
+  0%, 62% { opacity: .5; }
+  86%, 100% { opacity: 0; }
+}
+
+.accident-burst { opacity: 0; transform-origin: 20px 132px; }
+.journey-root[data-impact='true'] .accident-burst {
+  animation: burst .9s cubic-bezier(.15,.8,.3,1) forwards;
+}
+@keyframes burst {
+  0%   { opacity: 0; transform: scale(.25); }
+  14%  { opacity: 1; transform: scale(1.05); }
+  55%  { opacity: .7; transform: scale(1.5); }
+  100% { opacity: 0; transform: scale(2.1); }
 }
 
 /* ---------- hospital ---------- */
@@ -446,9 +510,62 @@
 /* Reduced motion: the film still tells its story, it just stops moving. */
 @media (prefers-reduced-motion: reduce) {
   .journey-stage.shake { animation: none; }
-  .accident-lorry { animation: none; transform: translateX(-150px) scale(1.16); }
+  .accident-lorry { animation: none; opacity: 1; transform: translateX(168px); }
+  .accident-car-in { animation: none; transform: translateX(-88px); }
+  .accident-road, .accident-burst, .speed-lines { animation: none; }
+  .accident-burst { opacity: .5; }
   .scene-cloud, .scene-rays, .scene-birds, .scene-wheel, .scene-tree,
   .scene-rain line, .journey-sparkles span, .drip { animation: none; }
   .ecg { animation: none; }
   .journey-scene { transition: none; }
 }
+
+/* ---------- the opening ----------
+   The first thing the client sees. It should feel like a title card,
+   not a dialog: the frame darkens a little, the type settles in, and
+   the play control is the only bright thing on screen. */
+
+.journey-overlay {
+  background:
+    radial-gradient(120% 90% at 50% 30%, rgba(255,255,255,.55) 0%, rgba(240,244,252,.9) 55%, rgba(232,238,249,.96) 100%);
+  backdrop-filter: blur(22px) saturate(1.15);
+}
+
+.journey-overlay-inner { animation: title-in .9s cubic-bezier(.22,1,.36,1) both; }
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.journey-overlay .journey-eyebrow { animation: title-in .8s cubic-bezier(.22,1,.36,1) .05s both; }
+.journey-overlay h2 { animation: title-in .9s cubic-bezier(.22,1,.36,1) .14s both; }
+.journey-overlay p  { animation: title-in .9s cubic-bezier(.22,1,.36,1) .24s both; }
+.journey-overlay .journey-play { animation: title-in .9s cubic-bezier(.22,1,.36,1) .36s both; }
+
+.journey-overlay h2 {
+  font-size: 2.6rem;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+.journey-overlay .journey-eyebrow {
+  color: var(--gold);
+  letter-spacing: .2em;
+}
+
+/* a hairline rule under the title, drawn in brass */
+.journey-overlay h2::after {
+  content: '';
+  display: block;
+  width: 64px; height: 2px;
+  margin: 18px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold-fill), rgba(212,168,60,0));
+}
+
+.journey-play {
+  padding: 17px 34px;
+  font-size: 1.02rem;
+  letter-spacing: -.01em;
+}
+
+/* the run bar only belongs to a film that is running */
+.journey-root[data-phase='ready'] .journey-runbar { opacity: 0; }

@@ -100,6 +100,10 @@ export default function DreamJourney({ lang }) {
      scene rather than filling up with labels. The lit dot on the axis is
      what records that the goal was reached. */
   const [cardIdx, setCardIdx] = useState(-1);
+  /* True only for the moment of contact. The vehicles close on their own
+     CSS clock; this is what fires the burst, the shake and the flash so
+     all three land together with the impact in the audio. */
+  const [impact, setImpact] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
 
   const timers = useRef([]);
@@ -129,12 +133,26 @@ export default function DreamJourney({ lang }) {
 
   const inHospital = phase === 'hospital' || phase === 'reversing' || phase === 'zero';
   const dark = phase === 'accident' || inHospital;
+  const baseYear = new Date().getFullYear();
+
+  /* Roughly how long the film will run for this plan, so the title card
+     tells the client the truth rather than a fixed number. */
+  const runtimeLabel = useMemo(() => {
+    const years = horizon;
+    const withGoals = new Set(dreams.map((d) => Math.max(1, Math.min(years, d.year - baseYear)))).size;
+    const ms = RUNTIME.greeting + RUNTIME.intro
+      + withGoals * (RUNTIME.yearMove + 300 + RUNTIME.dreamHold + RUNTIME.progressHold)
+      + (years - withGoals) * (RUNTIME.yearMoveEmpty + RUNTIME.yearEmptyHold)
+      + RUNTIME.achieved + RUNTIME.accident + RUNTIME.hospital
+      + RUNTIME.undoLead + RUNTIME.undoTotal + RUNTIME.ending;
+    const mins = Math.round(ms / 30000) / 2;   // to the nearest half minute
+    return si ? `මිනිත්තු ${mins}` : `${mins} min`;
+  }, [dreams, horizon, baseYear, si]);
 
   /* The timeline is a real time axis: a dream sits at the point of the
      horizon its year falls on, not at an evenly spaced slot. Two dreams
      in the same year would land on top of each other, so duplicates are
      nudged apart just enough to read. */
-  const baseYear = new Date().getFullYear();
   const positions = useMemo(() => {
     const seen = new Map();
     return dreams.map((d) => {
@@ -172,6 +190,7 @@ export default function DreamJourney({ lang }) {
     setRunFill({ pct: 0, dur: 0 });
     setYearMark(0);
     setCardIdx(-1);
+    setImpact(false);
     setPhase('intro');
     startMusic();
 
@@ -274,23 +293,30 @@ export default function DreamJourney({ lang }) {
 
     t += RUNTIME.achieved;
 
-    /* ---- the accident ---- */
+    /* ---- the accident ----
+       Contact is at 3.6s. sfxCrash lands its impact 1.3s after it is
+       called, so it is called at 2.3s; the burst, the shake and the
+       flash are all switched on at 3.6s. */
+    const CONTACT = 3600;
     at(t, () => {
       setPhase('accident');
+      setImpact(false);
       beat(line(
         'And then comes a morning that looks like every other morning.',
-        'ඉන්පසු, අන් සෑම උදෑසනක් වැනිම උදෑසනක් උදා වේ.',
+        'ඊට පස්සේ, හැම දවසක්ම වගේ උදෑසනක් එනවා.',
       ), 'accident_1');
     });
-    at(t + 3400, () => {
+    at(t + CONTACT - 1300, () => {
       setCaption(null);
       stopVoiceover();
       sfxCrash();
-      stopMusic(0.4);
+      stopMusic(0.8);
     });
-    at(t + 5200, () => beat(line(
+    at(t + CONTACT, () => setImpact(true));
+    at(t + CONTACT + 2600, () => setImpact(false));
+    at(t + CONTACT + 1400, () => beat(line(
       'Four seconds. That is all it takes.',
-      'තත්පර හතරයි. ගත වන්නේ එපමණයි.',
+      'තත්පර හතරයි. යන්නේ ඒ විතරයි.',
     ), 'accident_2'));
 
     t += RUNTIME.accident;
@@ -360,6 +386,7 @@ export default function DreamJourney({ lang }) {
     setRunFill({ pct: 0, dur: 0 });
     setYearMark(0);
     setCardIdx(-1);
+    setImpact(false);
   };
 
   const toggleMute = () => {
@@ -389,8 +416,8 @@ export default function DreamJourney({ lang }) {
   };
 
   return (
-    <div className="journey-root" data-phase={phase} data-dark={dark ? 'true' : 'false'}>
-      <div className={`journey-stage${phase === 'accident' ? ' shake' : ''}`}>
+    <div className="journey-root" data-phase={phase} data-dark={dark ? 'true' : 'false'} data-impact={impact ? 'true' : 'false'}>
+      <div className={`journey-stage${impact ? ' shake' : ''}`}>
 
         {/* the illustrated world */}
         <div className={`journey-scene ${phase}`}>
@@ -526,17 +553,11 @@ export default function DreamJourney({ lang }) {
                   className={`journey-node ${above ? 'above' : 'below'} ${on ? 'on' : ''}`}
                   style={{ left: `${positions[i] * 100}%` }}
                 >
-                  <motion.div
-                    className="journey-card"
-                    animate={showCard
-                      ? { opacity: 1, y: 0, scale: 1 }
-                      : { opacity: 0, y: above ? 14 : -14, scale: .94 }}
-                    transition={{ duration: showCard ? .55 : .75, ease: [0.22, 1, 0.36, 1] }}
-                  >
+                  <div className={`journey-card${showCard ? ' show' : ''}`}>
                     <div className="journey-card-year" style={{ color: d.color }}>{d.year}</div>
                     <div className={si ? 'si journey-card-name' : 'journey-card-name'}>{si ? d.name.si : d.name.en}</div>
                     <div className="journey-card-amt">LKR {num(d.amount)}</div>
-                  </motion.div>
+                  </div>
 
                   <div className="journey-dot-wrap">
                     {pulse === i && on && (
@@ -587,7 +608,7 @@ export default function DreamJourney({ lang }) {
             <motion.div key="ready" className="journey-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="journey-overlay-inner">
                 <div className="journey-eyebrow" style={{ marginBottom: 10 }}>
-                  {si ? 'කෙටි චිත්‍රපටයක්' : 'A short film'} · 30s
+                  {si ? 'කෙටි චිත්‍රපටයක්' : 'A short film'} · {runtimeLabel}
                 </div>
                 <h2 className={si ? 'si' : ''}>
                   {si ? `${name}ගේ ඉදිරි අවුරුදු ${horizon}` : `${name}'s next ${horizon} years`}
@@ -604,12 +625,12 @@ export default function DreamJourney({ lang }) {
             </motion.div>
           )}
 
-          {phase === 'accident' && (
+          {impact && (
             <motion.div
               key="flash" className="journey-flash"
               initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 0, 1, .15, .6, 0] }}
-              transition={{ duration: 5, times: [0, .66, .69, .78, .84, 1] }}
+              animate={{ opacity: [0, .92, .12, .34, 0] }}
+              transition={{ duration: 1.6, times: [0, .05, .3, .46, 1] }}
             />
           )}
 
