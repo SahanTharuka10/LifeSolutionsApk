@@ -95,6 +95,11 @@ export default function DreamJourney({ lang }) {
   const [runFill, setRunFill] = useState({ pct: 0, dur: 0 });
   /* which year the film is standing in, shown as a badge */
   const [yearMark, setYearMark] = useState(0);
+  /* Only the goal currently being spoken about keeps its card on screen.
+     Each one clears as the next year begins, so the frame stays on the
+     scene rather than filling up with labels. The lit dot on the axis is
+     what records that the goal was reached. */
+  const [cardIdx, setCardIdx] = useState(-1);
   const [muted, setMutedState] = useState(isMuted());
 
   const timers = useRef([]);
@@ -166,6 +171,7 @@ export default function DreamJourney({ lang }) {
     setLineFill({ pct: 0, dur: 0 });
     setRunFill({ pct: 0, dur: 0 });
     setYearMark(0);
+    setCardIdx(-1);
     setPhase('intro');
     startMusic();
 
@@ -211,6 +217,7 @@ export default function DreamJourney({ lang }) {
 
       at(t, () => {
         setYearMark(y);
+        setCardIdx(-1);
         setLineFill({ pct: (y / horizon) * 100, dur: move });
         if (here.length) {
           beat(line(`${yr} — end of year ${y}.`, `${yr} — ${y} වෙනි අවුරුද්ද අන්තිමට.`), `year_${y}`);
@@ -229,6 +236,7 @@ export default function DreamJourney({ lang }) {
         at(t + 300 + k * RUNTIME.dreamHold, () => {
           setShown(i + 1);
           setPulse(i);
+          setCardIdx(i);
           sfxMilestone(i);
           beat(`${dreamLabel(d)} — ${lineText(`dream_${d.id}`, L) || ''}`.trim(), `dream_${d.id}`);
         });
@@ -251,6 +259,7 @@ export default function DreamJourney({ lang }) {
     /* ---- everything reached ---- */
     at(t, () => {
       setPhase('achieved');
+      setCardIdx(-1);
       sfxSuccess();
       duckMusic(0.05, 5);
       beat(line(
@@ -350,6 +359,7 @@ export default function DreamJourney({ lang }) {
     setLineFill({ pct: 0, dur: 0 });
     setRunFill({ pct: 0, dur: 0 });
     setYearMark(0);
+    setCardIdx(-1);
   };
 
   const toggleMute = () => {
@@ -508,6 +518,7 @@ export default function DreamJourney({ lang }) {
             {dreams.map((d, i) => {
               const Icon = ICONS[d.icon] || Sparkles;
               const on = i < shown;
+              const showCard = i === cardIdx;
               const above = i % 2 === 0;
               return (
                 <div
@@ -517,8 +528,10 @@ export default function DreamJourney({ lang }) {
                 >
                   <motion.div
                     className="journey-card"
-                    animate={on ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: above ? 18 : -18, scale: .9 }}
-                    transition={{ duration: .5, ease: [0.22, 1, 0.36, 1] }}
+                    animate={showCard
+                      ? { opacity: 1, y: 0, scale: 1 }
+                      : { opacity: 0, y: above ? 14 : -14, scale: .94 }}
+                    transition={{ duration: showCard ? .55 : .75, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <div className="journey-card-year" style={{ color: d.color }}>{d.year}</div>
                     <div className={si ? 'si journey-card-name' : 'journey-card-name'}>{si ? d.name.si : d.name.en}</div>

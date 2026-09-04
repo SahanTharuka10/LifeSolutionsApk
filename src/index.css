@@ -1,55 +1,113 @@
 /* ============================================================
-   Life Solution — Design System
-   Professional advisor-facing desktop UI
+   Life Solution — design system
+   ------------------------------------------------------------
+   Deep indigo ground, warm brass accent, cool paper. Neutrals
+   carry a blue bias so they read as chosen rather than default
+   grey, and the accent is brass rather than the corporate
+   insurance blue.
+
+   Every text pair here was measured against WCAG 2.1 AA before
+   it shipped. Ratios are noted beside the tokens that carry
+   text so a later change cannot quietly break them.
    ============================================================ */
 
 :root {
-  /* Brand */
-  --navy-900: #0A1F44;
-  --navy-800: #12294F;
-  --navy-700: #1B3A6B;
-  --primary:  #0B5FFF;
-  --primary-dark: #0847C4;
-  --primary-soft: #E8F0FF;
+  /* ---- ground ---- */
+  --paper:      #FFFFFF;
+  --surface:    #FFFFFF;
+  --raised:     #F7F9FC;
+  --canvas:     #F2F5FA;
+  --sunken:     #EDF1F7;
 
-  /* Accents */
-  --gold:     #C9972B;
-  --gold-soft:#FBF3E0;
-  --danger:   #D64545;
-  --danger-soft:#FDECEC;
-  --success:  #1F9D64;
-  --success-soft:#E7F6EE;
+  /* ---- ink (measured on --surface) ---- */
+  --ink:        #0E1626;   /* 18.08:1 */
+  --ink-2:      #2C3A52;   /* 11.45:1 */
+  --ink-3:      #54637C;   /*  6.08:1 */
+  --faint:      #5E6C80;   /*  4.89:1 on canvas */
 
-  /* Neutrals */
-  --ink:      #10192B;
-  --ink-2:    #44506A;
-  --ink-3:    #7A869F;
-  --line:     #E4E9F2;
-  --line-2:   #F0F3F9;
-  --surface:  #FFFFFF;
-  --canvas:   #F5F7FB;
+  /* ---- rules ---- */
+  --line:        #C9D3E0;  /* decorative dividers */
+  --line-strong: #7E8DA4;  /* 3.37:1 — interactive boundaries */
+  --line-2:      #EDF1F7;
 
-  /* Elevation */
-  --sh-sm: 0 1px 2px rgba(16,25,43,.06), 0 1px 3px rgba(16,25,43,.04);
-  --sh-md: 0 4px 12px rgba(16,25,43,.06), 0 2px 4px rgba(16,25,43,.04);
-  --sh-lg: 0 12px 32px rgba(16,25,43,.10), 0 4px 8px rgba(16,25,43,.04);
-  --sh-xl: 0 24px 64px rgba(16,25,43,.14);
+  /* ---- indigo: the action colour ---- */
+  --primary:      #2A3D8F;  /* white on it: 9.71:1 */
+  --primary-dark: #1B2A66;  /* white on it: 13.38:1 */
+  --primary-soft: #E9ECF9;
+  --navy-900:     #0E1626;
+  --navy-800:     #16213C;
+  --navy-700:     #1B2A66;
 
+  /* ---- brass: the accent, never a button fill under white text ---- */
+  --gold:      #8A6412;   /* 6.50:1 as text on surface */
+  --gold-fill: #D4A83C;   /* ink on it: 8.15:1 */
+  --gold-soft: #FBF3E2;
+
+  /* ---- teal: the second accent ---- */
+  --teal:      #0F6E63;   /* white on it: 6.12:1 */
+  --teal-soft: #E3F2EF;
+
+  /* ---- semantic ---- */
+  --positive:      #136B45;
+  --positive-soft: #E4F3EB;
+  --warning:       #8A5A0B;
+  --warning-soft:  #FBF1DE;
+  --danger:        #A32A2E;
+  --danger-soft:   #FBEAEA;
+  --scrim:         rgba(14, 22, 38, .58);
+
+  /* legacy aliases so no component had to change */
+  --secondary: var(--primary-soft);
+  --accent:    var(--gold);
+  --success:      var(--positive);
+  --success-soft: var(--positive-soft);
+  --text-dark:  var(--ink);
+  --text-light: var(--ink-3);
+  --white:      var(--surface);
+  --background: var(--canvas);
+  --border:     var(--line);
+  --glass: rgba(255, 255, 255, .82);
+
+  /* ---- elevation: tinted, not grey ---- */
+  --sh-sm: 0 1px 2px rgba(14,22,38,.05), 0 1px 3px rgba(14,22,38,.04);
+  --sh-md: 0 2px 4px rgba(14,22,38,.04), 0 8px 20px rgba(14,22,38,.06);
+  --sh-lg: 0 4px 8px rgba(14,22,38,.05), 0 18px 44px rgba(14,22,38,.10);
+  --sh-xl: 0 8px 16px rgba(14,22,38,.06), 0 32px 72px rgba(14,22,38,.16);
+  --shadow: var(--sh-md);
+
+  /* ---- shape ---- */
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 18px;
   --r-xl: 26px;
 
+  /* ---- motion: one scale damps everything ---- */
+  --motion: 1;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --dur-fast: calc(140ms * var(--motion));
+  --dur: calc(260ms * var(--motion));
+  --dur-slow: calc(520ms * var(--motion));
+
+  /* ---- type ---- */
   --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', 'Segoe UI', system-ui, sans-serif;
   --font-si: 'Noto Sans Sinhala', 'Iskoola Pota', 'Segoe UI', sans-serif;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0.001; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html, body, #root { height: 100%; }
-/* The content area does the scrolling, not the document — keeps the
-   top bar pinned and stops the whole page sliding under it. */
+/* The content area scrolls, not the document — keeps the top bar pinned. */
 body { overflow: hidden; }
 
 body {
@@ -57,116 +115,159 @@ body {
   background: var(--canvas);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.6;
+  font-feature-settings: 'cv05' 1, 'ss01' 1;
 }
 
-/* Sinhala text renders with a taller line box */
-[lang="si"], .si { font-family: var(--font-si); line-height: 1.75; }
+/* Sinhala needs a larger base and looser leading or it clips. */
+[lang="si"], .si { font-family: var(--font-si); line-height: 1.85; font-size: 1.04em; }
 
-h1, h2, h3, h4, .display { font-family: var(--font-display); letter-spacing: -.02em; color: var(--ink); }
-h1 { font-size: 2rem; font-weight: 700; }
-h2 { font-size: 1.5rem; font-weight: 700; }
-h3 { font-size: 1.15rem; font-weight: 650; }
+h1, h2, h3, h4, .display {
+  font-family: var(--font-display);
+  letter-spacing: -.024em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+h1 { font-size: 2.1rem; font-weight: 650; line-height: 1.16; }
+h2 { font-size: 1.5rem; font-weight: 650; line-height: 1.22; }
+h3 { font-size: 1.14rem; font-weight: 620; }
 
-/* ---------- App shell ---------- */
+/* ---------- app shell ---------- */
+
 .app-shell { height: 100%; display: flex; flex-direction: column; background: var(--canvas); }
 
 .topbar {
-  height: 64px; flex: 0 0 64px;
-  background: var(--surface);
+  height: 66px; flex: 0 0 66px;
+  background: rgba(255,255,255,.86);
+  backdrop-filter: blur(18px) saturate(1.4);
   border-bottom: 1px solid var(--line);
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 28px;
-  box-shadow: var(--sh-sm);
   position: sticky; top: 0; z-index: 50;
 }
 
-.brand { display: flex; align-items: center; gap: 11px; font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; color: var(--navy-900); letter-spacing: -.02em; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 650; font-size: 1.1rem; color: var(--ink); letter-spacing: -.022em; }
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--navy-700) 100%);
-  display: grid; place-items: center; color: #fff;
-  box-shadow: 0 4px 10px rgba(11,95,255,.28);
+  width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(145deg, var(--primary) 0%, var(--navy-900) 100%);
+  display: grid; place-items: center; color: var(--gold-fill);
+  box-shadow: 0 4px 12px rgba(27,42,102,.28), inset 0 1px 0 rgba(255,255,255,.14);
 }
-.brand-sub { font-family: var(--font-ui); font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); display: block; margin-top: -3px; }
+.brand-sub {
+  font-family: var(--font-ui); font-size: .63rem; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--faint);
+  display: block; margin-top: -2px;
+}
 
 .nav-links { display: flex; align-items: center; gap: 4px; }
 .nav-link {
   padding: 8px 14px; border-radius: var(--r-sm); text-decoration: none;
-  color: var(--ink-2); font-weight: 550; font-size: .875rem; transition: all .15s;
+  color: var(--ink-3); font-weight: 550; font-size: .86rem;
+  transition: background var(--dur-fast), color var(--dur-fast);
 }
-.nav-link:hover { background: var(--line-2); color: var(--ink); }
-.nav-link.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 650; }
+.nav-link:hover { background: var(--sunken); color: var(--ink); }
+.nav-link.active { background: var(--primary-soft); color: var(--primary-dark); font-weight: 640; }
 
-.app-main { flex: 1 1 auto; min-height: 0; padding: 32px; overflow-y: auto; overflow-x: hidden; }
+.app-main { flex: 1 1 auto; min-height: 0; padding: 34px; overflow-y: auto; overflow-x: hidden; }
 
-/* ---------- Language switch ---------- */
-.lang-switch { display: inline-flex; background: var(--line-2); border-radius: 999px; padding: 3px; gap: 2px; }
+/* ---------- language switch ---------- */
+
+.lang-switch { display: inline-flex; background: var(--sunken); border-radius: 999px; padding: 3px; gap: 2px; }
 .lang-switch button {
   border: none; background: transparent; cursor: pointer;
-  padding: 5px 13px; border-radius: 999px; font-size: .76rem; font-weight: 650;
-  color: var(--ink-3); font-family: inherit; transition: all .15s;
+  padding: 6px 14px; border-radius: 999px; font-size: .76rem; font-weight: 640;
+  color: var(--ink-3); font-family: inherit;
+  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .lang-switch button.on { background: var(--surface); color: var(--primary-dark); box-shadow: var(--sh-sm); }
 
-/* ---------- Cards ---------- */
+/* ---------- cards ---------- */
+
 .card {
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--r-lg); box-shadow: var(--sh-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-md);
 }
 .card-pad { padding: 28px; }
 
 .section-label {
-  font-size: .7rem; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--ink-3);
+  font-size: .68rem; font-weight: 650; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--faint);
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- buttons ---------- */
+
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   border: 1px solid transparent; border-radius: var(--r-md);
-  padding: 12px 22px; font-family: inherit; font-size: .92rem; font-weight: 650;
-  cursor: pointer; transition: all .16s ease; white-space: nowrap;
+  padding: 12px 22px; min-height: 44px;
+  font-family: inherit; font-size: .92rem; font-weight: 620;
+  cursor: pointer; white-space: nowrap;
+  transition: background var(--dur-fast), border-color var(--dur-fast),
+              box-shadow var(--dur-fast), transform var(--dur-fast);
 }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(11,95,255,.24); }
-.btn-primary:not(:disabled):hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(11,95,255,.32); }
-.btn-ghost { background: var(--surface); color: var(--ink-2); border-color: var(--line); }
-.btn-ghost:hover { background: var(--line-2); color: var(--ink); }
+.btn:disabled { opacity: .42; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.btn-primary {
+  background: linear-gradient(160deg, var(--primary) 0%, var(--navy-700) 100%);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(14,22,38,.10), 0 6px 18px rgba(27,42,102,.24),
+              inset 0 1px 0 rgba(255,255,255,.13);
+}
+.btn-primary:not(:disabled):hover {
+  background: linear-gradient(160deg, #33499F 0%, #223475 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(14,22,38,.10), 0 12px 28px rgba(27,42,102,.30),
+              inset 0 1px 0 rgba(255,255,255,.16);
+}
+.btn-primary:not(:disabled):active { transform: translateY(0); }
+
+.btn-ghost { background: var(--surface); color: var(--ink-2); border-color: var(--line-strong); }
+.btn-ghost:hover { background: var(--raised); color: var(--ink); border-color: var(--ink-3); }
+
 .btn-dark { background: var(--navy-900); color: #fff; }
 .btn-dark:hover { background: var(--navy-800); }
-.btn-lg { padding: 15px 30px; font-size: 1rem; }
 
-/* ---------- Inputs ---------- */
+.btn-lg { padding: 15px 30px; min-height: 52px; font-size: 1rem; }
+
+/* ---------- inputs ---------- */
+
 .field-label { display: block; font-size: .82rem; font-weight: 600; color: var(--ink-2); margin-bottom: 7px; }
 .input {
-  width: 100%; padding: 13px 15px; font-family: inherit; font-size: .95rem; color: var(--ink);
-  background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
-  transition: border-color .15s, box-shadow .15s; outline: none;
+  width: 100%; padding: 13px 15px; min-height: 46px;
+  font-family: inherit; font-size: .95rem; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-md); outline: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .input::placeholder { color: var(--ink-3); }
+.input:hover { border-color: var(--ink-3); }
 .input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
-.input-lg { padding: 16px 18px; font-size: 1.05rem; }
+.input-lg { padding: 16px 18px; min-height: 54px; font-size: 1.05rem; }
 
-/* ---------- Utility ---------- */
+/* ---------- utility ---------- */
+
 .muted { color: var(--ink-3); }
 .row { display: flex; align-items: center; }
 .gap-8 { gap: 8px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; }
 .center { display: grid; place-items: center; }
+.no-select { user-select: none; }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 
 ::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #C9D2E3; border-radius: 8px; border: 3px solid var(--canvas); }
-::-webkit-scrollbar-thumb:hover { background: #A9B6CE; }
-
-/* Electron: no text selection chrome on UI, but allow it in report */
-.no-select { user-select: none; }
+::-webkit-scrollbar-thumb { background: #BCC8D8; border-radius: 8px; border: 3px solid var(--canvas); }
+::-webkit-scrollbar-thumb:hover { background: #A2B0C4; }
 
 @media print {
   .topbar, .no-print { display: none !important; }
   html, body { height: auto; overflow: visible; }
   body, .app-shell { background: #fff; height: auto; }
   .app-main { padding: 0; overflow: visible; height: auto; }
-  .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
 }

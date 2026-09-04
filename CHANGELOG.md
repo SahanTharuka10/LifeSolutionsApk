@@ -28,3 +28,39 @@ versions follow Semantic Versioning.
 
 First working release: four-stage advisor session (intake, dreams, film, plan),
 narrated ~100-second film, printable plan, NSIS Windows installer, SRS Rev. 1.
+
+## Premium pass — UI, film and sound
+
+### Design system
+- New palette: deep indigo ground, warm brass accent, blue-biased neutrals,
+  replacing the generic violet/blue gradients. Every text pair measured
+  against WCAG 2.1 AA before shipping.
+- Fixed 9 of 9 previously failing contrast pairs. Muted text went from
+  3.66:1 to 6.08:1; interactive borders from 1.22:1 to 3.37:1.
+- Gold is now an accent, never a button fill under white text (it could
+  only reach 3.22:1). Indigo carries the actions at 9.71:1.
+- Tinted elevation, refined radii, 44px minimum control height,
+  focus-visible rings throughout.
+- `prefers-reduced-motion` now honoured app-wide through a single
+  `--motion` token; previously it was respected nowhere.
+
+### The film
+- Goal cards now clear one by one as the next year opens, so the frame
+  stays on the family rather than filling with labels.
+- The accident is now a ten-wheel lorry bearing down from the right with
+  its headlights leading. The frame cuts at contact; the impact is heard,
+  never depicted.
+- Warmer grading at the payoff, colder and darker through the accident.
+- Vignette, fine grain, glass cards and deeper shadows on the stage.
+
+### Sound
+- The crash was measured at 11.1 dB above the music bed, arriving out of
+  a hard cut to silence — a jump-scare in a quiet room. It is now 5.4 dB
+  over the bed, the music ducks instead of cutting, and an air-horn leads
+  the impact so it is anticipated.
+- Milestones are a struck bell with fifth and octave rather than a single
+  sine beep; the payoff arpeggio now settles onto a held chord.
+
+### Unchanged
+- No logic touched: storage contract, schedule structure, needs figures,
+  narration script and routing all as they were.

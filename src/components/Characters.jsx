@@ -138,6 +138,24 @@ function SceneDefs() {
         <stop offset="100%" stopColor="#DDE3EC" />
       </linearGradient>
 
+      {/* lorry: a heavy, cold body so it reads as mass, not another car */}
+      <linearGradient id="lorry-body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#6E7C93" />
+        <stop offset="34%" stopColor="#4A5668" />
+        <stop offset="72%" stopColor="#333D4C" />
+        <stop offset="100%" stopColor="#222A36" />
+      </linearGradient>
+      <linearGradient id="lorry-box" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#E7ECF3" />
+        <stop offset="40%" stopColor="#C7D0DC" />
+        <stop offset="100%" stopColor="#A3AEBE" />
+      </linearGradient>
+      <radialGradient id="beam" cx="12%" cy="50%">
+        <stop offset="0%" stopColor="#FFFBE8" stopOpacity=".92" />
+        <stop offset="45%" stopColor="#FFF3C4" stopOpacity=".34" />
+        <stop offset="100%" stopColor="#FFF3C4" stopOpacity="0" />
+      </radialGradient>
+
       <radialGradient id="contact" cx="50%" cy="50%">
         <stop offset="0%" stopColor="#0F172A" stopOpacity=".32" />
         <stop offset="70%" stopColor="#0F172A" stopOpacity=".08" />
@@ -405,6 +423,74 @@ export function Car({ scale = 1, headlights = false, wheels = true }) {
   );
 }
 
+/**
+ * A ten-wheel lorry in profile: five axles' worth of wheels (one front
+ * pair, two tandem pairs at the rear on each side reads as ten), a high
+ * cargo box and a heavy bumper. Drawn deliberately larger and colder
+ * than the family car so it reads as mass bearing down.
+ */
+export function Lorry({ headlights = true }) {
+  const wheel = (cx, r = 21) => (
+    <g key={cx}>
+      <circle cx={cx} cy="150" r={r} fill="#151A22" />
+      <circle cx={cx} cy="150" r={r * 0.94} fill="#1D242E" />
+      <circle cx={cx} cy="150" r={r * 0.5} fill="url(#alloy)" />
+      {[0, 45, 90, 135].map((deg) => (
+        <rect key={deg} x={cx - 1} y={150 - r * 0.46} width="2" height={r * 0.92} rx="1"
+          fill="#7C8899" transform={`rotate(${deg} ${cx} 150)`} />
+      ))}
+      <circle cx={cx} cy="150" r={r * 0.16} fill="#D7DEE8" />
+    </g>
+  );
+
+  return (
+    <g>
+      <ellipse cx="150" cy="172" rx="180" ry="13" fill="url(#contact)" />
+
+      {/* cargo box */}
+      <path d="M96 12 L292 12 L292 132 L96 132 Z" fill="url(#lorry-box)" />
+      <path d="M96 12 L292 12 L292 26 L96 26 Z" fill="#F2F5F9" opacity=".7" />
+      {[130, 164, 198, 232, 266].map((x) => (
+        <path key={x} d={`M${x} 16 L${x} 128`} stroke="#93A0B2" strokeWidth="1.6" opacity=".55" />
+      ))}
+      <path d="M96 118 L292 118 L292 132 L96 132 Z" fill="#8D99AA" />
+
+      {/* cab */}
+      <path d="M8 44 C8 30 16 22 30 22 L92 22 L92 132 L14 132 C10 132 8 128 8 122 Z" fill="url(#lorry-body)" />
+      <path d="M22 34 L84 34 L84 74 L16 74 C16 56 18 42 22 34 Z" fill="url(#windshield)" />
+      <path d="M24 36 L54 36 L36 70 L18 70 Z" fill="#fff" opacity=".28" />
+      <path d="M8 96 L92 96" stroke="#1B222C" strokeWidth="2" opacity=".5" />
+
+      {/* bumper and grille */}
+      <path d="M2 108 L20 108 L20 134 L2 134 Z" fill="#2A323F" />
+      {[80, 88, 96].map((y) => <path key={y} d={`M10 ${y} L34 ${y}`} stroke="#5A6675" strokeWidth="3" />)}
+      <path d="M0 126 L96 126 L96 140 L0 140 Z" fill="#39424F" />
+
+      {/* lamps */}
+      <rect x="4" y="100" width="16" height="11" rx="3" fill="#FFF6D2" />
+      <rect x="4" y="86" width="10" height="8" rx="2" fill="#F5A524" opacity=".9" />
+      {headlights && (
+        <>
+          <ellipse cx="-96" cy="106" rx="150" ry="52" fill="url(#beam)" />
+          <ellipse cx="-40" cy="106" rx="66" ry="26" fill="#FFFBE8" opacity=".28" />
+        </>
+      )}
+
+      {/* stack and mirrors */}
+      <path d="M88 8 L96 8 L96 46 L88 46 Z" fill="#4A5668" />
+      <path d="M12 26 L12 8 L20 8 L20 26" stroke="#39424F" strokeWidth="3" fill="none" />
+
+      {/* ten wheels: one front pair, two tandem pairs each side */}
+      {wheel(52)}
+      {wheel(206)}
+      {wheel(256)}
+      <path d="M31 150 a21 21 0 0 1 42 0" fill="none" stroke="#2A323F" strokeWidth="4" />
+      <path d="M185 150 a21 21 0 0 1 42 0" fill="none" stroke="#2A323F" strokeWidth="4" />
+      <path d="M235 150 a21 21 0 0 1 42 0" fill="none" stroke="#2A323F" strokeWidth="4" />
+    </g>
+  );
+}
+
 function CarProp({ show }) {
   return (
     <Prop show={show} delay={.1} slideFrom={110}>
@@ -624,10 +710,12 @@ export default function CinematicScene({
 
       <Rain on={dark} />
 
-      {/* the car that comes out of nowhere */}
+      {/* The lorry that comes out of nowhere. It sweeps toward the family
+          and the frame cuts at the moment of contact — the impact is
+          heard and felt, never depicted. */}
       {accident && (
-        <g className="accident-car">
-          <g transform="translate(0 86) scale(1.05)"><Car headlights /></g>
+        <g className="accident-lorry">
+          <g transform="translate(0 -14) scale(.92)"><Lorry /></g>
         </g>
       )}
 

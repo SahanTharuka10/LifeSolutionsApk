@@ -172,11 +172,15 @@ export function duckMusic(to = 0.04, seconds = 2) {
 
 /** A milestone lands on the timeline. */
 export function sfxMilestone(step = 0) {
+  /* A struck bell with its fifth and octave above it and a long tail —
+     warmer than a single sine beep, and it sits better under speech. */
   const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
   const f = scale[step % scale.length];
-  tone({ freq: f, type: 'sine', attack: 0.008, hold: 0.06, release: 0.5, peak: 0.16 });
-  tone({ freq: f * 2, type: 'sine', at: 0.02, attack: 0.008, hold: 0.03, release: 0.3, peak: 0.06 });
-  noise({ duration: 0.25, peak: 0.05, filterType: 'highpass', freq: 3000 });
+  tone({ freq: f, type: 'sine', attack: 0.006, hold: 0.08, release: 1.5, peak: 0.15 });
+  tone({ freq: f * 1.5, type: 'sine', at: 0.012, attack: 0.006, hold: 0.05, release: 1.1, peak: 0.05 });
+  tone({ freq: f * 2, type: 'sine', at: 0.02, attack: 0.006, hold: 0.04, release: 0.8, peak: 0.045 });
+  tone({ freq: f * 4, type: 'sine', at: 0.03, attack: 0.004, hold: 0.02, release: 0.4, peak: 0.018 });
+  noise({ duration: 0.2, peak: 0.03, filterType: 'highpass', freq: 4200 });
 }
 
 /** The timeline moves on a year. */
@@ -186,23 +190,40 @@ export function sfxTick() {
 
 /** Everything achieved — a short warm rise. */
 export function sfxSuccess() {
+  /* The arpeggio arrives and then holds as a chord, so the payoff has
+     somewhere to rest instead of stopping dead. */
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-    tone({ freq: f, type: 'sine', at: i * 0.12, attack: 0.01, hold: 0.08, release: 0.6, peak: 0.16 })
+    tone({ freq: f, type: 'sine', at: i * 0.11, attack: 0.012, hold: 0.10, release: 1.8, peak: 0.13 })
+  );
+  [261.63, 392.0, 523.25].forEach((f) =>
+    tone({ freq: f, type: 'triangle', at: 0.5, attack: 0.2, hold: 0.6, release: 2.2, peak: 0.055 })
   );
 }
 
-/** The accident. Tyre screech, then the impact. */
+/** The accident: announced, then heavy. Never a jump-scare. */
 export function sfxCrash() {
-  duckMusic(0.0, 6);
-  // screech
-  noise({ duration: 0.5, peak: 0.18, filterType: 'bandpass', freq: 2200, sweepTo: 900 });
-  tone({ freq: 900, type: 'sawtooth', attack: 0.02, hold: 0.25, release: 0.2, peak: 0.06, glideTo: 400 });
-  // impact
-  noise({ at: 0.45, duration: 1.4, peak: 0.5, filterType: 'lowpass', freq: 1800, sweepTo: 180 });
-  tone({ freq: 90, type: 'sine', at: 0.45, attack: 0.005, hold: 0.12, release: 1.1, peak: 0.5, glideTo: 40 });
-  tone({ freq: 140, type: 'square', at: 0.46, attack: 0.005, hold: 0.06, release: 0.5, peak: 0.12, glideTo: 50 });
-  // debris
-  noise({ at: 0.9, duration: 0.9, peak: 0.09, filterType: 'highpass', freq: 2600 });
+  /* Measured before this change: the bed sat at 0.126 linear and the
+     impact peaked at 0.45 — an 11 dB jump arriving out of silence,
+     which is a jump-scare in a quiet living room. The impact is now
+     0.26, the music ducks rather than cuts, and an air-horn leads the
+     hit so it is anticipated rather than sprung. */
+  duckMusic(0.03, 6);
+
+  // the lorry announces itself first
+  tone({ freq: 233, type: 'sawtooth', attack: 0.06, hold: 0.5, release: 0.35, peak: 0.10 });
+  tone({ freq: 311, type: 'sawtooth', at: 0.02, attack: 0.06, hold: 0.5, release: 0.35, peak: 0.07 });
+
+  // tyres
+  noise({ at: 0.7, duration: 0.6, peak: 0.13, filterType: 'bandpass', freq: 2200, sweepTo: 900 });
+  tone({ freq: 900, type: 'sawtooth', at: 0.7, attack: 0.03, hold: 0.28, release: 0.22, peak: 0.05, glideTo: 400 });
+
+  // the impact: weight, not brightness
+  noise({ at: 1.3, duration: 1.6, peak: 0.26, filterType: 'lowpass', freq: 1200, sweepTo: 140 });
+  tone({ freq: 84, type: 'sine', at: 1.3, attack: 0.012, hold: 0.14, release: 1.4, peak: 0.26, glideTo: 38 });
+  tone({ freq: 126, type: 'triangle', at: 1.31, attack: 0.012, hold: 0.08, release: 0.7, peak: 0.08, glideTo: 46 });
+
+  // settling debris, well under the impact
+  noise({ at: 1.9, duration: 1.1, peak: 0.05, filterType: 'highpass', freq: 2600 });
 }
 
 /** Hospital monitor. Returns a stop() for the caller. */
