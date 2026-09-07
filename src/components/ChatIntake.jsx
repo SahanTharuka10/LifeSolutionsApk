@@ -2,8 +2,12 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ArrowRight, Send } from 'lucide-react';
 import Jeni from './Jeni';
+import JeniCharacter from './JeniCharacter';
 import { QUESTIONS, visibleQuestions, isAnswered } from '../data/questions';
-import { greeting, OPENING, honorificById, reflection, TO_DREAMS } from '../data/jeni';
+import { greeting, greetingId, OPENING, honorificById, reflection, TO_DREAMS } from '../data/jeni';
+import { speakLine, speakDynamic, stopVoiceover, onSpeechEnd } from '../utils/voiceover';
+import { startMusic } from '../utils/audio';
+import { onUtteranceEnd } from '../utils/speech';
 import { t, num } from '../utils/format';
 
 const DRAFT_KEY = 'ls_survey_draft';
@@ -21,9 +25,10 @@ const nextId = () => `m${++seq}`;
  * client answers, and the answers stack up as a thread rather than a
  * column of fields.
  */
-export default function ChatIntake({ lang, advisor }) {
+export default function ChatIntake({ lang, advisor, soundOn = true }) {
   const navigate = useNavigate();
   const si = lang === 'SI';
+  const L = si ? 'si' : 'en';
 
   const [answers, setAnswers] = useState(() => {
     try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch { return {}; }
@@ -33,27 +38,69 @@ export default function ChatIntake({ lang, advisor }) {
   const [stage, setStage] = useState('name');   // name -> questions -> done
   const [draftText, setDraftText] = useState('');
   const [childRows, setChildRows] = useState([]);
+  /* True while audio is actually playing, so her mouth only moves when
+     there is something to hear. Both routes report back when they end. */
+  const [speaking, setSpeaking] = useState(false);
+  const [waving, setWaving] = useState(true);
 
   const timers = useRef([]);
   const inputRef = useRef(null);
   const at = (ms, fn) => { timers.current.push(setTimeout(fn, ms)); };
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    const pending = timers.current;
+    const done = () => setSpeaking(false);
+    onSpeechEnd(done);
+    onUtteranceEnd(done);
+    return () => {
+      pending.forEach(clearTimeout);
+      onSpeechEnd(null);
+      onUtteranceEnd(null);
+      stopVoiceover();
+    };
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => setWaving(false), 3200);
+    return () => clearTimeout(id);
+  }, []);
+
+  /* Music behind the conversation. Arriving from the welcome screen it is
+     already playing; landing here directly, browsers only allow audio
+     after a click, so it starts on the client's first touch. */
+  useEffect(() => {
+    if (!soundOn) return undefined;
+    startMusic('calm');
+    const kick = () => startMusic('calm');
+    window.addEventListener('pointerdown', kick, { once: true });
+    return () => window.removeEventListener('pointerdown', kick);
+  }, [soundOn]);
 
   const honorific = honorificById(answers.honorific);
   const say = (text) => setMessages((m) => [...m, { id: nextId(), from: 'jeni', text }]);
   const client = (text) => setMessages((m) => [...m, { id: nextId(), from: 'client', text }]);
 
-  /** Jeni pauses before she speaks, the way a person does. */
-  const says = (text, delay = 700) => {
+  /**
+   * Jeni pauses, then speaks and posts the same line. `voiceId` picks
+   * the pre-rendered audio where one exists; without it the line
+   * carries a name or a number and goes to the system voice.
+   */
+  const says = (text, delay = 700, voiceId = null) => {
     setTyping(true);
-    at(delay, () => { setTyping(false); say(text); });
+    at(delay, () => {
+      setTyping(false);
+      say(text);
+      setSpeaking(true);
+      if (voiceId) speakLine(voiceId, L);
+      else speakDynamic(text, L);
+    });
   };
 
   /* ---- the opening ---- */
   useEffect(() => {
     const g = t(greeting(), lang);
     const h = t(honorific, lang);
-    says(`${g}, ${h} — ${t(OPENING.askName, lang)}`, 900);
+    says(`${g}, ${h}`, 900, `jeni_${greetingId()}`);
+    at(2800, () => says(t(OPENING.askName, lang), 300, 'jeni_ask_name'));
     at(1300, () => inputRef.current?.focus());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -69,7 +116,7 @@ export default function ChatIntake({ lang, advisor }) {
     if (stage !== 'questions' || !current) return;
     if (askedRef.current.has(current.id)) return;
     askedRef.current.add(current.id);
-    says(t(current.label, lang), 620);
+    says(t(current.label, lang), 620, `q_${current.id}`);
     if (current.type === 'childAges') {
       const n = Number(answers.childrenCount) || 0;
       setChildRows(Array.from({ length: n }, (_, i) => answers.children?.[i] || { name: '', age: '' }));
@@ -84,7 +131,7 @@ export default function ChatIntake({ lang, advisor }) {
     if (!visible.every((q) => isAnswered(q, answers))) return;
     setStage('done');
     says(t(reflection(answers), lang), 900);
-    at(2600, () => says(t(TO_DREAMS, lang), 400));
+    at(4200, () => says(t(TO_DREAMS, lang), 400, 'jeni_to_dreams'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, current]);
 
@@ -100,7 +147,7 @@ export default function ChatIntake({ lang, advisor }) {
     setAnswers((p) => ({ ...p, fullName: name }));
     const first = name.split(/\s+/)[0];
     says(t(OPENING.hello, lang).replace('{name}', first), 800);
-    at(2000, () => says(t(OPENING.intro, lang), 500));
+    at(2000, () => says(t(OPENING.intro, lang), 500, 'jeni_intro'));
     at(4200, () => setStage('questions'));
   };
 
@@ -151,7 +198,8 @@ export default function ChatIntake({ lang, advisor }) {
   const err = current?.validate && draftText.trim() ? current.validate(draftText.trim()) : null;
 
   return (
-    <div className="chat-page">
+    <div className="chat-stage">
+      <JeniCharacter speaking={speaking} greeting={waving} size={300} />
       <Jeni messages={messages} typing={typing} si={si}>
         {/* ---- what the client can do right now ---- */}
 

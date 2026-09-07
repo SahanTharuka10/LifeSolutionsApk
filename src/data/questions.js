@@ -11,10 +11,15 @@ export const GROUPS = {
   money: { en: 'Work & Income', si: 'රැකියාව හා ආදායම' },
 };
 
+/* `labelSay` is the Sinhala label written phonetically, so Jeni can
+   read the question out loud. There is no Sinhala speech voice on
+   Windows and none in Piper; this is the same arrangement the film
+   narration uses. */
 export const QUESTIONS = [
   {
     id: 'fullName', group: 'personal', type: 'text',
     label: { en: 'What is your full name?', si: 'ඔබේ සම්පූර්ණ නම කුමක්ද?' },
+    labelSay: 'Obay sam-poor-na nama ku-mak-da?',
     hint: { en: 'As it should appear on the plan document.', si: 'රක්ෂණ ලේඛනයේ පළවිය යුතු ආකාරයට.' },
     placeholder: { en: 'e.g. Sahan Tharuka Perera', si: 'උදා: සහන් තරුක පෙරේරා' },
     validate: (v) => (String(v || '').trim().length >= 3 ? null : { en: 'Please enter the full name.', si: 'කරුණාකර සම්පූර්ණ නම ඇතුළත් කරන්න.' }),
@@ -22,6 +27,7 @@ export const QUESTIONS = [
   {
     id: 'age', group: 'personal', type: 'number', suffix: { en: 'years', si: 'වයස' },
     label: { en: 'How old are you?', si: 'ඔබේ වයස කීයද?' },
+    labelSay: 'Obay wa-ya-sa kee-ya-da?',
     placeholder: { en: 'e.g. 25', si: 'උදා: 25' },
     min: 18, max: 75,
     validate: (v) => (Number(v) >= 18 && Number(v) <= 75 ? null : { en: 'Age must be between 18 and 75.', si: 'වයස 18 සහ 75 අතර විය යුතුය.' }),
@@ -29,6 +35,7 @@ export const QUESTIONS = [
   {
     id: 'gender', group: 'personal', type: 'choice', columns: 2,
     label: { en: 'Gender', si: 'ස්ත්‍රී / පුරුෂ භාවය' },
+    labelSay: 'Sth-ree, ho pu-ru-sha bhaa-wa-ya.',
     options: [
       { value: 'male', en: 'Male', si: 'පුරුෂ' },
       { value: 'female', en: 'Female', si: 'ස්ත්‍රී' },
@@ -37,6 +44,7 @@ export const QUESTIONS = [
   {
     id: 'maritalStatus', group: 'family', type: 'choice', columns: 2,
     label: { en: 'What is your marital status?', si: 'ඔබේ විවාහක තත්ත්වය කුමක්ද?' },
+    labelSay: 'Obay wi-waa-ha-ka thath-thwa-ya ku-mak-da?',
     options: [
       { value: 'single', en: 'Unmarried', si: 'අවිවාහක' },
       { value: 'married', en: 'Married', si: 'විවාහක' },
@@ -48,6 +56,7 @@ export const QUESTIONS = [
     id: 'spouseWorking', group: 'family', type: 'choice', columns: 2,
     showIf: (a) => a.maritalStatus === 'married',
     label: { en: 'Does your spouse earn an income?', si: 'ඔබේ කලත්‍රයා ආදායමක් උපයනවාද?' },
+    labelSay: 'Obay ka-lath-ra-yaa aa-daa-ya-mak u-pa-ya-na-waa-da?',
     options: [
       { value: 'yes', en: 'Yes, they work', si: 'ඔව්, රැකියාවක් කරයි' },
       { value: 'no', en: 'No, I am the only earner', si: 'නැත, උපයන්නේ මම පමණයි' },
@@ -57,6 +66,7 @@ export const QUESTIONS = [
     id: 'childrenCount', group: 'family', type: 'choice', columns: 5,
     showIf: (a) => ['married', 'divorced', 'widowed'].includes(a.maritalStatus),
     label: { en: 'How many children do you have?', si: 'ඔබට දරුවන් කී දෙනෙක් සිටිනවාද?' },
+    labelSay: 'Oba-ta da-ru-wan kee de-nek si-ti-na-waa-da?',
     hint: { en: 'Count everyone who depends on you.', si: 'ඔබ මත යැපෙන සියලු දෙනා ගණන් කරන්න.' },
     options: [
       { value: '0', en: 'None', si: 'නැත' },
@@ -70,11 +80,13 @@ export const QUESTIONS = [
     id: 'children', group: 'family', type: 'childAges',
     showIf: (a) => Number(a.childrenCount || 0) > 0,
     label: { en: 'Tell me about each child', si: 'එක් එක් දරුවා ගැන කියන්න' },
+    labelSay: 'Ek ek da-ru-waa gana ki-yan-na.',
     hint: { en: 'Name and age of each one — this shapes the education plan.', si: 'එක් එක් දරුවාගේ නම හා වයස — අධ්‍යාපන සැලසුම මෙයින් තීරණය වේ.' },
   },
   {
     id: 'dependentParents', group: 'family', type: 'choice', columns: 3,
     label: { en: 'Do your parents depend on you financially?', si: 'ඔබේ දෙමාපියන් ඔබ මත මූල්‍යමය වශයෙන් යැපෙනවාද?' },
+    labelSay: 'Obay de-maa-pi-yan oba matha mool-ya-ma-ya wa-sha-yen ya-pe-na-waa-da?',
     options: [
       { value: 'both', en: 'Yes, both', si: 'ඔව්, දෙදෙනාම' },
       { value: 'one', en: 'One of them', si: 'එක් අයෙක්' },
@@ -84,6 +96,7 @@ export const QUESTIONS = [
   {
     id: 'occupation', group: 'money', type: 'choice', columns: 2,
     label: { en: 'What is your main source of income?', si: 'ඔබේ ප්‍රධාන ආදායම් මාර්ගය කුමක්ද?' },
+    labelSay: 'Obay pra-dhaa-na aa-daa-yam maar-ga-ya ku-mak-da?',
     options: [
       { value: 'government', en: 'Government job', si: 'රාජ්‍ය රැකියාව' },
       { value: 'private', en: 'Private sector', si: 'පෞද්ගලික අංශය' },
@@ -95,6 +108,7 @@ export const QUESTIONS = [
   {
     id: 'monthlyIncome', group: 'money', type: 'number', prefix: 'LKR',
     label: { en: 'Your monthly income', si: 'ඔබේ මාසික ආදායම' },
+    labelSay: 'Obay maa-si-ka aa-daa-ya-ma.',
     hint: { en: 'A rough figure is enough. This is never shared.', si: 'ආසන්න අගයක් ප්‍රමාණවත්. මෙය කිසිවෙකුට බෙදා නොහැරේ.' },
     placeholder: { en: 'e.g. 85000', si: 'උදා: 85000' },
     min: 0,

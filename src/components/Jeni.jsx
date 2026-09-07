@@ -88,13 +88,13 @@ export default function Jeni({ messages, typing = false, si = false, children, c
 
       <div className="jeni-thread" role="log" aria-live="polite">
         {messages.map((m) => (
-          <div key={m.id} className={`jeni-msg ${m.from}`}>
+          <div key={m.id} className={`jeni-msg from-${m.from}`}>
             <div className={si ? 'si jeni-bubble' : 'jeni-bubble'}>{m.text}</div>
           </div>
         ))}
 
         {typing && (
-          <div className="jeni-msg jeni">
+          <div className="jeni-msg from-jeni">
             <div className="jeni-bubble jeni-typing" aria-label={si ? 'ලියමින්' : 'Typing'}>
               <span /><span /><span />
             </div>

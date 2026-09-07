@@ -14,6 +14,10 @@
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 
 let voices = [];
+let onEnd = null;
+
+/** Told when the last queued utterance finishes. */
+export function onUtteranceEnd(fn) { onEnd = fn; }
 
 function refreshVoices() {
   if (!synth) return;
@@ -95,6 +99,7 @@ export function say(text, lang = 'en', { rate = 0.78, pitch = 1.06, volume = 1 }
     u.rate = i === 0 ? rate : rate + 0.02;
     u.pitch = pitch;
     u.volume = volume;
+    if (i === pieces.length - 1) u.onend = () => { if (onEnd) onEnd(); };
     try { synth.speak(u); } catch { /* engine busy or unavailable */ }
   });
 }

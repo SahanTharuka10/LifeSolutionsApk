@@ -139,8 +139,8 @@
 }
 
 .jeni-msg { display: flex; }
-.jeni-msg.jeni { justify-content: flex-start; }
-.jeni-msg.client { justify-content: flex-end; }
+.jeni-msg.from-jeni { justify-content: flex-start; }
+.jeni-msg.from-client { justify-content: flex-end; }
 
 .jeni-bubble {
   max-width: 78%;
@@ -150,12 +150,12 @@
   line-height: 1.55;
   animation: bubble-in .34s var(--ease) both;
 }
-.jeni-msg.jeni .jeni-bubble {
+.jeni-msg.from-jeni .jeni-bubble {
   background: var(--raised);
   color: var(--ink);
   border-bottom-left-radius: 5px;
 }
-.jeni-msg.client .jeni-bubble {
+.jeni-msg.from-client .jeni-bubble {
   background: linear-gradient(160deg, var(--primary) 0%, var(--primary-dark) 100%);
   color: #08122A;
   font-weight: 560;
@@ -258,4 +258,129 @@
 @media (max-width: 1100px) {
   .dreams-layout { grid-template-columns: 1fr; }
   .dreams-aside { position: static; height: 320px; }
+}
+
+/* ============================================================
+   Jeni, drawn
+   ============================================================ */
+
+.jc { position: relative; flex-shrink: 0; max-width: 100%; }
+.jc-svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* She breathes whether or not anyone is talking to her. */
+.jc-body {
+  transform-origin: 50% 100%;
+  animation: jc-breathe 4.4s ease-in-out infinite;
+}
+@keyframes jc-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-1.5px) scaleY(1.012); }
+}
+
+/* and shifts her weight now and then */
+.jc-head {
+  transform-origin: 50% 90%;
+  animation: jc-sway 7.5s ease-in-out infinite;
+}
+@keyframes jc-sway {
+  0%, 100% { transform: rotate(-1.1deg) translateX(-1px); }
+  50%      { transform: rotate(1.1deg) translateX(1px); }
+}
+
+/* the blink: lids drop, twice, on an uneven cycle so it reads as real */
+.jc-lids {
+  transform-origin: 50% 0%;
+  transform: scaleY(0);
+  animation: jc-blink 6.2s ease-in-out infinite;
+}
+@keyframes jc-blink {
+  0%, 92%, 100% { transform: scaleY(0); }
+  94%           { transform: scaleY(1); }
+  96%           { transform: scaleY(0); }
+  97.5%         { transform: scaleY(1); }
+  99%           { transform: scaleY(0); }
+}
+
+/* the arm rests unless she is making a point */
+.jc-arm { transform-origin: 72% 62%; transition: transform .5s var(--ease); }
+.jc .speaking .jc-arm, .jc.speaking .jc-arm {
+  animation: jc-gesture 2.6s ease-in-out infinite;
+}
+@keyframes jc-gesture {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  40%      { transform: rotate(-13deg) translateY(-7px); }
+  70%      { transform: rotate(-7deg) translateY(-3px); }
+}
+
+/* the mouth is shut until there is audio */
+.jc-open, .jc-teeth { opacity: 0; transform-origin: 0px -6px; }
+.jc-lips { opacity: 1; }
+
+.jc.speaking .jc-lips { opacity: 0; }
+.jc.speaking .jc-open {
+  opacity: 1;
+  animation: jc-talk .28s ease-in-out infinite;
+}
+.jc.speaking .jc-teeth { opacity: .9; }
+@keyframes jc-talk {
+  0%, 100% { transform: scaleY(.34) scaleX(.94); }
+  35%      { transform: scaleY(1)   scaleX(1); }
+  65%      { transform: scaleY(.6)  scaleX(.97); }
+}
+
+/* she leans in a little while she is speaking */
+.jc.speaking .jc-head { animation: jc-sway 3.4s ease-in-out infinite; }
+.jc.speaking .jc-glow { animation: jc-listen 2.2s ease-in-out infinite; }
+@keyframes jc-listen {
+  0%, 100% { opacity: .7; transform: scale(1); }
+  50%      { opacity: 1;  transform: scale(1.05); }
+}
+
+/* the wave she gives when she first appears */
+.jc.greeting .jc-arm { animation: jc-wave 1.5s ease-in-out 2; }
+@keyframes jc-wave {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25%      { transform: rotate(-26deg) translateY(-13px); }
+  50%      { transform: rotate(-14deg) translateY(-13px); }
+  75%      { transform: rotate(-26deg) translateY(-13px); }
+}
+
+/* ---------- she stands beside the conversation ---------- */
+
+.chat-stage {
+  display: grid;
+  grid-template-columns: minmax(0, clamp(180px, 22vw, 300px)) minmax(0, 1fr);
+  gap: 26px;
+  align-items: end;
+  max-width: 1080px;
+  margin: 0 auto;
+  height: 100%;
+}
+
+.chat-stage .jc { align-self: end; margin-bottom: -6px; }
+
+.chat-stage .jeni { height: min(560px, calc(100vh - 140px)); }
+
+/* on the welcome screen she stands in the frame itself */
+.welcome-jeni {
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+  animation: jc-arrive 1.1s var(--ease) .5s both;
+}
+@keyframes jc-arrive {
+  from { opacity: 0; transform: translateY(28px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 1180px) {
+  .welcome-jeni { right: 2%; width: 200px; }
+}
+
+@media (max-width: 900px) {
+  .chat-stage { grid-template-columns: 1fr; align-items: stretch; }
+  .chat-stage .jc { display: none; }
+  .welcome-jeni { display: none; }
 }

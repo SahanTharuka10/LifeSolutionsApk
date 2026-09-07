@@ -15,6 +15,7 @@
    ============================================================ */
 
 import { lineText, linePhonetic } from '../data/narration';
+import { VOICE_LINES } from '../data/jeni';
 import { say, stopSpeech, hasVoiceFor } from './speech';
 
 const cache = new Map();   // "si/open_1" -> HTMLAudioElement | null
@@ -30,6 +31,12 @@ export function setVoiceoverMuted(next) {
   muted = next;
   if (muted) stopVoiceover();
 }
+
+let onDone = null;
+
+/** Told when the current line finishes, so the mouth can close. */
+export function onSpeechEnd(fn) { onDone = fn; }
+const finished = () => { if (onDone) onDone(); };
 
 export function stopVoiceover() {
   if (current) {
@@ -56,6 +63,7 @@ export function speakLine(id, lang = 'en') {
   if (cached) {
     const audio = cached.cloneNode();
     current = audio;
+    audio.addEventListener('ended', finished, { once: true });
     audio.play().catch(() => fallback(text, l, id));
     return 'file';
   }
@@ -82,6 +90,7 @@ export function speakLine(id, lang = 'en') {
   }, { once: true });
 
   current = audio;
+  audio.addEventListener('ended', finished, { once: true });
   audio.play().catch(() => {
     if (settled) return;
     settled = true;
@@ -107,7 +116,25 @@ export function speakDynamic(text, lang = 'en') {
   return 'silent';
 }
 
+/* Jeni's fixed lines and the question labels are rendered to audio by
+   tools/build-voice.mjs under the same id, so they resolve through the
+   same four routes as the film's narration. Everything she says that
+   carries a name or a number is spoken by speakDynamic instead. */
+function jeniText(id, lang) {
+  const key = id.startsWith('jeni_') ? id.slice(5) : null;
+  const line = key ? VOICE_LINES[key] : null;
+  if (!line) return null;
+  return lang === 'si' ? (line.siSay || null) : line.en;
+}
+
 function fallback(text, lang, id) {
+  const j = jeniText(id, lang);
+  if (j && hasVoiceFor('en')) {
+    // her Sinhala is already phonetic, so it always goes to the English engine
+    say(j, lang === 'si' ? 'en' : lang, lang === 'si' ? { rate: 0.71, pitch: 1.04 } : undefined);
+    return lang === 'si' ? 'phonetic' : 'tts';
+  }
+
   // A real voice for the language, if the machine has one.
   if (hasVoiceFor(lang) && text) {
     say(text, lang);

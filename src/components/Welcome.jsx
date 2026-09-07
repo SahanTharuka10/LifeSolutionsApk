@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { SuccessScene } from './Characters';
-import { WELCOME, HONORIFICS } from '../data/jeni';
+import JeniCharacter from './JeniCharacter';
+import { WELCOME, HONORIFICS, greetingId } from '../data/jeni';
+import { speakLine, stopVoiceover, onSpeechEnd } from '../utils/voiceover';
+import { onUtteranceEnd } from '../utils/speech';
 import { t } from '../utils/format';
 import { startMusic } from '../utils/audio';
 
@@ -18,6 +21,7 @@ export default function Welcome({ lang, soundOn }) {
   const si = lang === 'SI';
   const [ready, setReady] = useState(false);
   const [honorific, setHonorific] = useState('mr');
+  const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
     try {
@@ -31,6 +35,24 @@ export default function Welcome({ lang, soundOn }) {
     const id = setTimeout(() => setReady(true), 2600);
     return () => clearTimeout(id);
   }, []);
+
+  /* She is here from the first moment, and she greets the room rather
+     than waiting to be clicked. */
+  useEffect(() => {
+    const done = () => setSpeaking(false);
+    onSpeechEnd(done);
+    onUtteranceEnd(done);
+    const id = setTimeout(() => {
+      setSpeaking(true);
+      speakLine(`jeni_${greetingId()}`, lang);
+    }, 1400);
+    return () => {
+      clearTimeout(id);
+      onSpeechEnd(null);
+      onUtteranceEnd(null);
+      stopVoiceover();
+    };
+  }, [lang]);
 
   const begin = () => {
     if (soundOn) startMusic();
@@ -49,6 +71,10 @@ export default function Welcome({ lang, soundOn }) {
         <SuccessScene />
       </div>
       <div className="welcome-veil" />
+
+      <div className="welcome-jeni">
+        <JeniCharacter speaking={speaking} greeting size={250} />
+      </div>
 
       <div className="welcome-body">
         <div className="welcome-eyebrow">{t(WELCOME.eyebrow, lang)}</div>

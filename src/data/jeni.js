@@ -36,7 +36,7 @@ export const honorificById = (id) => HONORIFICS.find((h) => h.id === id) || HONO
 
 export const OPENING = {
   askName: {
-    en: 'may I know your good name?',
+    en: 'May I know your good name?',
     si: 'ඔබේ නම දැනගන්න පුළුවන්ද?',
   },
   namePlaceholder: { en: 'Type your name', si: 'ඔබේ නම ලියන්න' },
@@ -136,3 +136,73 @@ export const WELCOME = {
   cta: { en: "Let's start your life journey", si: 'ඔබේ ජීවන ගමන පටන් ගමු' },
   honorificLabel: { en: 'You are', si: 'ඔබ' },
 };
+
+/* ============================================================
+   WHAT JENI SAYS OUT LOUD
+   ------------------------------------------------------------
+   She is on screen from the first moment, so she speaks rather
+   than posting messages. These are her fixed lines, keyed by id
+   so tools/build-voice.mjs can render each one to
+   public/voice/<lang>/jeni_<id>.mp3.
+
+   `siSay` is the Sinhala written phonetically for the English
+   engine, the same arrangement the film narration uses — there
+   is no Sinhala voice on Windows and none in Piper.
+
+   Anything carrying the client's own name or numbers is absent
+   here on purpose: it cannot be pre-recorded, so it is spoken
+   by the system voice and always appears as text as well.
+   ============================================================ */
+
+export const VOICE_LINES = {
+  morning:   { en: 'Good morning.',   si: 'සුබ උදෑසනක්.',   siSay: 'Suba u-daa-sa-nak.' },
+  afternoon: { en: 'Good afternoon.', si: 'සුබ දහවලක්.',    siSay: 'Suba da-ha-wa-lak.' },
+  evening:   { en: 'Good evening.',   si: 'සුබ සන්ධ්‍යාවක්.', siSay: 'Suba san-dhyaa-wak.' },
+
+  ask_name: {
+    en: 'May I know your good name?',
+    si: 'ඔබේ නම දැනගන්න පුළුවන්ද?',
+    siSay: 'Obay nama dana-gan-na pu-lu-wan-da?',
+  },
+  intro: {
+    en: 'I am Jeni. I will ask you a few short things about yourself. It takes about two minutes, and none of it leaves this laptop.',
+    si: 'මම ජෙනී. මම ඔබ ගැන කුඩා දේවල් කිහිපයක් අහනවා. විනාඩි දෙකයි, ඒ කිසිවක් මේ ලැප්ටොප් එකෙන් පිටතට යන්නේ නෑ.',
+    siSay: 'Mama Jeni. Mama oba gana ku-daa day-wal ki-hi-pa-yak a-ha-na-waa. Wi-naa-di de-ka-yi, ay ki-si-wak may laptop eken pi-ta-ta yan-nay naa.',
+  },
+  to_dreams: {
+    en: 'Now let us talk about what you are saving towards.',
+    si: 'දැන් ඔබ ඉතුරු කරන්නේ මොනවාටද කියලා කතා කරමු.',
+    siSay: 'Dan oba i-thu-ru ka-ran-nay mo-na-waa-ta-da ki-ya-laa ka-thaa ka-ra-mu.',
+  },
+  first_pick: {
+    en: 'Tick anything you want to reach. The money and the year appear right there.',
+    si: 'ඔබට ළඟා වෙන්න ඕන ඕනෑම දෙයක් තෝරන්න. මුදලයි අවුරුද්දයි එතැනම එනවා.',
+    siSay: 'Oba-ta lan-gaa wen-na oh-na oh-naa-ma de-yak thoh-ran-na. Mu-da-la-yi awu-rud-da-yi e-tha-na-ma e-na-waa.',
+  },
+  ready_to_watch: {
+    en: 'That is your plan. Shall I turn it into a short film?',
+    si: 'ඒක තමයි ඔබේ සැලසුම. මම ඒක කෙටි චිත්‍රපටයක් කරන්නද?',
+    siSay: 'Ay-ka tha-ma-yi obay sa-la-su-ma. Mama ay-ka ke-ti chith-ra-pa-ta-yak ka-ran-na-da?',
+  },
+  removed: {
+    en: 'Taken off. You can put it back any time.',
+    si: 'අයින් කරා. ඕන වෙලාවක ආපහු දාන්න පුළුවන්.',
+    siSay: 'A-yin ka-raa. Oh-na we-laa-wa-ka aa-pa-hu daan-na pu-lu-wan.',
+  },
+
+  react_0: { en: 'Good choice.', si: 'හොඳ තේරීමක්.', siSay: 'Hon-da thay-ree-mak.' },
+  react_1: { en: 'Noted. That one matters to a lot of families.', si: 'සටහන් කරගත්තා. ගොඩක් පවුල්වලට ඒක වැදගත්.', siSay: 'Sa-ta-han ka-ra-gath-thaa. Go-dak pa-wul-wa-la-ta ay-ka wa-da-gath.' },
+  react_2: { en: 'A sensible one to plan for.', si: 'සැලසුම් කරන්න බුද්ධිමත් දෙයක්.', siSay: 'Sa-la-sum ka-ran-na bud-dhi-math de-yak.' },
+  react_3: { en: 'Added. You are building a real picture now.', si: 'එකතු කරා. දැන් ඔබ හරි චිත්‍රයක් හදනවා.', siSay: 'Eka-thu ka-raa. Dan oba hari chith-ra-yak ha-da-na-waa.' },
+  react_4: { en: 'That is a decision, not a wish. Good.', si: 'ඒක තීරණයක්, පැතුමක් නෙවෙයි. හොඳයි.', siSay: 'Ay-ka thee-ra-na-yak, pa-thu-mak ne-we-yi. Hon-da-yi.' },
+  react_5: { en: 'Right. Put a year on it and it becomes a plan.', si: 'හරි. අවුරුද්දක් දැම්මම ඒක සැලසුමක් වෙනවා.', siSay: 'Hari. Awu-rud-dak dam-ma-ma ay-ka sa-la-su-mak we-na-waa.' },
+  react_6: { en: 'Good. Nothing here is decided for you.', si: 'හොඳයි. මෙතන කිසිවක් ඔබ වෙනුවෙන් තීරණය කරලා නෑ.', siSay: 'Hon-da-yi. Me-tha-na ki-si-wak oba we-nu-wen thee-ra-na-ya ka-ra-laa naa.' },
+};
+
+/** The id whose audio matches a greeting, so she can say it aloud. */
+export function greetingId(date = new Date()) {
+  const h = date.getHours();
+  return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+}
+
+export const reactionId = (i) => `react_${i % PICK_REACTIONS.length}`;

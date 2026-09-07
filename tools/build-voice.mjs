@@ -69,8 +69,20 @@ for (const p of [PIPER, MODEL, CONFIG]) {
   }
 }
 
+/* Three sources feed the voice: the film's narration, Jeni's fixed
+   lines, and the question labels she reads out during the intake. They
+   are merged into one flat id -> text map so the renderer below does
+   not care where a line came from. */
 const { LINES } = await import(pathToFileURL(path.join(ROOT, 'src/data/narration.js')).href);
-const ids = Object.keys(LINES);
+const { VOICE_LINES } = await import(pathToFileURL(path.join(ROOT, 'src/data/jeni.js')).href);
+const { QUESTIONS } = await import(pathToFileURL(path.join(ROOT, 'src/data/questions.js')).href);
+
+const ALL = { ...LINES };
+for (const [k, v] of Object.entries(VOICE_LINES)) ALL[`jeni_${k}`] = v;
+for (const q of QUESTIONS) {
+  ALL[`q_${q.id}`] = { en: q.label.en, si: q.label.si, siSay: q.labelSay || null };
+}
+const ids = Object.keys(ALL);
 
 /** Piper writes 16-bit mono WAV; lamejs turns it into a small mp3. */
 function wavToMp3(wavPath) {
@@ -114,10 +126,14 @@ for (const lang of targets) {
   console.log(`\n${lang} — ${ids.length} lines`);
 
   for (const id of ids) {
-    const line = LINES[id];
+    const line = ALL[id];
     // Sinhala is spoken from its phonetic transcription; English from the text.
     const text = lang === 'si' ? line.siSay : line.en;
-    if (!text) { console.warn(`  - ${id}: no ${lang} text`); skipped++; continue; }
+    if (!text) {
+      if (lang === 'si') console.warn(`  - ${id}: no phonetic Sinhala, left to the caption`);
+      skipped++;
+      continue;
+    }
 
     const mp3Path = path.join(outDir, `${id}.mp3`);
     if (existsSync(mp3Path) && !force) { skipped++; continue; }
