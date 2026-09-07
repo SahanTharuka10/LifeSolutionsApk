@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { t } from '../utils/format';
 
 /* ============================================================
    JENI
@@ -64,10 +65,14 @@ export function JeniAvatar({ size = 56, speaking = false }) {
 /**
  * The message thread.
  *
- * messages: [{ id, from: 'jeni' | 'client', text, si? }]
+ * messages: [{ id, from: 'jeni' | 'client', text }] where text is either a
+ *           { en, si } pair — resolved here, at render, so a language switch
+ *           carries the whole conversation with it — or a plain string for
+ *           something the client typed, which belongs to no language.
  * typing:   show the three dots while she is composing
  */
-export default function Jeni({ messages, typing = false, si = false, children, compact = false }) {
+export default function Jeni({ messages, typing = false, lang = 'EN', children, compact = false }) {
+  const si = lang === 'SI';
   const endRef = useRef(null);
 
   useEffect(() => {
@@ -89,7 +94,9 @@ export default function Jeni({ messages, typing = false, si = false, children, c
       <div className="jeni-thread" role="log" aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className={`jeni-msg from-${m.from}`}>
-            <div className={si ? 'si jeni-bubble' : 'jeni-bubble'}>{m.text}</div>
+            <div className={si ? 'si jeni-bubble' : 'jeni-bubble'}>
+              {typeof m.text === 'string' ? m.text : t(m.text, lang)}
+            </div>
           </div>
         ))}
 

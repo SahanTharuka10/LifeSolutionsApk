@@ -53,12 +53,12 @@ export default function DreamPlan({ lang, soundOn }) {
   const hasClient = !!record?.answers?.fullName;
   useEffect(() => {
     if (!hasClient) return;
-    setChat([{ id: 'j0', from: 'jeni', text: t(FIRST_PICK, lang) }]);
-  }, [hasClient, lang]);
+    setChat([{ id: 'j0', from: 'jeni', text: FIRST_PICK }]);
+  }, [hasClient]);
 
   const jeniSays = (pair) => {
     msgId.current += 1;
-    setChat((c) => [...c.slice(-6), { id: `j${msgId.current}`, from: 'jeni', text: t(pair, lang) }]);
+    setChat((c) => [...c.slice(-6), { id: `j${msgId.current}`, from: 'jeni', text: pair }]);
   };
 
   const plan = useMemo(() => ({ horizon, dreams }), [horizon, dreams]);
@@ -71,7 +71,6 @@ export default function DreamPlan({ lang, soundOn }) {
 
   useEffect(() => {
     if (chosen.length === 3) jeniSays(READY_TO_WATCH);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chosen.length]);
 
   if (!hasClient) {
@@ -126,7 +125,7 @@ export default function DreamPlan({ lang, soundOn }) {
   return (
     <div className="dreams-layout">
       <aside className="dreams-aside no-print">
-        <Jeni messages={chat} si={si} compact />
+        <Jeni messages={chat} lang={lang} compact />
       </aside>
 
       <div className="dreams-main">

@@ -76,6 +76,10 @@ export default function ChatIntake({ lang, advisor, soundOn = true }) {
   }, [soundOn]);
 
   const honorific = honorificById(answers.honorific);
+
+  /* Messages hold the { en, si } pair, never a resolved string, so
+     switching language rewrites the conversation that has already
+     happened rather than restyling English text as Sinhala. */
   const say = (text) => setMessages((m) => [...m, { id: nextId(), from: 'jeni', text }]);
   const client = (text) => setMessages((m) => [...m, { id: nextId(), from: 'client', text }]);
 
@@ -84,23 +88,26 @@ export default function ChatIntake({ lang, advisor, soundOn = true }) {
    * the pre-rendered audio where one exists; without it the line
    * carries a name or a number and goes to the system voice.
    */
-  const says = (text, delay = 700, voiceId = null) => {
+  const says = (pair, delay = 700, voiceId = null) => {
     setTyping(true);
     at(delay, () => {
       setTyping(false);
-      say(text);
+      say(pair);
       setSpeaking(true);
       if (voiceId) speakLine(voiceId, L);
-      else speakDynamic(text, L);
+      else speakDynamic(t(pair, lang), L);
     });
   };
 
   /* ---- the opening ---- */
   useEffect(() => {
-    const g = t(greeting(), lang);
-    const h = t(honorific, lang);
-    says(`${g}, ${h}`, 900, `jeni_${greetingId()}`);
-    at(2800, () => says(t(OPENING.askName, lang), 300, 'jeni_ask_name'));
+    const g = greeting();
+    says(
+      { en: `${g.en}, ${honorific.en}`, si: `${g.si}, ${honorific.si}` },
+      900,
+      `jeni_${greetingId()}`,
+    );
+    at(2800, () => says(OPENING.askName, 300, 'jeni_ask_name'));
     at(1300, () => inputRef.current?.focus());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -116,7 +123,7 @@ export default function ChatIntake({ lang, advisor, soundOn = true }) {
     if (stage !== 'questions' || !current) return;
     if (askedRef.current.has(current.id)) return;
     askedRef.current.add(current.id);
-    says(t(current.label, lang), 620, `q_${current.id}`);
+    says(current.label, 620, `q_${current.id}`);
     if (current.type === 'childAges') {
       const n = Number(answers.childrenCount) || 0;
       setChildRows(Array.from({ length: n }, (_, i) => answers.children?.[i] || { name: '', age: '' }));
@@ -130,8 +137,8 @@ export default function ChatIntake({ lang, advisor, soundOn = true }) {
     if (stage !== 'questions' || current) return;
     if (!visible.every((q) => isAnswered(q, answers))) return;
     setStage('done');
-    says(t(reflection(answers), lang), 900);
-    at(4200, () => says(t(TO_DREAMS, lang), 400, 'jeni_to_dreams'));
+    says(reflection(answers), 900);
+    at(4200, () => says(TO_DREAMS, 400, 'jeni_to_dreams'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, current]);
 
@@ -146,13 +153,19 @@ export default function ChatIntake({ lang, advisor, soundOn = true }) {
     setDraftText('');
     setAnswers((p) => ({ ...p, fullName: name }));
     const first = name.split(/\s+/)[0];
-    says(t(OPENING.hello, lang).replace('{name}', first), 800);
-    at(2000, () => says(t(OPENING.intro, lang), 500, 'jeni_intro'));
+    says(
+      {
+        en: OPENING.hello.en.replace('{name}', first),
+        si: OPENING.hello.si.replace('{name}', first),
+      },
+      800,
+    );
+    at(2000, () => says(OPENING.intro, 500, 'jeni_intro'));
     at(4200, () => setStage('questions'));
   };
 
   const answerChoice = (q, opt) => {
-    client(t(opt, lang));
+    client(opt);
     setAnswers((p) => {
       const next = { ...p, [q.id]: opt.value };
       if (q.id === 'childrenCount') {
@@ -200,7 +213,7 @@ export default function ChatIntake({ lang, advisor, soundOn = true }) {
   return (
     <div className="chat-stage">
       <JeniCharacter speaking={speaking} greeting={waving} size={300} />
-      <Jeni messages={messages} typing={typing} si={si}>
+      <Jeni messages={messages} typing={typing} lang={lang}>
         {/* ---- what the client can do right now ---- */}
 
         {stage === 'name' && (
