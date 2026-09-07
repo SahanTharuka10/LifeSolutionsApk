@@ -6,6 +6,25 @@ versions follow Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- **Jeni is a person now.** A drawn half-body character (`JeniCharacter.jsx`) who is on
+  screen from the first frame of the welcome and stands beside the intake thread. She
+  breathes, blinks and sways when nobody is talking to her; the mouth, head and one hand
+  move only while audio is genuinely playing, driven by `onSpeechEnd` / `onUtteranceEnd`
+  rather than a timer.
+- **She speaks from the start**, rather than posting messages. Sixteen fixed lines plus the
+  ten question labels are rendered to audio at build time by `tools/build-voice.mjs`
+  (en 62 files, si 52 files, 3.9 MB) and resolve through the existing four-route chain;
+  anything carrying a name or a number goes to the system voice instead.
+- **A scored soundtrack** replacing the single background loop. Five moods — `calm`,
+  `building`, `full`, `unease`, `sustained` — each its own ensemble of pads, drone, bell,
+  arpeggio and pulse. `setMood()` crossfades between them, so the film never hard-cuts
+  from one feeling to the next, and `setIntensity()` opens the filter and fills in the
+  arpeggio as the plan is paid for. Silence at zero.
+- **More motion in the film**: the sun now crosses the sky as the years pass, tied to
+  `yearMark / horizon`; grass sways, a butterfly crosses the garden and a kite flies when
+  the household has children. The crash lays skid marks a beat before contact, throws
+  windscreen glass with the panels, and leaves smoke hanging afterwards.
+- Music behind the conversation on `/chat`, which was silent on a direct load.
 - `CLAUDE.md` — prime directives, definition of done, anti-patterns, storage-key
   contract, build commands and the two historical runtime-only defects.
 - `PLAN.md` — the v2.0 phase plan with a checkbox per deliverable.
@@ -14,13 +33,29 @@ versions follow Semantic Versioning.
 - Version control: repository initialised, current tree committed as the v1.0.0
   baseline.
 
+### Fixed
+- Jeni's message rows carried `m.from` verbatim as a class, so every line she spoke also
+  matched the `.jeni` panel rule and inherited its border, shadow and `height: 100%` —
+  a 48px bubble sitting in a 154px card. Rows are now `from-jeni` / `from-client`.
+- She greeted and asked for the name in one breath and then asked for it again. The
+  greeting and the question are now one line each, and `OPENING.askName` reads as the
+  sentence the rendered audio already spoke.
+- At the supported minimum of 1024×680 the header brand wrapped onto three lines into the
+  stepper, and Jeni was hidden outright by a 1060px breakpoint. The brand no longer
+  shrinks, the stepper tightens instead, and she narrows to fit rather than disappearing.
+- Grass tufts were drawn at y=214 in a viewBox whose bottom edge is y=146, so they never
+  rendered.
+
 ### Changed
 - Rebuilt the Windows installer from the current source
   (`release/Life Solution Setup 1.0.0.exe`, 82 MB). The previously installed copy
   predated this session's fixes.
 
 ### Notes
-- No application code changed in Phase 0 or Phase A.
+- Verified by running the film end to end and reading the audio graph: 252 oscillators
+  across ~95 seconds, all stop-scheduled, no leak. Frequency capture confirms each mood
+  actually plays — `full` on C/F/G (349.23, 392, 523.25), `unease` on the minor second
+  (233.08, 311.13), `sustained` on 55/110/164.81 — and that the phases cross-fade.
 - The rebuilt installer still reports version 1.0.0, the same as the copy already
   installed, despite containing different code. Version stamping is Phase K4.
 
