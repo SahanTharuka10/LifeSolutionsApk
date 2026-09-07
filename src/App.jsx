@@ -169,7 +169,7 @@ const App = () => {
           <Routes>
             <Route path="/login" element={user ? <Navigate to="/welcome" replace /> : <Login onLogin={handleLogin} lang={lang} toggleLang={toggleLang} />} />
             <Route path="/welcome" element={user ? <Welcome lang={lang} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
-            <Route path="/chat" element={user ? <ChatIntake lang={lang} advisor={user.username} /> : <Navigate to="/login" replace />} />
+            <Route path="/chat" element={user ? <ChatIntake lang={lang} advisor={user.username} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
             <Route path="/survey" element={user ? <Survey lang={lang} advisor={user.username} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
             <Route path="/dreams" element={user ? <DreamPlan lang={lang} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
             <Route path="/journey" element={user ? <DreamJourney lang={lang} /> : <Navigate to="/login" replace />} />

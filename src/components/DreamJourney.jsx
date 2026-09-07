@@ -10,7 +10,7 @@ import { selectedDreams, dreamTotal } from '../data/dreams';
 import { lineText } from '../data/narration';
 import { num, firstName } from '../utils/format';
 import {
-  startMusic, stopMusic, duckMusic, setMuted, isMuted,
+  startMusic, stopMusic, duckMusic, setMood, setIntensity, setMuted, isMuted,
   sfxMilestone, sfxSuccess, sfxCrash, sfxHeartMonitor, sfxFlatline, sfxUndo, sfxDread, sfxTick,
 } from '../utils/audio';
 import { speakLine, speakDynamic, stopVoiceover, setVoiceoverMuted } from '../utils/voiceover';
@@ -192,7 +192,7 @@ export default function DreamJourney({ lang }) {
     setCardIdx(-1);
     setImpact(false);
     setPhase('intro');
-    startMusic();
+    startMusic('calm');
 
     let t = 0;
 
@@ -217,6 +217,9 @@ export default function DreamJourney({ lang }) {
     at(t, () => {
       setPhase('building');
       setLineFill({ pct: 0, dur: 0 });
+      // the arpeggio starts thin and fills in as the plan does
+      setIntensity(0);
+      setMood('building', 3.2);
     });
 
     /* ---- the years, one at a time ----
@@ -257,6 +260,7 @@ export default function DreamJourney({ lang }) {
           setPulse(i);
           setCardIdx(i);
           sfxMilestone(i);
+          setIntensity(dreams.length > 1 ? i / (dreams.length - 1) : 1);
           beat(`${dreamLabel(d)} — ${lineText(`dream_${d.id}`, L) || ''}`.trim(), `dream_${d.id}`);
         });
       });
@@ -280,6 +284,8 @@ export default function DreamJourney({ lang }) {
       setPhase('achieved');
       setCardIdx(-1);
       sfxSuccess();
+      setIntensity(1);
+      setMood('full', 3);
       duckMusic(0.05, 5);
       beat(line(
         `${horizon} years. LKR ${num(grandTotal)}. And not one promise broken.`,
@@ -301,6 +307,7 @@ export default function DreamJourney({ lang }) {
     at(t, () => {
       setPhase('accident');
       setImpact(false);
+      setMood('unease', 2.2);
       beat(line(
         'And then comes a morning that looks like every other morning.',
         'ඊට පස්සේ, හැම දවසක්ම වගේ උදෑසනක් එනවා.',
@@ -325,6 +332,7 @@ export default function DreamJourney({ lang }) {
     at(t, () => {
       setPhase('hospital');
       sfxDread(10);
+      startMusic('sustained');
       stopMonitor.current = sfxHeartMonitor();
       beat(line(
         'He is alive. But he will not work again for a very long time.',
@@ -369,6 +377,7 @@ export default function DreamJourney({ lang }) {
     at(t + RUNTIME.ending, () => {
       stopMonitor.current?.();
       sfxFlatline(4);
+      stopMusic(3.5);   // the held tone lets go, and the screen is quiet
       setCaption(null);
       setPhase('zero');
       at(1400, () => speakLine('zero_1', L));
@@ -432,6 +441,7 @@ export default function DreamJourney({ lang }) {
               dark={dark}
               breathing={phase !== 'accident'}
               accident={phase === 'accident'}
+              progress={horizon ? yearMark / horizon : 0}
             />
           )}
         </div>

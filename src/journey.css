@@ -370,6 +370,58 @@
   animation: ecg-sweep 1.15s linear infinite;
 }
 .ecg.flat { animation: none; stroke-dasharray: none; }
+/* Small idle motion in the foreground, so the frame is alive between beats. */
+.scene-grass {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: grass-sway 4.8s ease-in-out infinite;
+}
+@keyframes grass-sway {
+  0%, 100% { transform: skewX(0deg); }
+  50%      { transform: skewX(7deg); }
+}
+
+.scene-butterfly { animation: butterfly-path 19s ease-in-out infinite; }
+@keyframes butterfly-path {
+  0%   { transform: translate(-250px, 120px) scale(.9); }
+  25%  { transform: translate(-120px, 62px)  scale(1); }
+  50%  { transform: translate(30px, 104px)   scale(.95); }
+  75%  { transform: translate(170px, 54px)   scale(1); }
+  100% { transform: translate(-250px, 120px) scale(.9); }
+}
+.scene-wing-l, .scene-wing-r {
+  transform-box: fill-box; transform-origin: 100% 50%;
+  animation: wing-beat .22s ease-in-out infinite alternate;
+}
+.scene-wing-r { transform-origin: 0% 50%; }
+@keyframes wing-beat { to { transform: scaleX(.35); } }
+
+.scene-kite { animation: kite-float 11s ease-in-out infinite; }
+@keyframes kite-float {
+  0%, 100% { transform: translate(206px, -34px) rotate(-6deg); }
+  50%      { transform: translate(238px, -76px) rotate(9deg); }
+}
+
+/* The tyres let go just before contact, and the smoke outlives the burst. */
+.accident-skid {
+  opacity: 0;
+  animation: skid-lay .5s ease-out 2.9s forwards;
+}
+@keyframes skid-lay {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to   { opacity: .55; clip-path: inset(0 0 0 0); }
+}
+
+.accident-smoke { opacity: 0; }
+.journey-root[data-impact='true'] .accident-smoke circle {
+  animation: smoke-rise 3.4s ease-out forwards;
+}
+.journey-root[data-impact='true'] .accident-smoke { opacity: 1; }
+@keyframes smoke-rise {
+  0%   { opacity: 0; transform: translateY(0) scale(.4); }
+  25%  { opacity: .34; }
+  100% { opacity: 0; transform: translateY(-86px) scale(1.9); }
+}
+
 @keyframes ecg-sweep {
   from { stroke-dashoffset: 320; }
   to   { stroke-dashoffset: 0; }
@@ -515,7 +567,10 @@
   .accident-road, .accident-burst, .speed-lines { animation: none; }
   .accident-burst { opacity: .5; }
   .scene-cloud, .scene-rays, .scene-birds, .scene-wheel, .scene-tree,
-  .scene-rain line, .journey-sparkles span, .drip { animation: none; }
+  .scene-rain line, .journey-sparkles span, .drip,
+  .scene-grass, .scene-butterfly, .scene-wing-l, .scene-wing-r,
+  .scene-kite, .accident-smoke circle { animation: none; }
+  .accident-skid { animation: none; opacity: .55; }
   .ecg { animation: none; }
   .journey-scene { transition: none; }
 }

@@ -161,6 +161,12 @@ function SceneDefs() {
         <stop offset="30%" stopColor="#3A434F" />
         <stop offset="100%" stopColor="#2B323C" />
       </linearGradient>
+      <radialGradient id="smoke" cx="50%" cy="50%">
+        <stop offset="0%" stopColor="#9AA7BA" stopOpacity=".85" />
+        <stop offset="55%" stopColor="#7E8CA1" stopOpacity=".45" />
+        <stop offset="100%" stopColor="#6B7889" stopOpacity="0" />
+      </radialGradient>
+
       <radialGradient id="burst" cx="50%" cy="50%">
         <stop offset="0%" stopColor="#FFFFFF" stopOpacity=".95" />
         <stop offset="35%" stopColor="#FFE9A8" stopOpacity=".55" />
@@ -645,20 +651,61 @@ function Rain({ on }) {
   );
 }
 
-function Backdrop({ dark, drift }) {
+/* Small things that move on their own, so the frame is never still even
+   while the story pauses: grass in the wind, a butterfly over the garden
+   and a kite when there are children in the household. */
+function Foreground({ dark, kids }) {
+  const tufts = [-330, -268, -196, -128, -52, 36, 128, 214, 296, 358];
+  return (
+    <g opacity={dark ? .35 : 1} style={{ transition: 'opacity 1.8s ease' }}>
+      {tufts.map((x, i) => (
+        <g key={x} className="scene-grass" style={{ animationDelay: `${(i % 5) * -0.9}s` }}>
+          <path d={`M${x} 142 q-4 -13 -9 -19`} stroke={dark ? '#28402F' : '#5E9C6D'} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d={`M${x + 5} 142 q1 -15 4 -22`} stroke={dark ? '#2E4936' : '#6BAE7B'} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d={`M${x + 11} 142 q5 -12 11 -17`} stroke={dark ? '#28402F' : '#5E9C6D'} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        </g>
+      ))}
+
+      <g className="scene-butterfly" opacity={dark ? 0 : .9} style={{ transition: 'opacity 1.4s ease' }}>
+        <g className="scene-wing-l"><ellipse cx="-4" cy="0" rx="5.5" ry="4" fill="#F5A623" /></g>
+        <g className="scene-wing-r"><ellipse cx="4" cy="0" rx="5.5" ry="4" fill="#F2C14E" /></g>
+        <ellipse cx="0" cy="0" rx="1.4" ry="4" fill="#5A4326" />
+      </g>
+
+      {kids > 0 && (
+        <g className="scene-kite" opacity={dark ? 0 : .85} style={{ transition: 'opacity 1.4s ease' }}>
+          <path d="M0 -168 L15 -148 L0 -122 L-15 -148 Z" fill="#EF6F6C" />
+          <path d="M0 -168 L0 -122 M-15 -148 L15 -148" stroke="#B94E4B" strokeWidth="1.4" />
+          <path d="M0 -122 q9 14 -4 26 q-11 12 1 26" stroke="#EDF3FC" strokeWidth="1.4" fill="none" opacity=".55" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function Backdrop({ dark, drift, progress = 0.5 }) {
+  /* The sun tracks the plan: low in the east at the first year, high and
+     to the west by the last. It is the one piece of the frame that says
+     "time is passing" without a caption. */
+  const p = Math.min(1, Math.max(0, progress));
+  const sunX = -320 + p * 650;
+  const sunY = -168 - Math.sin(p * Math.PI) * 74;
   return (
     <g style={{ transform: `translateX(${drift * -0.25}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
       <rect x="-900" y="-420" width="1800" height="900" fill={dark ? 'url(#sky-dusk)' : 'url(#sky-day)'} style={{ transition: 'all 1.8s ease' }} />
 
-      <g opacity={dark ? 0 : 1} style={{ transition: 'opacity 1.8s ease' }}>
-        <circle cx="330" cy="-230" r="155" fill="url(#sun)" />
-        <g className="scene-rays" style={{ transformOrigin: '330px -230px' }}>
+      <g
+        opacity={dark ? 0 : 1}
+        style={{ transform: `translate(${sunX}px, ${sunY}px)`, transition: 'opacity 1.8s ease, transform 2.2s cubic-bezier(.33,1,.68,1)' }}
+      >
+        <circle cx="0" cy="0" r="155" fill="url(#sun)" />
+        <g className="scene-rays">
           {Array.from({ length: 12 }).map((_, i) => (
-            <rect key={i} x="328" y="-332" width="4" height="32" rx="2" fill="#FDE68A" opacity=".3"
-              transform={`rotate(${i * 30} 330 -230)`} />
+            <rect key={i} x="-2" y="-102" width="4" height="32" rx="2" fill="#FDE68A" opacity=".3"
+              transform={`rotate(${i * 30})`} />
           ))}
         </g>
-        <circle cx="330" cy="-230" r="33" fill="#FFFDF0" opacity=".95" />
+        <circle cx="0" cy="0" r="33" fill="#FFFDF0" opacity=".95" />
       </g>
 
       <g opacity={dark ? .75 : 0} style={{ transition: 'opacity 2.2s ease' }}>
@@ -715,6 +762,7 @@ export default function CinematicScene({
   dark = false,
   breathing = true,
   accident = false,
+  progress = 0.5,
 }) {
   const { couple = false, children = 0, leadIsFemale = false } = household;
   const kids = Math.min(Number(children) || 0, 3);
@@ -724,7 +772,7 @@ export default function CinematicScene({
   return (
     <svg className="scene-svg" viewBox="-366 -232 732 378" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <SceneDefs />
-      <Backdrop dark={dark} drift={drift} />
+      <Backdrop dark={dark} drift={drift} progress={progress} />
       <Hills drift={drift} />
 
       <g style={{ transform: `translateX(${drift * -1}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
@@ -740,6 +788,8 @@ export default function CinematicScene({
           <GradCap show={props.graduation} />
           <CarProp show={props.car} />
         </g>
+
+        <Foreground dark={dark} kids={kids} />
       </g>
 
       <Rain on={dark} />
@@ -779,12 +829,32 @@ export default function CinematicScene({
             </g>
           </g>
 
+          {/* the tyres letting go, a beat before they meet */}
+          <g className="accident-skid" opacity=".55">
+            <path d="M-104 168 L-24 158" stroke="#1C2331" strokeWidth="6" strokeLinecap="round" />
+            <path d="M-104 182 L-24 172" stroke="#1C2331" strokeWidth="6" strokeLinecap="round" />
+            <path d="M152 160 L64 152" stroke="#1C2331" strokeWidth="7" strokeLinecap="round" />
+            <path d="M152 178 L64 170" stroke="#1C2331" strokeWidth="7" strokeLinecap="round" />
+          </g>
+
           {/* the moment of contact */}
           <g className="accident-burst">
             <circle cx="20" cy="132" r="86" fill="url(#burst)" />
             {[[-64,-46],[-30,-72],[10,-84],[52,-70],[84,-42],[-78,-8],[96,-6],[-56,26],[74,30],[16,42],[-20,-96],[46,-98]].map(([dx, dy], i) => (
               <rect key={i} x={20 + dx} y={132 + dy} width={i % 3 === 0 ? 7 : 4.5} height={i % 3 === 0 ? 5 : 3.5}
                 rx="1" fill={i % 2 ? '#D8E2F0' : '#F2A93B'} transform={`rotate(${i * 37} ${20 + dx} ${132 + dy})`} />
+            ))}
+            {/* windscreen glass, thrown further and lighter than the panels */}
+            {[[-108,-70],[-52,-116],[24,-128],[96,-104],[132,-58],[-132,-14],[146,20],[-88,54],[112,62]].map(([dx, dy], i) => (
+              <path key={`g${i}`} d={`M${20 + dx} ${132 + dy} l4 -3 l3 5 z`} fill="#BFE0F5" opacity=".85" />
+            ))}
+          </g>
+
+          {/* what is left of it hanging in the air afterwards */}
+          <g className="accident-smoke">
+            {[[-26, 0.0], [10, 0.5], [44, 1.0]].map(([dx, delay], i) => (
+              <circle key={i} cx={20 + dx} cy="120" r={26 + i * 7} fill="url(#smoke)"
+                style={{ animationDelay: `${delay}s` }} />
             ))}
           </g>
         </g>
