@@ -1,0 +1,261 @@
+/* ============================================================
+   The welcome screen and the conversation
+   ============================================================ */
+
+.welcome {
+  position: relative;
+  height: 100%;
+  margin: -34px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.welcome-scene { position: absolute; inset: 0; }
+.welcome-scene .scene-svg { width: 100%; height: 100%; display: block; }
+
+/* The type sits on the lower half, so the veil is heaviest there. */
+.welcome-veil {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7,15,31,.55) 0%, rgba(7,15,31,.10) 30%, rgba(7,15,31,.52) 68%, rgba(7,15,31,.88) 100%),
+    linear-gradient(100deg, rgba(7,15,31,.88) 0%, rgba(7,15,31,.62) 34%, rgba(7,15,31,.12) 62%, transparent 82%);
+}
+
+.welcome-body {
+  position: relative;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 56px 64px;
+}
+
+.welcome-eyebrow {
+  font-size: .7rem; font-weight: 700; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 18px;
+  animation: rise .8s var(--ease) both;
+}
+
+.welcome-title {
+  font-size: clamp(2.2rem, 4.6vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  color: #FFFFFF;
+  text-shadow: 0 2px 30px rgba(0,0,0,.5);
+  max-width: 17ch;
+}
+.welcome-title span { display: block; animation: rise .9s var(--ease) both; }
+.welcome-title.si { max-width: 22ch; font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
+
+.welcome-sub {
+  margin-top: 18px;
+  font-size: 1.06rem;
+  color: #D6E0F2;
+  max-width: 48ch;
+  animation: rise .9s var(--ease) .62s both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* The invitation waits until the picture has had a moment. */
+.welcome-actions {
+  display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap;
+  margin-top: 34px;
+  opacity: 0; transform: translateY(18px);
+  transition: opacity .8s var(--ease), transform .8s var(--ease);
+}
+.welcome-actions.in { opacity: 1; transform: translateY(0); }
+
+.welcome-honorific { display: flex; flex-direction: column; gap: 8px; }
+.welcome-honorific .field-label { color: #B9C8E0; margin: 0; }
+
+.honorific-group {
+  display: inline-flex; gap: 3px; padding: 4px;
+  background: rgba(7,15,31,.6);
+  border: 1px solid rgba(94,123,178,.5);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+}
+.honorific {
+  border: none; background: transparent; cursor: pointer;
+  padding: 9px 18px; min-height: 40px; border-radius: 999px;
+  font-family: inherit; font-size: .88rem; font-weight: 620; color: #C3D0E6;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.honorific:hover { background: rgba(91,133,245,.18); color: #fff; }
+.honorific.on { background: var(--gold); color: var(--abyss); }
+.honorific:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.welcome-cta { font-size: 1.04rem; padding: 17px 32px; }
+
+/* ============================================================
+   Jeni
+   ============================================================ */
+
+.chat-page { max-width: 820px; margin: 0 auto; height: 100%; }
+
+.jeni {
+  display: flex; flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--sh-lg);
+  overflow: hidden;
+}
+.jeni.compact { border-radius: var(--r-lg); }
+
+.jeni-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--raised), var(--surface));
+  flex-shrink: 0;
+}
+.jeni-name { font-family: var(--font-display); font-weight: 680; font-size: 1.06rem; letter-spacing: -.02em; }
+.jeni-role { font-size: .74rem; color: var(--faint); letter-spacing: .04em; }
+
+.jeni-avatar { display: block; flex-shrink: 0; position: relative; }
+.jeni-avatar svg { width: 100%; height: 100%; display: block; }
+.jeni-avatar.speaking::after {
+  content: ''; position: absolute; inset: -4px; border-radius: 50%;
+  border: 2px solid var(--gold); opacity: .5;
+  animation: jeni-pulse 1.5s ease-out infinite;
+}
+@keyframes jeni-pulse {
+  0%   { transform: scale(.94); opacity: .5; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+
+.jeni-thread {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  padding: 22px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.jeni-msg { display: flex; }
+.jeni-msg.jeni { justify-content: flex-start; }
+.jeni-msg.client { justify-content: flex-end; }
+
+.jeni-bubble {
+  max-width: 78%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: .98rem;
+  line-height: 1.55;
+  animation: bubble-in .34s var(--ease) both;
+}
+.jeni-msg.jeni .jeni-bubble {
+  background: var(--raised);
+  color: var(--ink);
+  border-bottom-left-radius: 5px;
+}
+.jeni-msg.client .jeni-bubble {
+  background: linear-gradient(160deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #08122A;
+  font-weight: 560;
+  border-bottom-right-radius: 5px;
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.jeni-typing { display: flex; gap: 5px; align-items: center; padding: 15px 16px; }
+.jeni-typing span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ink-3);
+  animation: typing 1.3s ease-in-out infinite;
+}
+.jeni-typing span:nth-child(2) { animation-delay: .18s; }
+.jeni-typing span:nth-child(3) { animation-delay: .36s; }
+@keyframes typing {
+  0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+  30%           { opacity: 1;  transform: translateY(-4px); }
+}
+
+.jeni-foot {
+  flex-shrink: 0;
+  padding: 18px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--sunken);
+}
+
+/* ---------- what the client answers with ---------- */
+
+.chat-entry { display: flex; gap: 10px; align-items: center; position: relative; }
+.chat-entry .btn { flex-shrink: 0; min-width: 52px; padding: 12px 16px; }
+.chat-prefix {
+  position: absolute; left: 15px; font-size: .78rem; font-weight: 700;
+  color: var(--ink-3); letter-spacing: .04em; pointer-events: none;
+}
+.chat-entry input[type="number"] { padding-left: 56px; }
+
+.chat-error { color: var(--danger); font-size: .84rem; margin-top: 8px; }
+
+.chat-choices {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 9px;
+}
+.chat-choice {
+  padding: 14px 16px; min-height: 48px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit; font-size: .92rem; font-weight: 560;
+  cursor: pointer; text-align: left;
+  transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+}
+.chat-choice:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.chat-choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.chat-children { display: grid; gap: 9px; }
+.chat-child-row { display: grid; grid-template-columns: 30px 1fr 110px; gap: 9px; align-items: center; }
+.chat-child-n {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: var(--primary-soft); color: var(--primary);
+  display: grid; place-items: center; font-weight: 700; font-size: .82rem;
+}
+
+.chat-next { width: 100%; }
+
+@media (max-width: 900px) {
+  .welcome-body { padding: 0 28px 44px; }
+  .chat-choices { grid-template-columns: 1fr; }
+}
+
+/* ---------- stage 2 with Jeni alongside ---------- */
+
+.dreams-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  align-items: start;
+  padding-bottom: 150px;
+}
+
+.dreams-aside {
+  position: sticky;
+  top: 0;
+  height: min(560px, calc(100vh - 130px));
+}
+
+.dreams-main { min-width: 0; }
+
+@media (max-width: 1100px) {
+  .dreams-layout { grid-template-columns: 1fr; }
+  .dreams-aside { position: static; height: 320px; }
+}

@@ -83,3 +83,28 @@ narrated ~100-second film, printable plan, NSIS Windows installer, SRS Rev. 1.
 ### Fixed
 - Vite no longer watches `release/`; packaging used to kill the dev
   server with an EBUSY on electron-builder's temp files.
+
+## Dark blue console, welcome scene and Jeni
+
+### Added
+- A welcome screen that opens the session: a life that worked, at golden
+  hour — house, car, family — held for a beat before the invitation
+  appears. Mr./Ms./Ven. is chosen here and carried into the record.
+- **Jeni**, an assistant who runs the intake as a conversation. She
+  greets by the hour, asks for a name, then walks the same ten questions
+  the form used, and closes with one observation drawn from the answers
+  the client just gave.
+- Jeni sits beside the goal table in Stage 2 and acknowledges each
+  choice, cycling through seven reactions so none repeats back to back.
+- Every word she says lives in `src/data/jeni.js`, in both languages.
+
+### Changed
+- The whole product is now a deep blue console; the film and the money
+  are the only bright things on it. All 18 measured pairs pass AA.
+- Gold is the accent and the only warm colour on screen.
+- The film's picture gains height and the axis loses it.
+- The printed plan stays light: print overrides the palette.
+
+### Unchanged
+- The questions, their conditions and their validation; the storage
+  contract; the needs figures; the narration and the film schedule.

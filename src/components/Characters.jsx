@@ -167,6 +167,29 @@ function SceneDefs() {
         <stop offset="100%" stopColor="#FFB020" stopOpacity="0" />
       </radialGradient>
 
+      {/* the welcome scene sits at golden hour — the one warm frame
+          in an otherwise deep blue product */}
+      <linearGradient id="sky-golden" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#12224A" />
+        <stop offset="34%" stopColor="#3E4E86" />
+        <stop offset="62%" stopColor="#B0709A" />
+        <stop offset="82%" stopColor="#EFA166" />
+        <stop offset="100%" stopColor="#FBD9A0" />
+      </linearGradient>
+      <radialGradient id="sun-golden" cx="50%" cy="50%">
+        <stop offset="0%" stopColor="#FFF6DE" stopOpacity=".98" />
+        <stop offset="42%" stopColor="#FFC978" stopOpacity=".55" />
+        <stop offset="100%" stopColor="#FF9E5A" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="hill-golden" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#3A4A6E" />
+        <stop offset="100%" stopColor="#243453" />
+      </linearGradient>
+      <linearGradient id="ground-golden" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#2B3A5C" />
+        <stop offset="100%" stopColor="#16233D" />
+      </linearGradient>
+
       <radialGradient id="contact" cx="50%" cy="50%">
         <stop offset="0%" stopColor="#0F172A" stopOpacity=".32" />
         <stop offset="70%" stopColor="#0F172A" stopOpacity=".08" />
@@ -790,6 +813,68 @@ export default function CinematicScene({
           ))}
         </g>
       </g>
+    </svg>
+  );
+}
+
+/* ============================================================
+   The welcome scene
+   ------------------------------------------------------------
+   A life that worked, at golden hour: the house behind, the car
+   on the drive, the family standing in front of it. It carries
+   no client data — it is the same picture for everyone, and it
+   exists to say what the product is about before a single
+   question is asked.
+   ============================================================ */
+
+export function SuccessScene() {
+  return (
+    <svg className="scene-svg" viewBox="-420 -250 840 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <SceneDefs />
+
+      <rect x="-900" y="-460" width="1800" height="980" fill="url(#sky-golden)" />
+
+      {/* the low sun doing all the work */}
+      <circle cx="150" cy="26" r="230" fill="url(#sun-golden)" />
+      <circle cx="150" cy="26" r="46" fill="#FFF1CE" opacity=".92" />
+
+      <g opacity=".5">
+        {[[-330,-190],[-210,-150],[-90,-206],[60,-168],[220,-198],[330,-140],[-380,-118],[380,-96]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 1.9 : 1.2} fill="#E7EDFA" />
+        ))}
+      </g>
+
+      <g className="scene-cloud a" transform="translate(-330 -150)" opacity=".5">
+        <ellipse cx="0" cy="0" rx="76" ry="17" fill="#F6C9A4" />
+        <ellipse cx="52" cy="7" rx="48" ry="12" fill="#F3BE94" />
+      </g>
+      <g className="scene-cloud b" transform="translate(250 -184) scale(.8)" opacity=".42">
+        <ellipse cx="0" cy="0" rx="70" ry="15" fill="#F6C9A4" />
+      </g>
+
+      {/* hills, then the ground they all stand on */}
+      <path d="M-900 66 Q-560 -24 -230 46 Q60 108 340 24 Q620 -46 900 48 L900 520 L-900 520 Z" fill="url(#hill-golden)" />
+      <path d="M-900 116 Q0 78 900 116 L900 520 L-900 520 Z" fill="url(#ground-golden)" />
+
+      {/* the sun laid across the ground */}
+      <ellipse cx="150" cy="128" rx="330" ry="30" fill="#FFC57E" opacity=".18" />
+
+      <g transform="translate(78 -34) scale(1.02)"><House show /></g>
+      <g transform="translate(-352 -46) scale(.7)"><Tree x={0} y={0} s={1.5} /></g>
+      <g transform="translate(352 -22) scale(.56)"><Tree x={0} y={0} s={1.5} /></g>
+      <g transform="translate(238 46) scale(.72)"><Car /></g>
+
+      {/* the family, lit from behind */}
+      <g transform="translate(126 26) scale(.74)">
+        <g className="scene-cast breathe">
+          <Person x={-52} mood="happy" />
+          <Person x={16} mood="happy" long dress scale={.97} />
+          <Child x={80} mood="happy" shirt="#F59E0B" shirtDark="#C2740B" />
+        </g>
+      </g>
+
+      {/* a warm haze over the whole frame */}
+      <rect x="-900" y="-460" width="1800" height="980" fill="#FFB870" opacity=".07" />
     </svg>
   );
 }

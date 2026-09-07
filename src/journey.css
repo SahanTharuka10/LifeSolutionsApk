@@ -21,7 +21,7 @@
 
 .journey-scene {
   /* the world occupies the upper band; the timeline owns the lower one */
-  position: absolute; left: 0; right: 0; top: 0; bottom: 296px; z-index: 0;
+  position: absolute; left: 0; right: 0; top: 0; bottom: 248px; z-index: 0;
   transition: transform 1.8s cubic-bezier(.22,1,.36,1), filter 1.4s ease;
 }
 .journey-scene .scene-svg { width: 100%; height: 100%; display: block; }
@@ -111,8 +111,8 @@
 /* ---------- timeline ---------- */
 
 .journey-timeline {
-  position: relative; z-index: 3; height: 236px;
-  margin: auto 46px 92px;
+  position: relative; z-index: 3; height: 192px;
+  margin: auto 46px 86px;
 }
 .journey-line {
   position: absolute; left: 0; right: 0; top: 50%; height: 3px;
@@ -168,10 +168,10 @@
 .journey-root[data-dark='true'] .journey-card {
   background: rgba(15,23,42,.62); box-shadow: none;
 }
-.journey-node.above .journey-card { bottom: calc(50% + 42px); transform: translateY(14px) scale(.94); }
+.journey-node.above .journey-card { bottom: calc(50% + 36px); transform: translateY(14px) scale(.94); }
 .journey-node.below .journey-card { transform: translateY(-14px) scale(.94); }
 .journey-card.show { opacity: 1; transform: none; }
-.journey-node.below .journey-card { top: calc(50% + 42px); }
+.journey-node.below .journey-card { top: calc(50% + 36px); }
 .journey-card-year {
   font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em;
 }

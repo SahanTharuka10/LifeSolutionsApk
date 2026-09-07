@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   GraduationCap, Home, Map as MapIcon, Car, Heart, BookOpen, Gift, HeartPulse,
   Users, Plane, Briefcase, Unlock, Sunset, Check, ArrowRight, Sparkles,
 } from 'lucide-react';
+import Jeni from './Jeni';
 import { availableDreams, selectedDreams, dreamTotal } from '../data/dreams';
+import { PICK_REACTIONS, REMOVE_REACTION, FIRST_PICK, READY_TO_WATCH } from '../data/jeni';
 import { t, num, firstName } from '../utils/format';
 import { startMusic } from '../utils/audio';
 
@@ -28,6 +30,12 @@ export default function DreamPlan({ lang, soundOn }) {
   // Nothing is written back until the saved plan has been read, or the
   // first render would overwrite it with an empty one.
   const [hydrated, setHydrated] = useState(false);
+  /* Jeni sits beside the table and acknowledges each choice. She keeps
+     no state of her own beyond the thread and which reaction is next,
+     so the table remains the single owner of the plan. */
+  const [chat, setChat] = useState([]);
+  const reactionAt = useRef(0);
+  const msgId = useRef(0);
 
   useEffect(() => {
     try {
@@ -42,18 +50,35 @@ export default function DreamPlan({ lang, soundOn }) {
 
   useEffect(() => { if (soundOn) startMusic(); }, [soundOn]);
 
+  const hasClient = !!record?.answers?.fullName;
+  useEffect(() => {
+    if (!hasClient) return;
+    setChat([{ id: 'j0', from: 'jeni', text: t(FIRST_PICK, lang) }]);
+  }, [hasClient, lang]);
+
+  const jeniSays = (pair) => {
+    msgId.current += 1;
+    setChat((c) => [...c.slice(-6), { id: `j${msgId.current}`, from: 'jeni', text: t(pair, lang) }]);
+  };
+
   const plan = useMemo(() => ({ horizon, dreams }), [horizon, dreams]);
+  const chosen = useMemo(() => selectedDreams(plan), [plan]);
 
   useEffect(() => {
     if (!hydrated) return;
     localStorage.setItem(PLAN_KEY, JSON.stringify({ ...plan, clientId: record?.id }));
   }, [plan, record?.id, hydrated]);
 
-  if (!record?.answers?.fullName) {
+  useEffect(() => {
+    if (chosen.length === 3) jeniSays(READY_TO_WATCH);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosen.length]);
+
+  if (!hasClient) {
     return (
       <div className="card card-pad" style={{ maxWidth: 520, margin: '80px auto', textAlign: 'center' }}>
         <h3>{si ? 'මුලින්ම තොරතුරු පුරවන්න' : 'Fill the intake form first'}</h3>
-        <button className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => navigate('/survey')}>
+        <button className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => navigate('/chat')}>
           {si ? 'ප්‍රශ්නාවලියට යන්න' : 'Go to the form'}
         </button>
       </div>
@@ -61,7 +86,6 @@ export default function DreamPlan({ lang, soundOn }) {
   }
 
   const catalogue = availableDreams(a);
-  const chosen = selectedDreams(plan);
   const total = dreamTotal(plan);
   const years = Array.from({ length: horizon }, (_, i) => thisYear + i + 1);
 
@@ -71,6 +95,12 @@ export default function DreamPlan({ lang, soundOn }) {
   /* Ticking a dream fills in a realistic amount and a sensible year, so
      the advisor is adjusting numbers rather than inventing them. */
   const toggle = (d) => {
+    if (dreams[d.id]) {
+      jeniSays(REMOVE_REACTION);
+    } else {
+      jeniSays(PICK_REACTIONS[reactionAt.current % PICK_REACTIONS.length]);
+      reactionAt.current += 1;
+    }
     setDreams((p) => {
       if (p[d.id]) { const n = { ...p }; delete n[d.id]; return n; }
       // Each new dream lands a year after the last one picked, so the
@@ -94,7 +124,12 @@ export default function DreamPlan({ lang, soundOn }) {
   };
 
   return (
-    <div style={{ maxWidth: 980, margin: '0 auto', paddingBottom: 150 }}>
+    <div className="dreams-layout">
+      <aside className="dreams-aside no-print">
+        <Jeni messages={chat} si={si} compact />
+      </aside>
+
+      <div className="dreams-main">
       {/* header */}
       <div style={{ marginBottom: 22 }}>
         <div className="section-label">{si ? 'දෙවන පියවර' : 'Stage 2'}</div>
@@ -218,6 +253,7 @@ export default function DreamPlan({ lang, soundOn }) {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

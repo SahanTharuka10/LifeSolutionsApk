@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './journey.css'
 import './dreams.css'
+import './welcome.css'
 import './polish.css'
 import App from './App.jsx'
 

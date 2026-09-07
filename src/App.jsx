@@ -5,6 +5,8 @@ import { LogOut, ShieldCheck, Volume2, VolumeX, Check } from 'lucide-react';
 import Login from './components/Login';
 import AdminDashboard from './components/AdminDashboard';
 import Survey from './components/Survey';
+import Welcome from './components/Welcome';
+import ChatIntake from './components/ChatIntake';
 import DreamPlan from './components/DreamPlan';
 import DreamJourney from './components/DreamJourney';
 import SummaryReport from './components/SummaryReport';
@@ -23,7 +25,7 @@ function ScrollToTop() {
 }
 
 const STEPS = [
-  { to: '/survey',  en: 'Details', si: 'තොරතුරු' },
+  { to: '/chat',    en: 'Details', si: 'තොරතුරු' },
   { to: '/dreams',  en: 'Dreams',  si: 'සිහින' },
   { to: '/journey', en: 'Film',    si: 'චිත්‍රපටය' },
   { to: '/report',  en: 'Plan',    si: 'සැලසුම' },
@@ -51,6 +53,13 @@ function Stepper({ si }) {
   );
 }
 
+/** The welcome scene is full-bleed: no header over the picture. */
+function Chrome({ onBare }) {
+  const { pathname } = useLocation();
+  useEffect(() => { onBare(pathname === '/welcome'); }, [pathname, onBare]);
+  return null;
+}
+
 /** The journey runs its own soundtrack, so the shell music stays off there. */
 function MusicGuard({ onRoute }) {
   const { pathname } = useLocation();
@@ -62,6 +71,7 @@ const App = () => {
   const [user, setUser] = useState(null);
   const [lang, setLang] = useState('EN');
   const [soundOn, setSoundOn] = useState(true);
+  const [bare, setBare] = useState(false);
   // Until the saved session has been read, the route guards must not
   // run — otherwise a reload bounces the advisor back to /login and
   // loses whichever stage they were on.
@@ -106,7 +116,7 @@ const App = () => {
 
   // Leaving the journey should not leave its soundtrack running.
   const handleRoute = React.useCallback((pathname) => {
-    if (pathname !== '/journey' && pathname !== '/dreams') stopMusic(0.6);
+    if (!['/journey', '/dreams', '/welcome', '/chat'].includes(pathname)) stopMusic(0.6);
   }, []);
 
   const si = lang === 'SI';
@@ -116,7 +126,7 @@ const App = () => {
   return (
     <Router>
       <div className="app-shell">
-        {user && (
+        {user && !bare && (
           <header className="topbar no-print">
             <div className="brand">
               <div className="brand-mark"><ShieldCheck size={19} /></div>
@@ -155,15 +165,18 @@ const App = () => {
         <main className="app-main">
           <ScrollToTop />
           <MusicGuard onRoute={handleRoute} />
+          <Chrome onBare={setBare} />
           <Routes>
-            <Route path="/login" element={user ? <Navigate to="/survey" replace /> : <Login onLogin={handleLogin} lang={lang} toggleLang={toggleLang} />} />
+            <Route path="/login" element={user ? <Navigate to="/welcome" replace /> : <Login onLogin={handleLogin} lang={lang} toggleLang={toggleLang} />} />
+            <Route path="/welcome" element={user ? <Welcome lang={lang} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
+            <Route path="/chat" element={user ? <ChatIntake lang={lang} advisor={user.username} /> : <Navigate to="/login" replace />} />
             <Route path="/survey" element={user ? <Survey lang={lang} advisor={user.username} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
             <Route path="/dreams" element={user ? <DreamPlan lang={lang} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
             <Route path="/journey" element={user ? <DreamJourney lang={lang} /> : <Navigate to="/login" replace />} />
             <Route path="/report" element={user ? <SummaryReport lang={lang} /> : <Navigate to="/login" replace />} />
             <Route path="/problems" element={user ? <ProblemBoard lang={lang} /> : <Navigate to="/login" replace />} />
             <Route path="/admin" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" replace />} />
-            <Route path="*" element={<Navigate to={user ? '/survey' : '/login'} replace />} />
+            <Route path="*" element={<Navigate to={user ? '/welcome' : '/login'} replace />} />
           </Routes>
         </main>
       </div>
