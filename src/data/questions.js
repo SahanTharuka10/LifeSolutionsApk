@@ -1,4 +1,4 @@
-import { t, num } from '../utils/format';
+import { t, num } from '../utils/format.js';
 
 /* ============================================================
    Survey schema — progressive disclosure

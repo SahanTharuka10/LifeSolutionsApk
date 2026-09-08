@@ -16,7 +16,7 @@
      job, and it is arithmetic, not encouragement.
    ============================================================ */
 
-import { num } from '../utils/format';
+import { num } from '../utils/format.js';
 
 /* ---------- the opening exchange ----------
    The film ends on one quiet field: the client types their name and goes

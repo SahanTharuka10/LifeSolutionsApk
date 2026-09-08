@@ -28,7 +28,12 @@
    because no Sinhala Piper voice exists. It is the same words the
    captions carry, spoken by an English voice — better than the
    Windows voice by a wide margin, and still not a substitute for a
-   native recording.
+   native recording. A line with no hand-written transcription is
+   spelled out by src/utils/sinhala.js, the same way the live voice
+   handles a name or a figure.
+
+   Node loads those source modules directly, which is why the few
+   imports inside them carry an explicit .js — do not take it out.
    ============================================================ */
 
 import { execFileSync } from 'node:child_process';
@@ -46,10 +51,14 @@ const CONFIG = path.join(BUILD, 'jenny.onnx.json');
 /* Unhurried and warm: a storyteller's pace, not a announcement.
    length_scale stretches every phoneme; sentence_silence is the beat
    between sentences; the noise settings add the small irregularities
-   that stop a synthetic voice sounding metronomic. */
+   that stop a synthetic voice sounding metronomic.
+
+   The stretch was raised from 1.22 because the client is listening in
+   their second language, often to figures — a word missed is a point
+   missed, and there is no way to ask her to say it again. */
 const VOICE = {
-  length_scale: '1.22',
-  sentence_silence: '0.55',
+  length_scale: '1.36',
+  sentence_silence: '0.70',
   noise_scale: '0.72',
   noise_w: '0.90',
 };
@@ -73,6 +82,7 @@ for (const p of [PIPER, MODEL, CONFIG]) {
    lines, and the question labels she reads out during the intake. They
    are merged into one flat id -> text map so the renderer below does
    not care where a line came from. */
+const { toSpokenSinhala } = await import(pathToFileURL(path.join(ROOT, 'src/utils/sinhala.js')).href);
 const { LINES } = await import(pathToFileURL(path.join(ROOT, 'src/data/narration.js')).href);
 const { VOICE_LINES } = await import(pathToFileURL(path.join(ROOT, 'src/data/jeni.js')).href);
 const { QUESTIONS } = await import(pathToFileURL(path.join(ROOT, 'src/data/questions.js')).href);
@@ -128,9 +138,11 @@ for (const lang of targets) {
   for (const id of ids) {
     const line = ALL[id];
     // Sinhala is spoken from its phonetic transcription; English from the text.
-    const text = lang === 'si' ? line.siSay : line.en;
+    const text = lang === 'si'
+      ? (line.siSay || (line.si ? toSpokenSinhala(line.si) : null))
+      : line.en;
     if (!text) {
-      if (lang === 'si') console.warn(`  - ${id}: no phonetic Sinhala, left to the caption`);
+      if (lang === 'si') console.warn(`  - ${id}: nothing to read, left to the caption`);
       skipped++;
       continue;
     }

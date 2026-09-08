@@ -22,6 +22,7 @@
    ============================================================ */
 
 import { voiceLineText, voiceLinePhonetic } from '../data/voiceLines';
+import { toSpokenSinhala } from './sinhala';
 import { say, stopSpeech, hasVoiceFor, onUtteranceStart, onUtteranceEnd } from './speech';
 import { duckMusic } from './audio';
 
@@ -240,7 +241,7 @@ function routeDynamic(active) {
 function speakAloud(active, l) {
   const { id, text } = active;
   const phonetic = id ? voiceLinePhonetic(id) : null;
-  const slow = { rate: 0.71, pitch: 1.04 };
+  const slow = { rate: 0.64, pitch: 1.04 };
 
   const engage = (words, engineLang, mode, options) => {
     notifyState(true, text || words, id, mode);
@@ -252,7 +253,11 @@ function speakAloud(active, l) {
   if (l === 'si' && phonetic && hasVoiceFor('en')) return engage(phonetic, 'en', 'phonetic', slow);
   if (text && hasVoiceFor(l)) return engage(text, l, 'tts');
   if (text && hasVoiceFor('en')) {
-    return engage(text, 'en', l === 'si' ? 'phonetic' : 'tts', l === 'si' ? slow : undefined);
+    /* A name, a figure, a total — words no one could write phonetics for in
+       advance. Sinhala script would reach the engine as letters, so it is
+       spelled out on the way past. */
+    if (l === 'si') return engage(toSpokenSinhala(text), 'en', 'phonetic', slow);
+    return engage(text, 'en', 'tts');
   }
 
   // No voice on this machine: hold for as long as reading would have taken,
