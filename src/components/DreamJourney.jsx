@@ -12,6 +12,7 @@ import { num, firstName } from '../utils/format';
 import {
   startMusic, stopMusic, duckMusic, setMood, setIntensity, setMuted, isMuted,
   sfxMilestone, sfxSuccess, sfxCrash, sfxHeartMonitor, sfxFlatline, sfxUndo, sfxDread, sfxTick,
+  sfxClick, sfxHover, sfxPageTransition,
 } from '../utils/audio';
 import { speakLine, speakDynamic, stopVoiceover, setVoiceoverMuted } from '../utils/voiceover';
 
@@ -628,7 +629,7 @@ export default function DreamJourney({ lang }) {
                     ? `සිහින ${dreams.length}ක්. මුළු වටිනාකම LKR ${num(grandTotal)}.`
                     : `${dreams.length} dreams. LKR ${num(grandTotal)} in total.`}
                 </p>
-                <button className="btn btn-lg journey-play" onClick={play}>
+                <button className="btn btn-lg journey-play" onMouseEnter={sfxHover} onClick={() => { sfxClick(); play(); }}>
                   <Play size={20} fill="currentColor" /> {si ? 'චිත්‍රපටය ධාවනය කරන්න' : 'Play the film'}
                 </button>
               </div>
@@ -665,10 +666,10 @@ export default function DreamJourney({ lang }) {
                     : `${dreams.length} dreams, ${horizon} years of work, LKR ${num(grandTotal)} — none of it survived. Not because the dreams were wrong, but because nothing was standing behind them.`}
                 </p>
                 <div className="row gap-12" style={{ justifyContent: 'center', marginTop: 24, flexWrap: 'wrap' }}>
-                  <button className="btn btn-ghost" onClick={replay}>
+                  <button className="btn btn-ghost" onMouseEnter={sfxHover} onClick={() => { sfxClick(); replay(); }}>
                     <RotateCcw size={17} /> {si ? 'නැවත' : 'Replay'}
                   </button>
-                  <button className="btn btn-lg journey-play" onClick={() => navigate('/report')}>
+                  <button className="btn btn-lg journey-play" onMouseEnter={sfxHover} onClick={() => { sfxClick(); sfxPageTransition(); navigate('/report'); }}>
                     <ArrowRight size={18} /> {si ? 'මේ සිහින ආරක්ෂා කරන ආකාරය' : 'How to protect these dreams'}
                   </button>
                 </div>

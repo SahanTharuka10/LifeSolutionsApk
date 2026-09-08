@@ -73,11 +73,28 @@ export function JeniAvatar({ size = 56, speaking = false }) {
  */
 export default function Jeni({ messages, typing = false, lang = 'EN', children, compact = false }) {
   const si = lang === 'SI';
-  const endRef = useRef(null);
+  const threadRef = useRef(null);
+  const footRef = useRef(null);
 
+  // Scrolling the thread itself rather than calling scrollIntoView: the
+  // latter walks up the ancestors and can drag the whole page sideways.
+  const toEnd = () => {
+    const el = threadRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  };
+
+  useEffect(toEnd, [messages, typing]);
+
+  // The answer control appears under the thread once Jeni stops talking,
+  // and it is taller than the space it took up. Follow it down, or her
+  // last line ends up hidden behind it.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, typing]);
+    const foot = footRef.current;
+    if (!foot || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(toEnd);
+    ro.observe(foot);
+    return () => ro.disconnect();
+  }, [children]);
 
   return (
     <div className={`jeni${compact ? ' compact' : ''}`}>
@@ -91,7 +108,7 @@ export default function Jeni({ messages, typing = false, lang = 'EN', children, 
         </div>
       </div>
 
-      <div className="jeni-thread" role="log" aria-live="polite">
+      <div className="jeni-thread" ref={threadRef} role="log" aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className={`jeni-msg from-${m.from}`}>
             <div className={si ? 'si jeni-bubble' : 'jeni-bubble'}>
@@ -107,10 +124,9 @@ export default function Jeni({ messages, typing = false, lang = 'EN', children, 
             </div>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
-      {children && <div className="jeni-foot">{children}</div>}
+      {children && <div className="jeni-foot" ref={footRef}>{children}</div>}
     </div>
   );
 }

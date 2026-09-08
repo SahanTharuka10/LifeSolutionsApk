@@ -1,165 +1,271 @@
 /* ============================================================
-   VOICE-OVER
+   VOICE-OVER MANAGER
    ------------------------------------------------------------
-   Speaks one scripted line, choosing the best voice available:
+   Speaks scripted lines, one at a time, in the order they were
+   asked for. Each line picks the best route available:
 
-     1. a recorded file at public/voice/<lang>/<id>.mp3
-     2. the system speech engine, if it has a voice for that
-        language
-     3. silence — the caption on screen still carries the line
+     1. Pre-recorded audio file (`public/voice/<lang>/<id>.mp3`)
+     2. System speech synthesis
+     3. Sinhala written phonetically, read by the English voice
+     4. Silence, with the words still on screen as a caption
 
-   Sinhala has no system voice on Windows, so route 1 is how it
-   gets a voice. Drop the files in and they play; nothing else
-   needs changing. Files are probed once and remembered, so a
-   missing file costs one failed request per line per session.
+   Two rules hold the whole thing together:
+
+   A line always finishes. Every route reports back exactly once —
+   through its own end event, or through a watchdog when the engine
+   goes quiet without telling anyone. Nothing else in the app can
+   stall waiting for a line that never ends.
+
+   A line never starts on top of another. Anything asked for while
+   she is talking waits its turn, so a scripted conversation plays
+   through in full instead of each line cutting off the last.
    ============================================================ */
 
-import { lineText, linePhonetic } from '../data/narration';
-import { VOICE_LINES } from '../data/jeni';
-import { say, stopSpeech, hasVoiceFor } from './speech';
+import { voiceLineText, voiceLinePhonetic } from '../data/voiceLines';
+import { say, stopSpeech, hasVoiceFor, onUtteranceStart, onUtteranceEnd } from './speech';
+import { duckMusic } from './audio';
 
-const cache = new Map();   // "si/open_1" -> HTMLAudioElement | null
+const cache = new Map();
 let current = null;
 let muted = false;
+let voiceMode = 'auto'; // 'auto' | 'recorded' | 'tts' | 'phonetic' | 'silent'
+let activeState = { speaking: false, text: null, id: null, mode: null };
+const stateListeners = new Set();
+
+const STORAGE_KEY = 'life_solution_voiceover_config';
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed.voiceMode) voiceMode = parsed.voiceMode;
+    if (typeof parsed.muted === 'boolean') muted = parsed.muted;
+  }
+} catch {
+  /* defaults */
+}
+
+function saveConfig() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ voiceMode, muted }));
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 const key = (lang, id) => `${lang}/${id}`;
-
-/** Vite serves `public/` from the site root, and so does file:// in Electron. */
 const fileFor = (lang, id) => `${import.meta.env.BASE_URL || './'}voice/${lang}/${id}.mp3`;
+const norm = (lang) => (lang === 'SI' || lang === 'si' ? 'si' : 'en');
+
+/** Roughly how long a line takes to read aloud, in milliseconds. */
+function readingTime(text) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(14000, Math.max(1100, 700 + words * 340));
+}
+
+export function getVoiceMode() { return voiceMode; }
+
+export function setVoiceMode(mode) {
+  voiceMode = mode;
+  saveConfig();
+  if (voiceMode === 'silent') stopVoiceover();
+}
+
+export function isVoiceoverMuted() { return muted; }
 
 export function setVoiceoverMuted(next) {
   muted = next;
+  saveConfig();
   if (muted) stopVoiceover();
 }
 
-let onDone = null;
+export function onVoiceStateChange(fn) {
+  stateListeners.add(fn);
+  fn(activeState);
+  return () => stateListeners.delete(fn);
+}
 
-/** Told when the current line finishes, so the mouth can close. */
-export function onSpeechEnd(fn) { onDone = fn; }
-const finished = () => { if (onDone) onDone(); };
+function notifyState(speaking, text = null, id = null, mode = null) {
+  activeState = { speaking, text, id, mode };
+  stateListeners.forEach((fn) => {
+    try { fn(activeState); } catch { /* one bad listener must not stop the rest */ }
+  });
+}
+
+/* ---------------- the queue ---------------- */
+
+let queue = [];
+let job = null;   // the line being spoken right now
+let token = 0;    // rises on every start and every stop, so a late end event
+                  // from a line we walked away from is ignored
+let watchdog = null;
+
+function clearWatchdog() {
+  if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+}
+
+function armWatchdog(ms) {
+  clearWatchdog();
+  const mine = token;
+  watchdog = setTimeout(() => finish(mine), ms);
+}
+
+/** A line has ended — by its own event, or because the watchdog gave up. */
+function finish(forToken) {
+  if (!job || forToken !== job.token) return;
+  const ended = job;
+  job = null;
+  clearWatchdog();
+  current = null;
+  notifyState(false, null, null, null);
+  try { ended.onEnd?.(); } catch { /* the caller's problem, not ours */ }
+  if (queue.length) setTimeout(drain, 180);
+}
+
+function drain() {
+  if (job || !queue.length) return;
+  const next = queue.shift();
+  token += 1;
+  job = { ...next, token };
+  if (job.kind === 'line') routeLine(job);
+  else routeDynamic(job);
+}
 
 export function stopVoiceover() {
+  token += 1;            // anything still in flight is now stale
+  queue = [];
+  job = null;
+  clearWatchdog();
   if (current) {
     try { current.pause(); current.currentTime = 0; } catch { /* already stopped */ }
     current = null;
   }
   stopSpeech();
+  notifyState(false, null, null, null);
 }
 
-/**
- * Play the line with the given id.
- * Returns 'file' | 'tts' | 'silent' so callers can tell what happened.
- */
-export function speakLine(id, lang = 'en') {
-  if (muted || !id) return 'silent';
-  const l = lang === 'SI' || lang === 'si' ? 'si' : 'en';
-  const text = lineText(id, l);
+// The speech engine reports through the shared listener registry. Both of
+// these are subscriptions, so a screen adding its own listener can no longer
+// unhook the manager — which is exactly how lines used to go missing.
+onUtteranceStart(({ text }) => {
+  if (!job) return;
+  notifyState(true, text || job.text, job.id, activeState.mode || 'tts');
+});
 
-  stopVoiceover();
+onUtteranceEnd(() => {
+  if (job) finish(job.token);
+});
+
+/* ---------------- speaking ---------------- */
+
+/**
+ * Speak a scripted line by id.
+ * `options.onEnd` runs once the line has finished, whichever route it took —
+ * including the silent one, so a conversation still paces correctly on a
+ * machine with no voice at all.
+ */
+export function speakLine(id, lang = 'en', options = {}) {
+  const text = id ? voiceLineText(id, lang) : null;
+  if (muted || voiceMode === 'silent' || !id) return silently(text, id, options.onEnd);
+  queue.push({ kind: 'line', id, text, lang, onEnd: options.onEnd });
+  drain();
+  return 'queued';
+}
+
+/** Speak words that could not be pre-recorded — a name, a number, a total. */
+export function speakDynamic(text, lang = 'en', options = {}) {
+  if (muted || voiceMode === 'silent' || !text) return silently(text, null, options.onEnd);
+  queue.push({ kind: 'dynamic', id: null, text, lang, onEnd: options.onEnd });
+  drain();
+  return 'queued';
+}
+
+/** No audio, but the words still take their time so the script keeps pace. */
+function silently(text, id, onEnd) {
+  notifyState(false, null, id, 'silent');
+  if (onEnd) {
+    setTimeout(() => { try { onEnd(); } catch { /* caller's problem */ } }, readingTime(text));
+  }
+  return 'silent';
+}
+
+function routeLine(active) {
+  const l = norm(active.lang);
+  const { id, text, token: mine } = active;
+
+  stopSpeech();
+  duckMusic(0.015, 4);
+
+  if (voiceMode === 'tts') { speakAloud(active, l); return; }
 
   const cached = cache.get(key(l, id));
+  if (cached === null) { speakAloud(active, l); return; }
 
-  // Known to exist — play it.
-  if (cached) {
-    const audio = cached.cloneNode();
-    current = audio;
-    audio.addEventListener('ended', finished, { once: true });
-    audio.play().catch(() => fallback(text, l, id));
-    return 'file';
-  }
-
-  // Known to be missing — do not ask again.
-  if (cached === null) return fallback(text, l, id);
-
-  // First time: try the file, fall back the moment it fails.
-  const audio = new Audio(fileFor(l, id));
+  const audio = cached ? cached.cloneNode() : new Audio(fileFor(l, id));
   audio.preload = 'auto';
-  let settled = false;
-
-  audio.addEventListener('canplaythrough', () => {
-    if (settled) return;
-    settled = true;
-    cache.set(key(l, id), audio);
-  }, { once: true });
-
-  audio.addEventListener('error', () => {
-    if (settled) return;
-    settled = true;
-    cache.set(key(l, id), null);
-    fallback(text, l, id);
-  }, { once: true });
-
   current = audio;
-  audio.addEventListener('ended', finished, { once: true });
-  audio.play().catch(() => {
-    if (settled) return;
-    settled = true;
-    cache.set(key(l, id), null);
-    fallback(text, l, id);
-  });
+  notifyState(true, text, id, 'file');
+  armWatchdog(20000);
 
-  return 'file';
+  audio.addEventListener('loadedmetadata', () => {
+    if (job?.token !== mine) return;
+    if (!cached) cache.set(key(l, id), audio);
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      armWatchdog(audio.duration * 1000 + 2500);
+    }
+  }, { once: true });
+
+  audio.addEventListener('ended', () => finish(mine), { once: true });
+
+  const toSpeech = () => {
+    if (job?.token !== mine) return;
+    cache.set(key(l, id), null);
+    current = null;
+    speakAloud(active, l);
+  };
+  audio.addEventListener('error', toSpeech, { once: true });
+  audio.play().catch(toSpeech);
+}
+
+function routeDynamic(active) {
+  stopSpeech();
+  duckMusic(0.015, 3);
+  speakAloud(active, norm(active.lang));
 }
 
 /**
- * Speak a line that cannot be pre-recorded because it contains the
- * client's own name. Always goes through the speech engine, and in
- * Sinhala through the English engine, which handles Sinhala names
- * perfectly well since they are written in Latin letters anyway.
+ * The speech-engine routes, in order of how close each gets to the language
+ * asked for. Falls through to silence, never to nothing.
  */
-export function speakDynamic(text, lang = 'en') {
-  if (muted || !text) return 'silent';
-  const l = lang === 'SI' || lang === 'si' ? 'si' : 'en';
-  stopVoiceover();
-  if (hasVoiceFor(l)) { say(text, l); return 'tts'; }
-  if (hasVoiceFor('en')) { say(text, 'en', { rate: 0.71, pitch: 1.04 }); return 'phonetic'; }
+function speakAloud(active, l) {
+  const { id, text } = active;
+  const phonetic = id ? voiceLinePhonetic(id) : null;
+  const slow = { rate: 0.71, pitch: 1.04 };
+
+  const engage = (words, engineLang, mode, options) => {
+    notifyState(true, text || words, id, mode);
+    armWatchdog(readingTime(words) * 2.2 + 4000);
+    say(words, engineLang, options);
+    return mode;
+  };
+
+  if (l === 'si' && phonetic && hasVoiceFor('en')) return engage(phonetic, 'en', 'phonetic', slow);
+  if (text && hasVoiceFor(l)) return engage(text, l, 'tts');
+  if (text && hasVoiceFor('en')) {
+    return engage(text, 'en', l === 'si' ? 'phonetic' : 'tts', l === 'si' ? slow : undefined);
+  }
+
+  // No voice on this machine: hold for as long as reading would have taken,
+  // so the caption stays up and the conversation keeps its rhythm.
+  notifyState(true, text, id, 'silent');
+  armWatchdog(readingTime(text));
   return 'silent';
 }
 
-/* Jeni's fixed lines and the question labels are rendered to audio by
-   tools/build-voice.mjs under the same id, so they resolve through the
-   same four routes as the film's narration. Everything she says that
-   carries a name or a number is spoken by speakDynamic instead. */
-function jeniText(id, lang) {
-  const key = id.startsWith('jeni_') ? id.slice(5) : null;
-  const line = key ? VOICE_LINES[key] : null;
-  if (!line) return null;
-  return lang === 'si' ? (line.siSay || null) : line.en;
-}
-
-function fallback(text, lang, id) {
-  const j = jeniText(id, lang);
-  if (j && hasVoiceFor('en')) {
-    // her Sinhala is already phonetic, so it always goes to the English engine
-    say(j, lang === 'si' ? 'en' : lang, lang === 'si' ? { rate: 0.71, pitch: 1.04 } : undefined);
-    return lang === 'si' ? 'phonetic' : 'tts';
-  }
-
-  // A real voice for the language, if the machine has one.
-  if (hasVoiceFor(lang) && text) {
-    say(text, lang);
-    return 'tts';
-  }
-
-  // Windows has no Sinhala voice, so the Sinhala line is handed to the
-  // English engine spelled phonetically. The accent is wrong but the
-  // words are understandable, which beats silence.
-  if (lang === 'si') {
-    const phonetic = linePhonetic(id);
-    if (phonetic && hasVoiceFor('en')) {
-      say(phonetic, 'en', { rate: 0.71, pitch: 1.04 });
-      return 'phonetic';
-    }
-  }
-
-  return 'silent';
-}
-
-/** True when this language can be spoken at all, by any route. */
 export function canSpeak(lang) {
-  const l = lang === 'SI' || lang === 'si' ? 'si' : 'en';
+  const l = norm(lang);
   if (hasVoiceFor(l)) return true;
-  if (l === 'si' && hasVoiceFor('en')) return true; // phonetic route
+  if (l === 'si' && hasVoiceFor('en')) return true;
   return [...cache.entries()].some(([k, v]) => k.startsWith(`${l}/`) && v);
 }
 

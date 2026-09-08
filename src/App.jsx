@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate, NavLink, useLocation } from 'react-router-dom';
-import { LogOut, ShieldCheck, Volume2, VolumeX, Check } from 'lucide-react';
+import { LogOut, ShieldCheck, Volume2, VolumeX, Check, Sliders, Mic } from 'lucide-react';
 
 import Login from './components/Login';
 import AdminDashboard from './components/AdminDashboard';
 import Survey from './components/Survey';
-import Welcome from './components/Welcome';
-import ChatIntake from './components/ChatIntake';
 import DreamPlan from './components/DreamPlan';
 import DreamJourney from './components/DreamJourney';
 import SummaryReport from './components/SummaryReport';
 import ProblemBoard from './components/ProblemBoard';
-import { setMuted, stopMusic } from './utils/audio';
+import SoundVoiceStudio from './components/SoundVoiceStudio';
+import VoiceCaptionOverlay from './components/VoiceCaptionOverlay';
+import VideoIntro from './components/VideoIntro';
+import { setMuted, stopMusic, sfxClick, sfxHover, sfxPageTransition } from './utils/audio';
 
 const ADMIN_USER = 'sahantharu2003';
 
-/** Each page starts at the top — the content area scrolls, not the window. */
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -25,13 +25,12 @@ function ScrollToTop() {
 }
 
 const STEPS = [
-  { to: '/chat',    en: 'Details', si: 'තොරතුරු' },
+  { to: '/survey',  en: 'Details', si: 'තොරතුරු' },
   { to: '/dreams',  en: 'Dreams',  si: 'සිහින' },
   { to: '/journey', en: 'Film',    si: 'චිත්‍රපටය' },
   { to: '/report',  en: 'Plan',    si: 'සැලසුම' },
 ];
 
-/** The four stages of a client session, as a stepper. */
 function Stepper({ si }) {
   const { pathname } = useLocation();
   const current = Math.max(0, STEPS.findIndex((s) => s.to === pathname));
@@ -42,7 +41,12 @@ function Stepper({ si }) {
         return (
           <React.Fragment key={s.to}>
             {i > 0 && <span className={`step-link ${i <= current ? 'on' : ''}`} />}
-            <NavLink to={s.to} className={`step ${state}`}>
+            <NavLink
+              to={s.to}
+              className={`step ${state}`}
+              onMouseEnter={sfxHover}
+              onClick={() => { sfxClick(); sfxPageTransition(); }}
+            >
               <span className="step-dot">{state === 'done' ? <Check size={12} strokeWidth={3.5} /> : i + 1}</span>
               <span className={si ? 'si step-label' : 'step-label'}>{si ? s.si : s.en}</span>
             </NavLink>
@@ -53,14 +57,12 @@ function Stepper({ si }) {
   );
 }
 
-/** The welcome scene is full-bleed: no header over the picture. */
 function Chrome({ onBare }) {
   const { pathname } = useLocation();
-  useEffect(() => { onBare(pathname === '/welcome'); }, [pathname, onBare]);
+  useEffect(() => { onBare(pathname === '/intro'); }, [pathname, onBare]);
   return null;
 }
 
-/** The journey runs its own soundtrack, so the shell music stays off there. */
 function MusicGuard({ onRoute }) {
   const { pathname } = useLocation();
   useEffect(() => { onRoute(pathname); }, [pathname, onRoute]);
@@ -72,9 +74,7 @@ const App = () => {
   const [lang, setLang] = useState('EN');
   const [soundOn, setSoundOn] = useState(true);
   const [bare, setBare] = useState(false);
-  // Until the saved session has been read, the route guards must not
-  // run — otherwise a reload bounces the advisor back to /login and
-  // loses whichever stage they were on.
+  const [studioOpen, setStudioOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const isAdmin = user?.username === ADMIN_USER;
 
@@ -82,7 +82,7 @@ const App = () => {
     try {
       const saved = localStorage.getItem('life_solution_user');
       if (saved) setUser(JSON.parse(saved));
-    } catch { /* corrupt entry — start signed out */ }
+    } catch { /* corrupt entry */ }
     const savedLang = localStorage.getItem('life_solution_lang');
     if (savedLang) setLang(savedLang);
     const savedSound = localStorage.getItem('life_solution_sound');
@@ -96,17 +96,20 @@ const App = () => {
   };
 
   const handleLogout = () => {
+    sfxClick();
     stopMusic(0.3);
     setUser(null);
     localStorage.removeItem('life_solution_user');
   };
 
   const toggleLang = (val) => {
+    sfxClick();
     setLang(val);
     localStorage.setItem('life_solution_lang', val);
   };
 
   const toggleSound = () => {
+    sfxClick();
     const next = !soundOn;
     setSoundOn(next);
     setMuted(!next);
@@ -114,9 +117,15 @@ const App = () => {
     if (!next) stopMusic(0.3);
   };
 
-  // Leaving the journey should not leave its soundtrack running.
+  const openStudio = () => {
+    sfxClick();
+    setStudioOpen(true);
+  };
+
   const handleRoute = React.useCallback((pathname) => {
-    if (!['/journey', '/dreams', '/welcome', '/chat'].includes(pathname)) stopMusic(0.6);
+    // The film is the only screen scored. Everywhere else the client is
+    // being spoken to, and a bed under Jeni's voice only muddies it.
+    if (pathname !== '/journey') stopMusic(0.6);
   }, []);
 
   const si = lang === 'SI';
@@ -138,24 +147,42 @@ const App = () => {
 
             <Stepper si={si} />
             {isAdmin && (
-              <NavLink to="/admin" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} style={{ marginLeft: 8 }}>
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                style={{ marginLeft: 8 }}
+                onMouseEnter={sfxHover}
+                onClick={sfxClick}
+              >
                 {si ? 'පරිපාලක' : 'Admin'}
               </NavLink>
             )}
 
             <div className="row gap-12">
+              {/* Studio Button */}
+              <button
+                className="studio-trigger-btn"
+                onClick={openStudio}
+                onMouseEnter={sfxHover}
+                title="Open Sound & Voice Studio"
+              >
+                <Sliders size={15} />
+                <span>{si ? 'ශ්‍රව්‍ය මැදිරිය' : 'Sound Studio'}</span>
+              </button>
+
               <button
                 className="journey-icon-btn"
+                onMouseEnter={sfxHover}
                 onClick={toggleSound}
                 title={soundOn ? 'Sound on' : 'Sound off'}
               >
                 {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
               </button>
               <div className="lang-switch">
-                <button className={si ? 'on' : ''} onClick={() => toggleLang('SI')}>සිංහල</button>
-                <button className={!si ? 'on' : ''} onClick={() => toggleLang('EN')}>ENG</button>
+                <button className={si ? 'on' : ''} onMouseEnter={sfxHover} onClick={() => toggleLang('SI')}>සිංහල</button>
+                <button className={!si ? 'on' : ''} onMouseEnter={sfxHover} onClick={() => toggleLang('EN')}>ENG</button>
               </div>
-              <button className="btn btn-ghost" onClick={handleLogout} style={{ padding: '8px 13px', fontSize: '.82rem' }}>
+              <button className="btn btn-ghost" onMouseEnter={sfxHover} onClick={handleLogout} style={{ padding: '8px 13px', fontSize: '.82rem' }}>
                 <LogOut size={15} /> {si ? 'ඉවත් වන්න' : 'Sign out'}
               </button>
             </div>
@@ -167,18 +194,27 @@ const App = () => {
           <MusicGuard onRoute={handleRoute} />
           <Chrome onBare={setBare} />
           <Routes>
-            <Route path="/login" element={user ? <Navigate to="/welcome" replace /> : <Login onLogin={handleLogin} lang={lang} toggleLang={toggleLang} />} />
-            <Route path="/welcome" element={user ? <Welcome lang={lang} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
-            <Route path="/chat" element={user ? <ChatIntake lang={lang} advisor={user.username} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
-            <Route path="/survey" element={user ? <Survey lang={lang} advisor={user.username} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
-            <Route path="/dreams" element={user ? <DreamPlan lang={lang} soundOn={soundOn} /> : <Navigate to="/login" replace />} />
+            <Route path="/login" element={user ? <Navigate to={sessionStorage.getItem('ls_intro_watched') === 'true' ? '/survey' : '/intro'} replace /> : <Login onLogin={handleLogin} lang={lang} toggleLang={toggleLang} />} />
+            <Route path="/intro" element={user ? <VideoIntro lang={lang} /> : <Navigate to="/login" replace />} />
+            <Route path="/survey" element={user ? <Survey lang={lang} advisor={user.username} /> : <Navigate to="/login" replace />} />
+            <Route path="/dreams" element={user ? <DreamPlan lang={lang} /> : <Navigate to="/login" replace />} />
             <Route path="/journey" element={user ? <DreamJourney lang={lang} /> : <Navigate to="/login" replace />} />
             <Route path="/report" element={user ? <SummaryReport lang={lang} /> : <Navigate to="/login" replace />} />
             <Route path="/problems" element={user ? <ProblemBoard lang={lang} /> : <Navigate to="/login" replace />} />
             <Route path="/admin" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" replace />} />
-            <Route path="*" element={<Navigate to={user ? '/welcome' : '/login'} replace />} />
+            <Route path="*" element={<Navigate to={user ? (sessionStorage.getItem('ls_intro_watched') === 'true' ? '/survey' : '/intro') : '/login'} replace />} />
           </Routes>
         </main>
+
+        {/* Global Floating Voice Subtitle Caption Bar */}
+        <VoiceCaptionOverlay lang={lang} />
+
+        {/* Studio Modal */}
+        <SoundVoiceStudio
+          isOpen={studioOpen}
+          onClose={() => setStudioOpen(false)}
+          lang={lang}
+        />
       </div>
     </Router>
   );

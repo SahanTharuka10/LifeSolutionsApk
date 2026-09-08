@@ -1,3 +1,5 @@
+import { t, num } from '../utils/format';
+
 /* ============================================================
    Survey schema — progressive disclosure
    Each question appears only after the previous one is answered.
@@ -139,3 +141,21 @@ export function firstUnansweredIndex(answers) {
   const vis = visibleQuestions(answers);
   return vis.findIndex((q) => !isAnswered(q, answers));
 }
+
+/** A stored answer written out for the collapsed row, in either language. */
+export function answerText(q, answers, lang) {
+  const v = answers[q.id];
+  if (q.type === 'choice') {
+    const o = q.options.find((x) => x.value === v);
+    return o ? t(o, lang) : '';
+  }
+  if (q.type === 'childAges') {
+    return (v || [])
+      .map((c, i) => `${c.name || `${lang === 'SI' ? 'දරුවා' : 'Child'} ${i + 1}`} · ${c.age}`)
+      .join('   |   ');
+  }
+  if (q.id === 'monthlyIncome') return `LKR ${num(v)}`;
+  if (q.id === 'age') return `${v} ${lang === 'SI' ? 'අවුරුදු' : 'years'}`;
+  return String(v ?? '');
+}
+
