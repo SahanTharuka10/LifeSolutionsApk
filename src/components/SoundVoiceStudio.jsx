@@ -45,6 +45,7 @@ const MOOD_OPTIONS = [
   { id: 'cinematic', name: 'Cinematic Dream', desc: 'Rich emotional depth with high shimmers' },
   { id: 'ambient', name: 'Ethereal Ambient', desc: 'Soft background pad for focused reading' },
   { id: 'unease', name: 'Unease Tension', desc: 'Detuned minor seconds for accident build' },
+  { id: 'fracture', name: 'Fracture', desc: 'Thin cold pad under the reverse and the glass' },
   { id: 'sustained', name: 'Sustained ICU', desc: 'Deep held tone for hospital scene' },
 ];
 

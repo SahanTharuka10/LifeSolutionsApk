@@ -86,8 +86,10 @@ const FRAMES = [
   { at: FILLED - 4000, name: '4-filling' },
   { at: FILLED + 2500, name: '5-all-props' },
   { at: ACHIEVED + 2500, name: '6-achieved' },
-  { at: ACHIEVED + 12600, name: '7-impact' },
-  { at: ACHIEVED + 20000, name: '8-hospital' },
+  /* axis (2.4s) then two cars; contact is 3.6s into the crash. */
+  { at: ACHIEVED + 15400, name: '7-impact' },
+  /* reverse (10.2s) then the ward. */
+  { at: ACHIEVED + 30800, name: '8-hospital' },
 ];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

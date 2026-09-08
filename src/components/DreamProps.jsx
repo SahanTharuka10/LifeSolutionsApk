@@ -26,30 +26,24 @@ const BEHIND = 100;
 /* Where each dream stands, listed back to front so a dream reached late in
    the plan can never land in front of one reached early.
 
-   A household of four occupies roughly x -340 to -76, and the running total
-   sits across the sky above them, so there is no clear air over their heads:
-   the house stands just off their shoulder rather than squarely behind them,
-   which is the only placement where the roof is actually seen. For a single
-   client, who has most of this frame to themselves, it lands directly behind.
-
-   The frame is reliably visible only out to x ±360. At 1920x1080 the viewBox
-   fits the window exactly; at 1024x680 it spills past both sides. Nothing is
-   placed beyond that, or it disappears on the projector.
+   The household stands in the middle of the frame. The house arrives from
+   the left; the deed arrives from the left, shakes, and settles into the
+   left hand. The frame is reliably visible only out to x ±360.
 
    A dream with no entry here still has its card, its dot on the axis and its
    spoken line; it simply does not add scenery. */
 const STAGE = [
   /* sky first: the plane flies in from the left and holds */
   { id: 'travel', place: 'translate(168 -188) scale(1.22)', flyIn: -640 },
-  /* house behind the household — left of centre, up the hill */
-  { id: 'house', place: 'translate(-200 -38) scale(1.32)' },
-  { id: 'wedding', place: `translate(210 ${BEHIND - 2}) scale(.5)` },
-  { id: 'child_wedding', place: `translate(268 ${BEHIND + 2}) scale(.44)` },
+  /* house walks in from the left and stands beside the family */
+  { id: 'house', place: 'translate(-268 -22) scale(1.18)', slideFrom: -340 },
+  { id: 'wedding', place: `translate(248 ${BEHIND - 2}) scale(.48)` },
+  { id: 'child_wedding', place: `translate(300 ${BEHIND + 2}) scale(.42)` },
   { id: 'retirement', place: 'translate(336 96) scale(.46)' },
-  /* car on the open grass to the right of the people */
-  { id: 'vehicle', place: 'translate(28 72) scale(.9)', slideFrom: 160 },
-  /* deed held up in the foreground, clear of the timeline */
-  { id: 'land', place: 'translate(276 32) scale(.78)' },
+  /* car on the open grass to the right, clear of the centred household */
+  { id: 'vehicle', place: 'translate(196 70) scale(.86)', slideFrom: 180 },
+  /* deed: motion is on .scene-deed, not here */
+  { id: 'land', place: '', toHand: true },
 ];
 
 /* Higher studies and the children's education are deliberately absent: they
@@ -78,56 +72,90 @@ function PropDefs() {
         <stop offset="58%" stopColor="#EDF4FF" />
         <stop offset="100%" stopColor="#C7D8EE" />
       </linearGradient>
+      <pattern id="dp-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <path d="M0 0 H4" stroke="#2F4A3A" strokeWidth=".7" />
+      </pattern>
+      <pattern id="dp-grid" width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M6 0 V6 H0" fill="none" stroke="#C5D4C8" strokeWidth=".35" />
+      </pattern>
+      <clipPath id="dp-plan-clip">
+        <rect x="-50" y="-18" width="100" height="52" rx="1" />
+      </clipPath>
     </defs>
   );
 }
 
-/* ---------- land: the deed, held up in two hands ---------- */
+/* ---------- land: a 2D survey sheet, not a diamond in a box ---------- */
 
-/**
- * Held rather than staked: what a client actually receives on the day is
- * the paperwork, so that is what the frame shows — a survey plan and a
- * title, gripped at both edges and turned towards them.
- */
-function LandDeed({ si }) {
-  const finger = (x, i) => (
-    <rect key={`${x}-${i}`} x={x} y={-16 + i * 17} width="28" height="14" rx="7"
-      fill="#F2C39A" stroke="#D69C72" strokeWidth="1.2" />
-  );
-
+function SitePlan({ si }) {
   return (
-    <g>
-      <path d="M-112 120 C-106 78 -98 48 -90 22" stroke="url(#dp-arm)" strokeWidth="28" strokeLinecap="round" fill="none" />
-      <path d="M112 120 C106 78 98 48 90 22" stroke="url(#dp-arm)" strokeWidth="28" strokeLinecap="round" fill="none" />
-      <circle cx="-88" cy="18" r="18" fill="#EFBE97" />
-      <circle cx="88" cy="18" r="18" fill="#EFBE97" />
+    <g clipPath="url(#dp-plan-clip)">
+      <rect x="-50" y="-18" width="100" height="52" fill="#F4F1E6" />
+      <rect x="-50" y="-18" width="100" height="52" fill="url(#dp-grid)" opacity=".85" />
 
-      {/* a file, not a blank sheet — tab on the left, heading across the top */}
-      <rect x="-92" y="-68" width="184" height="128" rx="6" fill="#C9BB99" opacity=".45" transform="translate(5 6)" />
-      <path d="M-92 -52 h-16 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6 h40 v26 Z" fill="url(#dp-deed-head)" />
-      <rect x="-92" y="-68" width="184" height="128" rx="6" fill="url(#paper)" stroke="#D8C9A6" strokeWidth="2.2" />
+      {/* access road along the south edge */}
+      <path d="M-50 28 H50" stroke="#C4B89A" strokeWidth="7" />
+      <path d="M-50 26.4 H50 M-50 29.6 H50" stroke="#8A7F64" strokeWidth=".45" />
+      <path d="M-18 26  -18 22  4 22  4 26" fill="#D9D0B4" stroke="#8A7F64" strokeWidth=".5" />
 
-      <path d="M-92 -62 a6 6 0 0 1 6 -6 h172 a6 6 0 0 1 6 6 v28 h-184 Z" fill="url(#dp-deed-head)" />
-      <text className="deed-title" x="0" y="-44" textAnchor="middle" fontSize="13" fill="#FFFFFF">PROPERTY DETAILS</text>
-      {si && (
-        <text className="deed-title si" x="0" y="-28" textAnchor="middle" fontSize="11" fill="#E6FFFB">ඉඩම් ඔප්පුව</text>
-      )}
+      {/* plot boundary — a real outline, not a rhombus */}
+      <path d="M-34 -10 L22 -13 L28 16 L-30 20 Z"
+        fill="#E7F3EA" stroke="#1F3D2C" strokeWidth="1.15" />
+      <path d="M-34 -10 L22 -13 L28 16 L-30 20 Z" fill="none" stroke="#1F3D2C" strokeWidth=".35" strokeDasharray="1.4 1.1" />
 
-      <rect x="-78" y={si ? -12 : -22} width="70" height="56" rx="2" fill="#E4F5F1" stroke="#0E8C7E" strokeWidth="1.8" strokeDasharray="5 3" />
-      <path d={`M-78 ${si ? 16 : 6} L-43 ${si ? -12 : -22} L-8 ${si ? 16 : 6} L-43 ${si ? 44 : 34} Z`} fill="#14B8A6" opacity=".22" />
-      <circle cx="-43" cy={si ? 16 : 6} r="4.2" fill="#0E8C7E" />
+      {/* building footprint */}
+      <rect x="-14" y="-4" width="18" height="12" fill="#fff" stroke="#1F3D2C" strokeWidth=".8" />
+      <rect x="-14" y="-4" width="18" height="12" fill="url(#dp-hatch)" opacity=".55" />
+      <path d="M-14 -4 h6 v4 h-6 Z" fill="#fff" stroke="#1F3D2C" strokeWidth=".55" />
 
-      {(si ? [-8, 6, 20, 34] : [-18, -6, 6, 20]).map((y) => (
-        <rect key={y} x="6" y={y} width={y === (si ? 34 : 20) ? 46 : 74} height="5" rx="2.4" fill="#BFB49A" opacity=".85" />
+      {/* well and two trees, the marks a sheet actually carries */}
+      <circle cx="16" cy="6" r="2.1" fill="none" stroke="#1F3D2C" strokeWidth=".7" />
+      <circle cx="16" cy="6" r=".5" fill="#1F3D2C" />
+      <circle cx="-24" cy="4" r="2.6" fill="#7FA56A" stroke="#3F6A3A" strokeWidth=".5" />
+      <circle cx="-20" cy="8" r="2.1" fill="#6B9458" stroke="#3F6A3A" strokeWidth=".45" />
+
+      {/* chainage ticks on the long north edge */}
+      {[-28, -14, 0, 12].map((x) => (
+        <path key={x} d={`M${x} -10.4 v-1.6`} stroke="#1F3D2C" strokeWidth=".45" />
       ))}
 
-      <path d="M-76 50 q12 -10 20 -1 q8 8 18 -4" stroke="#3F4A63" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <circle cx="62" cy="46" r="15" fill="#F0B429" />
-      <circle cx="62" cy="46" r="10" fill="none" stroke="#B77F0A" strokeWidth="1.6" />
-      <path d="M62 38 l2.4 5 l5.4 .8 l-4 3.8 1 5.4 -4.8 -2.6 -4.8 2.6 1 -5.4 -4 -3.8 5.4 -.8 Z" fill="#8A5D05" />
+      <text className="deed-plan" x="-6" y="-14.6" textAnchor="middle" fontSize="3.4">18.4 m</text>
+      <text className="deed-plan" x="-38" y="6" textAnchor="middle" fontSize="3.4" transform="rotate(-84 -38 6)">14.6 m</text>
+      <text className="deed-plan" x="32" y="4" textAnchor="middle" fontSize="3.4" transform="rotate(78 32 4)">13.8 m</text>
+      <text className="deed-plan" x="-2" y="24.2" textAnchor="middle" fontSize="3.4">16.2 m</text>
+      <text className="deed-plan deed-plan-lot" x="-4" y="14" fontSize="4">{si ? 'කොටස' : 'LOT'} A</text>
 
-      <g>{[0, 1, 2, 3].map((i) => finger(-104, i))}</g>
-      <g>{[0, 1, 2, 3].map((i) => finger(76, i))}</g>
+      {/* north arrow */}
+      <g transform="translate(40 -10)">
+        <circle cx="0" cy="0" r="5.4" fill="#fff" stroke="#1F3D2C" strokeWidth=".6" />
+        <path d="M0 -3.6 L1.6 2.8 L0 1.6 L-1.6 2.8 Z" fill="#1F3D2C" />
+        <text className="deed-plan" x="0" y="7.6" textAnchor="middle" fontSize="3.4">N</text>
+      </g>
+
+      {/* scale */}
+      <g transform="translate(-44 27)">
+        <path d="M0 0 H22" stroke="#1F3D2C" strokeWidth=".7" />
+        <path d="M0 -1.4 V1.4 M11 -1 V1 M22 -1.4 V1.4" stroke="#1F3D2C" strokeWidth=".6" />
+        <text className="deed-plan" x="11" y="4.2" textAnchor="middle" fontSize="3.2">10 m</text>
+      </g>
+    </g>
+  );
+}
+
+function LandDeed({ si }) {
+  return (
+    <g>
+      <rect x="-54" y="-38" width="108" height="80" rx="3" fill="#C9BB99" opacity=".4" transform="translate(3 3)" />
+      <path d="M-54 -30 h-9 a3 3 0 0 1 -3 -3 v-7 a3 3 0 0 1 3 -3 h24 v13 Z" fill="url(#dp-deed-head)" />
+      <rect x="-54" y="-38" width="108" height="80" rx="3" fill="url(#paper)" stroke="#D8C9A6" strokeWidth="1.5" />
+      <path d="M-54 -34 a3 3 0 0 1 3 -3 h102 a3 3 0 0 1 3 3 v16 h-108 Z" fill="url(#dp-deed-head)" />
+      <text className="deed-title" x="0" y="-24" textAnchor="middle" fontSize="8" fill="#FFFFFF">
+        {si ? 'ඉඩම් සැලැස්ම' : 'SITE PLAN'}
+      </text>
+      <text className="deed-title" x="0" y="-16.2" textAnchor="middle" fontSize="5.2" fill="#E6FFFB">
+        {si ? 'SITE PLAN' : 'ඉඩම් සැලැස්ම'}
+      </text>
+      <SitePlan si={si} />
     </g>
   );
 }
@@ -232,7 +260,7 @@ export default function DreamStage({ achieved = [], si = false }) {
   return (
     <>
       <PropDefs />
-      {STAGE.map(({ id, place, flyIn, slideFrom }) => {
+      {STAGE.map(({ id, place, flyIn, slideFrom, toHand }) => {
         const draw = DRAWING[id];
         if (!draw) return null;
         return (
@@ -241,10 +269,12 @@ export default function DreamStage({ achieved = [], si = false }) {
             show={reached.has(id)}
             delay={0.1}
             slideFrom={flyIn || slideFrom || 0}
-            glide={flyIn ? 3.4 : 1.4}
-            fade={flyIn ? 0.7 : 1.1}
+            glide={flyIn ? 3.4 : id === 'house' ? 1.8 : 1.4}
+            fade={flyIn || toHand ? 0.55 : 1.1}
           >
-            <g transform={place}>{draw({ si })}</g>
+            <g className={toHand ? 'scene-deed' : undefined} transform={place || undefined}>
+              {draw({ si })}
+            </g>
           </Prop>
         );
       })}

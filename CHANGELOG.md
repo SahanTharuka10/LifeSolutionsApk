@@ -70,6 +70,35 @@ versions follow Semantic Versioning.
   reload still works.
 
 ### Changed
+- **The smash is two smaller cars that travel, then meet.** They start
+  off both edges and close; the glass then breaks across the whole
+  display, not as a mark in the middle.
+- **The film score now follows the picture instead of dropping out.**
+  The open years sit on the unused cinematic bed; the smash ducks
+  the unease bed rather than killing it; a thin fracture pad holds
+  the reverse; glass gets its own crack; the road has a low rumble
+  under the cars. Voice still ducks the bed, but not to silence.
+  A female client is no longer told "he is alive."
+- **The household stands in the middle of the film.** The house walks
+  in from the left. The land sheet is a 2D site plan now — plot
+  boundary, building, road, north arrow and chainage — not a
+  diamond in a box. It still comes from the right, shakes, and
+  settles into the client's hand.
+- **Light in the film only where the story is warm.** The open years
+  carry sun-shafts and pollen; a dream landing sends one gold ring
+  across the family; arrived scenery keeps a sun-kiss; the last year
+  warms the frame. The accident and the hospital are left as they
+  were — more light there would dress the wrong beat.
+- **The family in the film is drawn as people, not toons.** Round balloon
+  heads, closed happy-eyes and chunky sausage limbs are gone. Each figure
+  has a jaw, a neck, open brown eyes, a waist, and hair that falls past
+  the shoulders on the women. Skin is a warmer Sri Lankan tone. The
+  graduation kit still fits the same body.
+- **When the years are complete, flowers bloom around the family.** The
+  payoff used to scatter coloured dots across the sky. It now opens a
+  small garden at the grass — eight blooms, a few petals lifting once —
+  and holds them through the "not one promise broken" beat. Reduced
+  motion keeps the flowers still and skips the petals.
 - **The timeline is read out plainly instead of hinted at.** Each year that
   holds a dream used to be announced as "at the end of the third year", with
   the dream named only on the card. It now says the year, the age the client

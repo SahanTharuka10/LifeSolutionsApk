@@ -100,8 +100,8 @@ export const spoken = (line, lang) => (lang === 'SI' || lang === 'si'
 
 /** The illustrative disclaimer that must appear with the lifetime figure. */
 export const SUMMARY_NOTE = {
-  en: "Illustrative only — a straight line at today's income, before any increase, tax or inflation.",
-  si: 'නිදර්ශනයක් පමණයි — අද ආදායමෙන් සරල ගණනයක්. වැඩිවීම්, බදු හෝ උද්ධමනය ගණන් ගෙන නැහැ.',
+  en: "Illustrative only — based on current income, before tax or inflation.",
+  si: 'නිදර්ශනයක් විතරයි — දැන් තියෙන ආදායමෙන්. බදු හා උද්ධමනය ඇතුළත් නැහැ.',
 };
 
 function dependants(a, kids) {
@@ -156,20 +156,20 @@ export function summary(a) {
 
   return [
     {
-      en: `You are ${age}, with about ${years} working years between here and sixty.`,
-      si: `ඔබට වයස ${age}යි, මෙතන ඉඳන් හැට වෙනකම් වැඩ කරන අවුරුදු ${years}ක් විතර තියෙනවා.`,
-      siSay: `Oba-ta wa-ya-sa ${age}yi, me-tha-na in-dan ha-ta we-na-kam wada ka-ra-na awu-ru-du ${years}k wi-tha-ra thi-ye-na-waa.`,
+      en: `Age ${age}. About ${years} working years ahead.`,
+      si: `වයස ${age}. ඉස්සරහට වැඩ කරන වසර ${years}ක්.`,
+      siSay: `Wa-ya-sa ${age}. Is-sa-ra-ha-ta wada ka-ra-na wa-sa-ra ${years}k.`,
     },
     dependants(a, kids),
     {
-      en: `At ${num(income)} rupees a month, about ${num(lifetime)} rupees passes through your hands between now and then.`,
-      si: `මාසෙකට රුපියල් ${num(income)}ක් නම්, දැන් ඉඳන් එතෙක් ඔබේ අතින් රුපියල් ${num(lifetime)}ක් විතර යනවා.`,
-      siSay: `Maa-se-ka-ta ru-pi-yal ${num(income)} nam, dan in-dan e-thek obay a-thin ru-pi-yal ${num(lifetime)} wi-tha-ra ya-na-waa.`,
+      en: `${num(income)} rupees a month. That is about ${num(lifetime)} rupees over your lifetime.`,
+      si: `මාසෙකට රු. ${num(income)}. එහෙනම් ජීවිත කාලේ රු. ${num(lifetime)}ක් විතර.`,
+      siSay: `Maa-se-ka-ta ru ${num(income)}. E-he-nam jee-wi-tha kaa-lay ru ${num(lifetime)}k wi-tha-ra.`,
     },
     {
-      en: 'Every rupee of it is earned by you, and spent by decisions made one at a time.',
-      si: 'ඒ හැම රුපියලක්ම උපයන්නේ ඔබයි. ඒවා වියදම් වෙන්නේ ඔබ එකින් එක ගන්න තීරණවලින්.',
-      siSay: 'Ay hama ru-pi-ya-lak-ma u-pa-yan-nay oba-yi. Ay-waa wi-ya-dam wen-nay oba e-kin eka gan-na thee-ra-na-wa-lin.',
+      en: 'Every rupee is decided by you.',
+      si: 'හැම රුපියලක්ම ඔබේ තීරණවලින් යනවා.',
+      siSay: 'Hama ru-pi-ya-lak-ma obay thee-ra-na-wa-lin ya-na-waa.',
     },
   ];
 }

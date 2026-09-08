@@ -5,15 +5,18 @@ import {
   GraduationCap, Home, Map as MapIcon, Car, Heart, BookOpen, Gift, HeartPulse, Users, Plane,
   Briefcase, Unlock, Sunset, Play, RotateCcw, ArrowRight, Sparkles, Volume2, VolumeX,
 } from 'lucide-react';
-import CinematicScene, { HospitalScene } from './Characters';
+import CinematicScene, { CrashScene, HospitalScene } from './Characters';
 import DreamStage from './DreamProps';
+import BloomCelebration from './BloomCelebration';
+import FilmAtmosphere from './FilmAtmosphere';
+import GlassCrack from './GlassCrack';
 import { selectedDreams, dreamTotal } from '../data/dreams';
 import { lineText } from '../data/narration';
 import { num, firstName } from '../utils/format';
 import {
   startMusic, stopMusic, setMood, setIntensity, setMuted, isMuted,
-  sfxMilestone, sfxSuccess, sfxCrash, sfxHeartMonitor, sfxFlatline, sfxUndo, sfxDread, sfxTick,
-  sfxClick, sfxHover, sfxPageTransition,
+  sfxMilestone, sfxSuccess, sfxSparkle, sfxCrash, sfxHeartMonitor, sfxFlatline, sfxUndo, sfxDread, sfxTick,
+  sfxClick, sfxHover, sfxPageTransition, sfxRoad, sfxGlassCrack,
 } from '../utils/audio';
 import { speakLine, speakDynamic, stopVoiceover, setVoiceoverMuted } from '../utils/voiceover';
 
@@ -45,8 +48,12 @@ const RUNTIME = {
   dreamHold: 3100,
   progressHold: 3000,
   achieved: 9000,
-  accident: 7000,
-  hospital: 11000,
+  /* After the years land, the picture goes. Only the axis is left, held
+     long enough that the next beat is a new film, not a sticker on the
+     last one. */
+  axis: 3200,
+  accident: 10000,
+  hospital: 14000,
   undoLead: 1200,
   undoTotal: 9000,
   ending: 2000,
@@ -119,6 +126,9 @@ export default function DreamJourney({ lang }) {
      CSS clock; this is what fires the burst, the shake and the flash so
      all three land together with the impact in the audio. */
   const [impact, setImpact] = useState(false);
+  /* Stays true after the shake so the cars hold the wreck instead of
+     running their entrance again once impact is cleared. */
+  const [wrecked, setWrecked] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
   const [showRecap, setShowRecap] = useState(false);
 
@@ -144,8 +154,10 @@ export default function DreamJourney({ lang }) {
   const runningTotal = dreams.slice(0, shown).reduce((s, d) => s + d.amount, 0);
   const displayTotal = useCountTo(runningTotal, 900);
 
-  const inHospital = phase === 'hospital' || phase === 'reversing' || phase === 'zero';
-  const dark = phase === 'accident' || inHospital;
+  const showLife = phase === 'ready' || phase === 'intro' || phase === 'building' || phase === 'achieved' || phase === 'axis';
+  const showCrash = phase === 'accident' || phase === 'reversing';
+  const showWard = phase === 'hospital' || phase === 'zero';
+  const dark = phase === 'axis' || phase === 'accident' || phase === 'reversing' || showWard;
   const baseYear = new Date().getFullYear();
 
   /* Roughly how long the film will run for this plan, so the title card
@@ -156,7 +168,7 @@ export default function DreamJourney({ lang }) {
     const ms = RUNTIME.intro
       + withGoals * (RUNTIME.yearMove + RUNTIME.arrivalHold + RUNTIME.dreamHold + RUNTIME.progressHold)
       + (years - withGoals) * (RUNTIME.yearMoveEmpty + RUNTIME.yearEmptyHold)
-      + RUNTIME.achieved + RUNTIME.accident + RUNTIME.hospital
+      + RUNTIME.achieved + RUNTIME.axis + RUNTIME.accident + RUNTIME.hospital
       + RUNTIME.undoLead + RUNTIME.undoTotal + RUNTIME.ending;
     const mins = Math.round(ms / 30000) / 2;   // to the nearest half minute
     return si ? `මිනිත්තු ${mins}` : `${mins} min`;
@@ -225,9 +237,10 @@ export default function DreamJourney({ lang }) {
     setYearMark(0);
     setCardIdx(-1);
     setImpact(false);
+    setWrecked(false);
     setShowRecap(false);
     setPhase('intro');
-    startMusic('calm');
+    startMusic('cinematic');
 
     let t = 0;
 
@@ -309,6 +322,7 @@ export default function DreamJourney({ lang }) {
       setPhase('achieved');
       setCardIdx(-1);
       sfxSuccess();
+      if (!reduce) sfxSparkle();
       setIntensity(1);
       setMood('full', 3);
       beat(line(
@@ -320,47 +334,57 @@ export default function DreamJourney({ lang }) {
 
     t += RUNTIME.achieved;
 
-    /* ---- the accident ----
-       Contact is at 3.6s. sfxCrash lands its impact 1.3s after it is
-       called, so it is called at 2.3s; the burst, the shake and the
-       flash are all switched on at 3.6s. */
+    /* ---- the axis, alone ----
+       The household, the title, the caption all leave. What is left is
+       the ten years on a line, held so the collision that follows is a
+       new picture rather than something laid over the last one. */
+    at(t, () => {
+      setPhase('axis');
+      setCaption(null);
+      stopVoiceover();
+      setIntensity(0.12);
+      setMood('unease', 1.8);
+    });
+
+    t += RUNTIME.axis;
+
+    /* ---- two cars, head-on ----
+       The line is dubbed to the picture: cars enter on accident_1,
+       contact is at 3.6s, and accident_2 lands on the smash. sfxCrash
+       is armed 1.3s early so its impact hits with the burst. The bed
+       stays; it ducks under the crash instead of going silent. */
     const CONTACT = 3600;
     at(t, () => {
       setPhase('accident');
       setImpact(false);
-      setMood('unease', 2.2);
+      setWrecked(false);
+      setMood('unease', 1.4);
+      if (!reduce) sfxRoad(3.2);
       beat(lineText('accident_1', L), 'accident_1');
     });
     at(t + CONTACT - 1300, () => {
-      setCaption(null);
-      stopVoiceover();
       sfxCrash();
-      stopMusic(0.8);
     });
-    at(t + CONTACT, () => setImpact(true));
+    at(t + CONTACT - 80, () => stopVoiceover());
+    at(t + CONTACT, () => {
+      setImpact(true);
+      setWrecked(true);
+      beat(lineText('accident_2', L), 'accident_2');
+    });
     at(t + CONTACT + 2600, () => setImpact(false));
-    at(t + CONTACT + 1400, () => beat(lineText('accident_2', L), 'accident_2'));
 
     t += RUNTIME.accident;
 
-    /* ---- the hospital ---- */
-    at(t, () => {
-      setPhase('hospital');
-      sfxDread(10);
-      startMusic('sustained');
-      stopMonitor.current = sfxHeartMonitor();
-      beat(lineText('hospital_1', L), 'hospital_1');
-    });
-    at(t + 4200, () => beat(lineText('hospital_2', L), 'hospital_2'));
-    at(t + 8000, () => beat(lineText('hospital_3', L), 'hospital_3'));
-
-    t += RUNTIME.hospital;
-
-    /* ---- taking it all back ---- */
+    /* ---- blur, then the glass, then the years come off ---- */
     at(t, () => {
       setPhase('reversing');
       setLineFill({ pct: 0, dur: RUNTIME.undoLead + RUNTIME.undoTotal });
+      setMood('fracture', 1.2);
       beat(lineText('reverse_1', L), 'reverse_1');
+    });
+    at(t + 450, () => {
+      if (!reduce) sfxGlassCrack();
+      beat(lineText('reverse_2', L), 'reverse_2');
     });
 
     const undoPer = RUNTIME.undoTotal / Math.max(1, dreams.length);
@@ -368,13 +392,32 @@ export default function DreamJourney({ lang }) {
       at(t + RUNTIME.undoLead + i * undoPer, () => {
         setShown(dreams.length - i - 1);
         sfxUndo(i);
-        if (i === 1) {
-          beat(lineText('reverse_2', L), 'reverse_2');
-        }
       });
     });
 
     t += RUNTIME.undoLead + RUNTIME.undoTotal;
+
+    /* ---- the ward, a new picture above the empty axis ---- */
+    at(t, () => {
+      setPhase('hospital');
+      setImpact(false);
+      setWrecked(false);
+      sfxDread(7);
+      startMusic('sustained');
+      stopMonitor.current = sfxHeartMonitor();
+      if (a.gender === 'female') {
+        const said = si
+          ? 'ඇය ජීවතුන් අතර. හැබැයි ගොඩක් කාලෙකට වැඩ කරන්න බෑ.'
+          : 'She is alive. But she cannot work for a long time.';
+        speakDynamic(said, L, { onStart: () => setCaption(said) });
+      } else {
+        beat(lineText('hospital_1', L), 'hospital_1');
+      }
+    });
+    at(t + 4200, () => beat(lineText('hospital_2', L), 'hospital_2'));
+    at(t + 8000, () => beat(lineText('hospital_3', L), 'hospital_3'));
+
+    t += RUNTIME.hospital;
 
     /* the progress bar spans everything scheduled above */
     setRunFill({ pct: 100, dur: t + RUNTIME.ending });
@@ -414,6 +457,7 @@ export default function DreamJourney({ lang }) {
     setYearMark(0);
     setCardIdx(-1);
     setImpact(false);
+    setWrecked(false);
     setShowRecap(false);
   };
 
@@ -444,24 +488,35 @@ export default function DreamJourney({ lang }) {
   };
 
   return (
-    <div className="journey-root" data-phase={phase} data-dark={dark ? 'true' : 'false'} data-impact={impact ? 'true' : 'false'}>
+    <div className="journey-root" data-phase={phase} data-dark={dark ? 'true' : 'false'} data-impact={impact ? 'true' : 'false'} data-wrecked={wrecked ? 'true' : 'false'}>
       <div className={`journey-stage${impact ? ' shake' : ''}`}>
 
         {/* the illustrated world */}
         <div className={`journey-scene ${phase}`}>
           <AnimatePresence>
-            {inHospital ? (
+            {showWard ? (
               <motion.div
                 key="ward"
+                className="journey-scene-layer"
+                initial={{ opacity: 0, y: -36 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={fadeSlow}
+              >
+                <HospitalScene flatline={flatline} household={household} si={si} />
+              </motion.div>
+            ) : showCrash ? (
+              <motion.div
+                key="crash"
                 className="journey-scene-layer"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={fadeSlow}
+                transition={reduce ? STILL : { duration: 0.22, ease: EASE }}
               >
-                <HospitalScene flatline={flatline} household={household} />
+                <CrashScene />
               </motion.div>
-            ) : (
+            ) : showLife ? (
               <motion.div
                 key="life"
                 className="journey-scene-layer"
@@ -479,16 +534,19 @@ export default function DreamJourney({ lang }) {
                     children: achievedIds.includes('child_education'),
                   }}
                   drift={drift}
-                  dark={dark}
-                  breathing={phase !== 'accident'}
-                  accident={phase === 'accident'}
+                  dark={false}
+                  breathing
+                  receiving={achievedIds.includes('land')}
                 />
               </motion.div>
-            )}
+            ) : null}
           </AnimatePresence>
         </div>
 
         <div className="journey-vignette" />
+        {phase !== 'ready' && (
+          <FilmAtmosphere phase={phase} pulse={pulse} still={reduce} />
+        )}
 
         {/* how far through the film we are */}
         {phase !== 'ready' && (
@@ -500,22 +558,11 @@ export default function DreamJourney({ lang }) {
           </div>
         )}
 
-        {/* the payoff moment */}
-        {phase === 'achieved' && (
-          <div className="journey-sparkles" aria-hidden="true">
-            {Array.from({ length: 26 }).map((_, i) => (
-              <span
-                key={i}
-                style={{
-                  left: `${6 + (i * 37) % 88}%`,
-                  top: `${12 + (i * 23) % 52}%`,
-                  animationDelay: `${(i % 9) * 0.16}s`,
-                  background: ['#FBBF24', '#F472B6', '#818CF8', '#34D399'][i % 4],
-                }}
-              />
-            ))}
-          </div>
-        )}
+        {/* the years are complete — a small garden bloom, not fireworks */}
+        {phase === 'achieved' && <BloomCelebration still={reduce} />}
+
+        {/* glass shatters during the reversing */}
+        {phase === 'reversing' && <GlassCrack still={reduce} />}
 
         {/* title */}
         <div className="journey-top no-print">
@@ -683,7 +730,7 @@ export default function DreamJourney({ lang }) {
 
         {/* narration caption */}
         <AnimatePresence initial={false}>
-          {caption && phase !== 'ready' && (
+          {caption && phase !== 'ready' && phase !== 'axis' && (
             <motion.div
               key={caption}
               className={si ? 'si journey-caption' : 'journey-caption'}

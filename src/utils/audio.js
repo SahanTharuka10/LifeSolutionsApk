@@ -255,6 +255,16 @@ const MOODS = {
     filter: 520, filterTop: 520, detune: 6,
     chords: [[110.00, 164.81]],
   },
+  /* After the smash: thin, cold, no pulse. It has to hold under the
+     glass and the undo without turning the reverse into a horror cue. */
+  fracture: {
+    bar: 7, pad: 0.048, bell: 0.018, arp: 0, drone: 0.038, pulse: 0,
+    filter: 640, filterTop: 880, detune: 21,
+    chords: [
+      [196.00, 207.65],
+      [174.61, 185.00],
+    ],
+  },
   cinematic: {
     bar: 5.2, pad: 0.12, bell: 0.065, arp: 0.038, drone: 0.038, pulse: 0.025,
     filter: 2400, filterTop: 3600, detune: 2,
@@ -478,7 +488,7 @@ export function stopMusic(fade = 1.2) {
    Whichever is lower wins, and the level is always recomputed from the
    current state rather than assumed. */
 
-const VOICE_DUCK = 0.018;
+const VOICE_DUCK = 0.034;
 
 let duckLevel = null;
 let duckTimer = 0;
@@ -589,6 +599,22 @@ export function sfxSuccess() {
   [261.63, 392.0, 523.25].forEach((f) =>
     tone({ freq: f, type: 'triangle', at: 0.5, attack: 0.2, hold: 0.6, release: 2.2, peak: 0.055 })
   );
+}
+
+/** Distant road under the two cars, before they meet. */
+export function sfxRoad(seconds = 3.2) {
+  noise({ duration: seconds, peak: 0.04, filterType: 'lowpass', freq: 260, sweepTo: 400 });
+  tone({ freq: 68, type: 'sine', attack: 0.35, hold: seconds * 0.35, release: seconds * 0.4, peak: 0.03 });
+}
+
+/** Glass giving way — thin, not a scream. */
+export function sfxGlassCrack() {
+  duckMusic(0.04, 2.4);
+  noise({ duration: 0.16, peak: 0.11, filterType: 'highpass', freq: 3400, sweepTo: 6800 });
+  noise({ at: 0.05, duration: 0.32, peak: 0.06, filterType: 'bandpass', freq: 5000, sweepTo: 1600 });
+  [2140, 2680, 3180, 1760].forEach((f, i) => {
+    tone({ freq: f, type: 'triangle', at: 0.02 + i * 0.028, attack: 0.002, hold: 0.018, release: 0.26, peak: 0.04 });
+  });
 }
 
 /** The accident impact */
