@@ -207,7 +207,7 @@ function SceneDefs() {
 
 /* ---------- face ---------- */
 
-function Face({ mood, long, eyesClosed = false }) {
+export function Face({ mood, long, eyesClosed = false }) {
   const closed = eyesClosed || mood === 'happy';
   return (
     <g>
@@ -403,14 +403,15 @@ function Child({ x = 0, mood = 'neutral', shirt = '#59C08A', shirtDark = '#3E9A6
 
 /* ---------- the things they are saving for ---------- */
 
-function Prop({ show, children, delay = 0, slideFrom = 0 }) {
+export function Prop({ show, children, delay = 0, slideFrom = 0, glide = 1.4, fade = 1.1 }) {
   const hidden = slideFrom ? `translateX(${slideFrom}px) scale(.96)` : 'translateY(14px) scale(.94)';
   return (
     <g
+      className="scene-prop"
       style={{
         opacity: show ? 1 : 0,
         transform: show ? 'translate(0,0) scale(1)' : hidden,
-        transition: `opacity 1.1s ease ${delay}s, transform 1.4s cubic-bezier(.22,1,.36,1) ${delay}s`,
+        transition: `opacity ${fade}s ease ${delay}s, transform ${glide}s cubic-bezier(.22,1,.36,1) ${delay}s`,
         transformOrigin: 'center bottom',
       }}
     >
@@ -531,15 +532,7 @@ export function Lorry({ headlights = true }) {
   );
 }
 
-function CarProp({ show }) {
-  return (
-    <Prop show={show} delay={.1} slideFrom={110}>
-      <g transform="translate(180 52) scale(.86)"><Car /></g>
-    </Prop>
-  );
-}
-
-function House({ show }) {
+export function House({ show }) {
   return (
     <Prop show={show}>
       <g transform="translate(-58 -18)">
@@ -567,37 +560,6 @@ function House({ show }) {
         <path d="M4 148 q12 -14 24 0 Z" fill="#7FB98A" />
         <circle cx="120" cy="134" r="14" fill="#77B383" />
         <rect x="118" y="134" width="4" height="15" fill="#8B6A4A" />
-      </g>
-    </Prop>
-  );
-}
-
-function GradCap({ show }) {
-  return (
-    <Prop show={show} delay={.05}>
-      <g transform="translate(112 -126)">
-        <path d="M0 17 L40 0 L80 17 L40 34 Z" fill="#3B1E78" />
-        <path d="M40 0 L80 17 L40 34 Z" fill="#2A1258" />
-        <path d="M12 24 L12 44 Q40 58 68 44 L68 24" fill="none" stroke="#4C1D95" strokeWidth="5.5" />
-        <path d="M80 17 L80 44" stroke="#F59E0B" strokeWidth="3.6" strokeLinecap="round" />
-        <circle cx="80" cy="47" r="5.4" fill="#F59E0B" />
-        <path d="M18 42 q22 10 44 0" stroke="#fff" strokeWidth="2" opacity=".28" fill="none" />
-      </g>
-    </Prop>
-  );
-}
-
-function PlaneProp({ show }) {
-  return (
-    <Prop show={show} delay={.15}>
-      <g transform="translate(-330 -196)">
-        <path d="M0 22 C42 14 74 9 100 5 L118 -9 L127 0 L114 15 L127 31 L118 40 L98 27 C72 25 38 25 0 28 Z"
-          fill="#F2F7FF" stroke="#AEC3E0" strokeWidth="1.4" />
-        <path d="M30 26 L15 50 L26 50 L47 28 Z" fill="#D3E2F5" />
-        <path d="M0 22 C42 14 74 9 100 5 L100 9 C74 13 42 19 0 26 Z" fill="#C9DAF0" opacity=".7" />
-        {[66, 78, 90].map((cx) => <circle key={cx} cx={cx} cy="16" r="2.2" fill="#8FB6E2" />)}
-        <path d="M-74 26 q36 -5 74 -4" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".7" fill="none" />
-        <path d="M-128 28 q44 -7 60 -4" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".35" fill="none" />
       </g>
     </Prop>
   );
@@ -757,7 +719,10 @@ function Hills({ drift }) {
 export default function CinematicScene({
   mood = 'neutral',
   household = {},
-  props = {},
+  /* What the client is saving for, drawn by the caller and dropped in on
+     the ground plane behind the family. The scene owns the world; the film
+     owns which dreams have arrived in it. */
+  stage = null,
   drift = 0,
   dark = false,
   breathing = true,
@@ -782,14 +747,22 @@ export default function CinematicScene({
         <Tree x={330} y={134} s={.85} dark={dark} />
         <Tree x={92} y={126} s={.55} dark={dark} />
 
-        <g transform="translate(0 8)">
-          <PlaneProp show={props.plane} />
-          <House show={props.house} />
-          <GradCap show={props.graduation} />
-          <CarProp show={props.car} />
-        </g>
-
         <Foreground dark={dark} kids={kids} />
+      </g>
+
+      {/* What they are saving for stands still, like the family does. The
+          sky, hills and ground slide under the camera push; a house that
+          drifted away from the people living in it would not.
+
+          It takes the light of the scene with it. Left at full brightness
+          once the sky turns, the dreams read as stickers pasted over a
+          night, which is the one thing this act cannot look like. */}
+      <g
+        transform="translate(0 8)"
+        opacity={dark ? .3 : 1}
+        style={{ transition: 'opacity 1.8s ease' }}
+      >
+        {stage}
       </g>
 
       <Rain on={dark} />

@@ -6,6 +6,7 @@ import {
   Briefcase, Unlock, Sunset, Play, RotateCcw, ArrowRight, Sparkles, Volume2, VolumeX,
 } from 'lucide-react';
 import CinematicScene, { HospitalScene } from './Characters';
+import DreamStage from './DreamProps';
 import { selectedDreams, dreamTotal } from '../data/dreams';
 import { lineText } from '../data/narration';
 import { num, firstName } from '../utils/format';
@@ -31,6 +32,10 @@ const RUNTIME = {
   yearMove: 1700,
   yearMoveEmpty: 900,
   yearEmptyHold: 250,
+  /* The year is announced with the client's age in it before anything
+     lands on the axis. Long enough that the sentence has finished before
+     the dream itself arrives, so the two are never spoken over. */
+  arrivalHold: 2400,
   dreamHold: 3100,
   progressHold: 3000,
   achieved: 9000,
@@ -121,13 +126,10 @@ export default function DreamJourney({ lang }) {
   }, []);
 
   const name = firstName(a.fullName);
+  /* The scene shows exactly what has been reached so far — nothing is
+     shared between two dreams, so every milestone visibly changes the
+     frame, and nothing appears before the year it was planned for. */
   const achievedIds = dreams.slice(0, shown).map((d) => d.id);
-  const sceneProps = {
-    house: achievedIds.includes('house') || achievedIds.includes('land'),
-    car: achievedIds.includes('vehicle'),
-    graduation: achievedIds.includes('higher_studies') || achievedIds.includes('child_education'),
-    plane: achievedIds.includes('travel'),
-  };
 
   const runningTotal = dreams.slice(0, shown).reduce((s, d) => s + d.amount, 0);
   const displayTotal = useCountTo(runningTotal, 900);
@@ -142,7 +144,7 @@ export default function DreamJourney({ lang }) {
     const years = horizon;
     const withGoals = new Set(dreams.map((d) => Math.max(1, Math.min(years, d.year - baseYear)))).size;
     const ms = RUNTIME.greeting + RUNTIME.intro
-      + withGoals * (RUNTIME.yearMove + 300 + RUNTIME.dreamHold + RUNTIME.progressHold)
+      + withGoals * (RUNTIME.yearMove + RUNTIME.arrivalHold + RUNTIME.dreamHold + RUNTIME.progressHold)
       + (years - withGoals) * (RUNTIME.yearMoveEmpty + RUNTIME.yearEmptyHold)
       + RUNTIME.achieved + RUNTIME.accident + RUNTIME.hospital
       + RUNTIME.undoLead + RUNTIME.undoTotal + RUNTIME.ending;
@@ -178,10 +180,29 @@ export default function DreamJourney({ lang }) {
      Sinhala voice possible at all. */
   /* No duck here: the voice-over manager holds the score down for exactly as
      long as the line runs. Ducking here as well used to arm a second restore
-     timer that could lift the music back up mid-sentence. */
-  const beat = (text, id) => {
-    setCaption(text);
-    speakLine(id, L);
+     timer that could lift the music back up mid-sentence.
+
+     The subtitle goes up when the line starts being spoken, not when it is
+     queued: lines are read one after another, so a caption set at queue time
+     sits on the frame while the previous sentence is still running. */
+  const beat = (text, id) => speakLine(id, L, { onStart: () => setCaption(text) });
+
+  /* The timeline is read out plainly rather than hinted at — the year, the
+     age the client will be in it, and the dream that sits there by name.
+     The age comes from Stage 1; if it was never given, the sentence drops
+     that clause rather than guessing at it. */
+  const arrival = (yr, y, here) => {
+    const now = Number(a.age);
+    const age = Number.isFinite(now) && now > 0 ? now + y : null;
+    /* The catalogue writes "build / buy a house" because it is a tick-box
+       label. Inside a sentence, and read out loud, the slash is a stumble. */
+    const names = here
+      .map(({ d }) => dreamLabel(d).replace(/\s*\/\s*/g, si ? ' හෝ ' : ' or '))
+      .join(si ? ', ' : ' and ');
+    if (si) {
+      return `${yr}. ${age ? `ඔබට වයස ${age}යි. ` : ''}මේ අවුරුද්දේ ඔබේ සිහිනය — ${names}.`;
+    }
+    return `${yr}. ${age ? `You are ${age}. ` : ''}Your dream for this year — ${names}.`;
   };
 
   const play = () => {
@@ -202,8 +223,8 @@ export default function DreamJourney({ lang }) {
     /* ---- opening: greet them by name ---- */
     at(t + 700, () => {
       const hello = line(`Hello ${name}.`, `Aayu-bo-wan, ${name}.`);
-      setCaption(si ? `ආයුබෝවන්, ${name}.` : `Hello, ${name}.`);
-      speakDynamic(hello, L);
+      const greeting = si ? `ආයුබෝවන්, ${name}.` : `Hello, ${name}.`;
+      speakDynamic(hello, L, { onStart: () => setCaption(greeting) });
     });
 
     at(t + 3600, () => beat(line(
@@ -244,7 +265,8 @@ export default function DreamJourney({ lang }) {
         setCardIdx(-1);
         setLineFill({ pct: (y / horizon) * 100, dur: move });
         if (here.length) {
-          beat(line(`${yr} — end of year ${y}.`, `${yr} — ${y} වෙනි අවුරුද්ද අන්තිමට.`), `year_${y}`);
+          const said = arrival(yr, y, here);
+          speakDynamic(said, L, { onStart: () => setCaption(said) });
         } else {
           sfxTick();
           setCaption(null);
@@ -257,7 +279,7 @@ export default function DreamJourney({ lang }) {
 
       // whatever was planned for this year arrives now
       here.forEach(({ d, i }, k) => {
-        at(t + 300 + k * RUNTIME.dreamHold, () => {
+        at(t + RUNTIME.arrivalHold + k * RUNTIME.dreamHold, () => {
           setShown(i + 1);
           setPulse(i);
           setCardIdx(i);
@@ -267,7 +289,7 @@ export default function DreamJourney({ lang }) {
         });
       });
 
-      t += 300 + here.length * RUNTIME.dreamHold;
+      t += RUNTIME.arrivalHold + here.length * RUNTIME.dreamHold;
 
       // and this is how far along the plan now is
       at(t, () => {
@@ -438,7 +460,7 @@ export default function DreamJourney({ lang }) {
             <CinematicScene
               mood={mood}
               household={household}
-              props={sceneProps}
+              stage={<DreamStage achieved={achievedIds} si={si} />}
               drift={drift}
               dark={dark}
               breathing={phase !== 'accident'}

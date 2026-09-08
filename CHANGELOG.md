@@ -6,6 +6,33 @@ versions follow Semantic Versioning.
 ## [Unreleased]
 
 ### Added
+- **Every dream now changes the picture.** The film used to draw four props
+  between thirteen dreams — land borrowed the house, a degree was a mortarboard
+  floating in the sky, and picking a wedding changed nothing at all. Each dream
+  that has scenery now has its own, drawn in `src/components/DreamProps.jsx`
+  and arriving alone in the year it was planned for:
+
+  | Dream | What arrives |
+  |---|---|
+  | Higher studies | A graduate in cap, gown and hood, holding the rolled degree |
+  | Buy a land | The deed held up in two hands — survey plan, signature and seal |
+  | Build or buy a house | The house, standing behind the household |
+  | Buy a vehicle | The car, pulling in from the right |
+  | Foreign travel | An aeroplane, flying in from the left and holding in the sky |
+  | Wedding, children's wedding | A flower arch, set back up the hill |
+  | Retirement | A bench under a lamp, further back still |
+
+  The frame still opens bare — the household on grass under an open sky — and
+  fills one thing at a time. During the reversal each one leaves again, in order.
+
+  Family health, parents, business and settling loans have no scenery yet. They
+  keep their card, their dot on the axis and their spoken line.
+- **`npm run shots` photographs the film while it runs.** The scene is SVG at
+  coordinates that were reasoned about rather than looked at, which is how a
+  prop ends up standing in front of somebody's face. This plays the real film
+  in the real runtime and writes frames to `tools/shots/`, including the
+  crowded case no client would ever pick. It also asserts that exactly one
+  subtitle is on screen.
 - **The three typefaces are bundled.** `Inter`, `Outfit` and `Noto Sans
   Sinhala` were named in the design tokens and never loaded, so every
   surface fell back to Segoe UI and Sinhala depended on the laptop
@@ -36,6 +63,21 @@ versions follow Semantic Versioning.
   reload still works.
 
 ### Changed
+- **The timeline is read out plainly instead of hinted at.** Each year that
+  holds a dream used to be announced as "at the end of the third year", with
+  the dream named only on the card. It now says the year, the age the client
+  will be in it and the dream itself in one sentence — "2031. You are 39. Your
+  dream for this year — build or buy a house." The age is theirs, so the line
+  cannot be pre-recorded; it is spoken dynamically, and in Sinhala goes through
+  the same transliteration as the rest of the session. Where the age was never
+  given, the sentence drops that clause rather than guessing.
+
+  The ten `year_1` … `year_10` entries in `src/data/narration.js` are gone with
+  it, so nobody edits a line the film no longer speaks.
+- **Dreams no longer drift away from the family.** The props sat in the layer
+  that slides under the camera push while the household sat still, so by the
+  last year the house had wandered 130 units away from the people living in it.
+  They now hold with the family; the sky, hills and ground still drift.
 - **The recorded voice is a Microsoft neural engine, not Piper.** English
   is `en-US-AvaNeural` and Sinhala is native `si-LK-ThiliniNeural` — the
   Sinhala lines are no longer an English model speaking Sinhala phonemes.
@@ -53,6 +95,20 @@ versions follow Semantic Versioning.
   drama.
 
 ### Fixed
+- **Two subtitles on the film at once.** The floating voice caption is mounted
+  for the whole session, and the film writes its own caption in the client's
+  own names and numbers, so both sat on the frame at the same time saying the
+  same thing in different words. The overlay now stands down on `/journey` and
+  the film owns its subtitle. `npm run shots` fails if more than one is up.
+- **The subtitle ran ahead of the voice.** Lines are read one after another,
+  but the caption went up the moment the line was queued — so the words on
+  screen belonged to the next sentence while the previous one was still being
+  spoken. `speakLine` and `speakDynamic` now take an `onStart`, fired when the
+  line actually begins. It fires in silent mode too: with no voice available,
+  the caption is the only thing carrying the script.
+- **The dreams stayed brightly lit through the accident.** The sky, ground and
+  foreground all darken when the film turns; the props did not, so a sunlit
+  house and a graduate in full colour sat pasted over a night road.
 - **The speaker button now means silence.** It only ever moved the Web Audio
   master gain, and narration is an `<audio>` element and the speech engine —
   neither of which that gain can reach. Turning sound off in front of a

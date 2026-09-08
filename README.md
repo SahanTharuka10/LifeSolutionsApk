@@ -49,6 +49,18 @@ console error, uncaught exception, blank render or missing font.
 Lint and a green build cannot see a runtime fault — this app has shipped a
 white screen twice with both passing. Run this as well.
 
+If you have touched the film's scenery, photograph it too:
+
+```bash
+npm run shots            # every dream at once, 1024×680, English
+npm run shots -- --few   # the five a real plan tends to hold
+npm run shots -- --wide --si
+```
+
+It plays the actual film and writes frames to `tools/shots/`. The scene is SVG
+positioned by arithmetic, so a prop can be perfectly valid and still stand in
+front of somebody's face — the only way to know is to look at the picture.
+
 ### Building the installer
 
 ```bash

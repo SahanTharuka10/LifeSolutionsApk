@@ -32,3 +32,6 @@ release
 # Source cuts of the intro films. The app ships the copies under
 # public/videos; these are the originals kept on disk for re-editing.
 Vids
+
+# Frames captured by tools/scene-shot.cjs while checking the film's staging.
+tools/shots

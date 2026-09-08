@@ -15,6 +15,7 @@
     "electron:start": "npm run build && electron .",
     "dist": "npm run build && electron-builder --win",
     "smoke": "npm run build && electron tools/smoke-routes.cjs",
+    "shots": "npm run build && electron tools/scene-shot.cjs",
     "fonts": "node tools/fetch-fonts.mjs",
     "voice": "node tools/generate-voice.mjs"
   },

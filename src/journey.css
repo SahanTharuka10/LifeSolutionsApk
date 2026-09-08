@@ -573,6 +573,19 @@
   .accident-skid { animation: none; opacity: .55; }
   .ecg { animation: none; }
   .journey-scene { transition: none; }
+  /* The dreams still arrive, they just stop sliding in. The transition is
+     written inline on each prop so the scene can time them individually,
+     which is the one case here that has to be overridden. */
+  .scene-prop { transition: none !important; }
+}
+
+/* Wording drawn inside the scene — the heading on the land deed. Sized in
+   user units by the SVG so it scales with the frame; the family is set
+   here so it matches the rest of the product rather than the UA default. */
+.deed-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: .06em;
 }
 
 /* ---------- the opening ----------

@@ -46,17 +46,11 @@ export const LINES = {
     siSay: 'May lain ekay thi-ye-na hama de-yak-ma, oba tha-ma-yi ge-wan-nay.',
   },
 
-  /* ---- the year headings ---- */
-  year_1: { en: 'At the end of the first year.', si: 'පළවෙනි අවුරුද්ද අන්තිමට.', siSay: 'Pal-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_2: { en: 'At the end of the second year.', si: 'දෙවෙනි අවුරුද්ද අන්තිමට.', siSay: 'De-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_3: { en: 'At the end of the third year.', si: 'තුන්වෙනි අවුරුද්ද අන්තිමට.', siSay: 'Thun-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_4: { en: 'At the end of the fourth year.', si: 'හතරවෙනි අවුරුද්ද අන්තිමට.', siSay: 'Ha-tha-ra-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_5: { en: 'At the end of the fifth year.', si: 'පස්වෙනි අවුරුද්ද අන්තිමට.', siSay: 'Pas-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_6: { en: 'At the end of the sixth year.', si: 'හයවෙනි අවුරුද්ද අන්තිමට.', siSay: 'Ha-ya-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_7: { en: 'At the end of the seventh year.', si: 'හත්වෙනි අවුරුද්ද අන්තිමට.', siSay: 'Hath-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_8: { en: 'At the end of the eighth year.', si: 'අටවෙනි අවුරුද්ද අන්තිමට.', siSay: 'Ata-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_9: { en: 'At the end of the ninth year.', si: 'නමවෙනි අවුරුද්ද අන්තිමට.', siSay: 'Nama-we-ni awu-rud-da an-thi-ma-ta.' },
-  year_10: { en: 'At the end of the tenth year.', si: 'දහවෙනි අවුරුද්ද අන්තිමට.', siSay: 'Daha-we-ni awu-rud-da an-thi-ma-ta.' },
+  /* The year headings used to live here, as ten fixed lines reading "at the
+     end of the third year". The film now says the year, the age the client
+     will be in it and the dream by name in one sentence, which cannot be
+     written in advance because it carries their age — see the film's own
+     `arrival` line. Nothing scripted belongs here for the years. */
 
   /* said after a dream lands, while the total is on screen */
   progress: {
