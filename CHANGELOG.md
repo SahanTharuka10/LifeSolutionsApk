@@ -3,6 +3,16 @@
 All notable changes to Life Solution. Format follows Keep a Changelog;
 versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+- **The recorded voice is a Microsoft neural engine, not Piper.** English
+  is `en-US-AvaNeural` and Sinhala is native `si-LK-ThiliniNeural` — the
+  Sinhala lines are no longer an English model speaking Sinhala phonemes.
+  All 118 files in `public/voice/` are re-rendered at 24 kHz / 96 kbps.
+  `node tools/generate-voice.mjs --force` rebuilds them; Piper remains
+  available in `tools/build-voice.mjs` as a fully offline fallback.
+
 ## [2.0.0] — 2026-09-08
 
 Everything from here down to 1.0.0 ships in this release: the film that opens

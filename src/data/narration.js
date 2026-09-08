@@ -5,10 +5,11 @@
 
    Three fields per line:
 
-     en      English, spoken by the Windows voice
-     si      Sinhala, shown as the caption
+     en      English, recorded as Ava Neural (see generate-voice.mjs)
+     si      Sinhala, recorded as Thilini Neural from this text
      siSay   the same Sinhala written phonetically in Latin
-             letters, for the English voice engine to read out.
+             letters, for the live English engine on a machine
+             that has no recording and no Sinhala voice.
              Hyphens mark syllable breaks: they stop the engine
              putting an English stress pattern on a Sinhala word,
              which is the single biggest thing that makes it

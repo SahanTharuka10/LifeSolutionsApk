@@ -116,30 +116,25 @@ The voice for a line is chosen in this order:
 2. the system speech engine, if Windows has a voice for that language
 3. silence — the caption still carries the line
 
-English falls to step 2 and is spoken by the warmest female Windows voice
-available (Aria, Jenny, Zira, in that order), slowly and one clause at a time.
+Both languages ship as recorded files (step 1): English as `en-US-AvaNeural`,
+Sinhala as native `si-LK-ThiliniNeural`. Anything without a file — a name, a
+figure — still falls to step 2. Windows has no Sinhala voice, so those live
+lines stay on the caption unless an English phonetic fallback is available.
 
-**Sinhala needs step 1.** Windows ships no Sinhala voice at all, so until
-files exist the Sinhala film is captioned but silent. To give it a voice:
-
-```bash
-node tools/generate-voice.mjs si --list
-```
-
-That prints the 25 lines and the file name each one needs. Then either record
-them yourself and save them under those names, or generate them:
+To rebuild the recordings:
 
 ```bash
-set AZURE_SPEECH_KEY=your-key-here
-set AZURE_SPEECH_REGION=southeastasia
-node tools/generate-voice.mjs si
+node tools/generate-voice.mjs --list
+node tools/generate-voice.mjs --force
 ```
 
-The key is read from the environment and is never written into the project.
-Azure's Sinhala voices are `si-LK-ThiliniNeural` (female, the default) and
-`si-LK-SameeraNeural`. Once the files are in `public/voice/si/`, run
-`npm run build` and the film speaks Sinhala — offline, with no key on the
-advisor's laptop.
+That hits Microsoft's neural engines at build time (Edge TTS, or Azure Speech
+if `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` are set). The key is never
+written into the project. Override the voices with `VOICE_EN` / `VOICE_SI`
+(`si-LK-SameeraNeural` is the Sinhala male). Once the files are in
+`public/voice/`, run `npm run build` — the advisor's laptop needs no internet
+and no key. For a fully offline rebuild, `tools/build-voice.mjs` still runs
+Piper locally.
 
 The scripted lines are deliberately free of names, totals and years, because
 those change from client to client and could never be pre-recorded. The
@@ -248,7 +243,9 @@ src/
   dreams.css         stage 2 table
   polish.css         shell and stepper
 tools/
-  generate-voice.mjs one-off voice file generator
+  generate-voice.mjs neural voice renderer (Ava / Thilini)
+  render-neural-voice.py  Edge TTS helper for generate-voice.mjs
+  build-voice.mjs    offline Piper fallback
 ```
 
 `npm run lint` is clean. Run it before shipping a change.

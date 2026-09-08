@@ -2,9 +2,11 @@
 /* ============================================================
    Build the narration audio.
    ------------------------------------------------------------
-   Runs Piper locally over every line in src/data/narration.js and
-   writes public/voice/<lang>/<id>.mp3 — which is exactly where the
-   app looks first.
+   Offline fallback. Prefer `tools/generate-voice.mjs`, which records
+   Microsoft neural voices (Ava in English, Thilini in Sinhala). Use
+   this script when there is no network at all: it runs Piper locally
+   over every scripted line and writes public/voice/<lang>/<id>.mp3 —
+   which is exactly where the app looks first.
 
    Nothing here ships. Piper and the voice model live in
    .voicebuild/ (git-ignored); only the generated mp3 files go into
