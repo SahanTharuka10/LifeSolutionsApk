@@ -3,6 +3,111 @@
 All notable changes to Life Solution. Format follows Keep a Changelog;
 versions follow Semantic Versioning.
 
+## The name in the film, the details on the card stack
+
+### Added
+- **The film ends on the name.** When the intro video reaches its end — or the
+  client skips — the frame dims and a glass card opens over it with Jeni beside
+  one field labelled "Your name", already holding the caret. Nothing is said
+  aloud here: the name is handed to stage one through the router, so the intake
+  screen opens already knowing who it is talking to, greets the client by name
+  once, and shows the name as an answered row rather than asking again.
+- **A spoken summing-up before the goals.** Once the details are in, Jeni says
+  four lines built entirely from the client's own answers: their age and the
+  working years left before sixty, who depends on the income, what that income
+  adds up to across those years, and that every rupee of it is spent by
+  decisions made one at a time. The same lines appear on a card, with the
+  illustrative disclaimer the lifetime figure requires (D7) directly beneath.
+
+### Changed
+- **Stage 1 is the card stack again, with Jeni beside it.** The message thread
+  is retired; `/chat`, `ChatIntake.jsx` and `ChatAnswer.jsx` are removed and the
+  stepper's first step points at `/survey`. Questions reveal one at a time as
+  before, but Jeni now asks each one aloud: the card carrying it appears the
+  moment she starts, so the words are readable while she says them, and its
+  controls arrive when she stops. The space those controls will take is held
+  open by a waiting indicator, so nothing on the page jumps.
+- `Survey.jsx` keeps only the orchestration; the cards, the choice grid, the
+  child rows and the collapsed answered row moved to `SurveyQuestion.jsx`, and
+  `answerText` moved to the question schema in `data/questions.js`. The inline
+  styles those pieces carried are now classes in `chat.css`.
+- **Restart** clears the draft and returns to the film rather than blanking the
+  form in place, so the next client gets the whole session. It no longer calls
+  `window.confirm`, which is on the banned list.
+
+- **The film leaves half a second early.** Each of the three greeting videos
+  ends on a held frame; playback now hands over to the name card `0.5s` before
+  the last frame. The cut is timed from where playback actually is rather than
+  from `timeupdate`, which only fires four times a second, and the timer is
+  cleared on pause and on unmount.
+
+### Removed
+- **The spoken opening.** `jeni_ask_name` and the three greeting lines
+  (`jeni_morning`, `jeni_afternoon`, `jeni_evening`) are out of `VOICE_LINES`,
+  along with `greeting()` and `greetingId()` — nothing plays them now that the
+  film ends on a field and Jeni greets by name in stage one instead. The
+  recordings themselves are left in `public/voice/` untouched.
+
+### Fixed
+- **Admin Central was a white screen.** `AdminDashboard` used `AnimatePresence`
+  without importing it, so the route threw on mount — lint and build both clean,
+  exactly the class of defect D9 exists for. The import is back and the add-user
+  panel animates again.
+- **`SummaryReport` called a hook conditionally.** The narration `useEffect` sat
+  below the "nothing to show yet" early return, so the hook order changed with
+  the stored record. The record check now lives in a thin outer component and
+  the report itself is a child whose hooks always run. Everything the page shows
+  — including the script Jeni reads — is derived by one `buildReport(record,
+  lang)` behind a `useMemo`, so an unrelated re-render can no longer restart her
+  mid-sentence, and the two headings she speaks are the ones the page prints.
+- `VideoIntro` had an unused `useEffect` import and hard-coded its overlay
+  entirely in inline styles; both are gone.
+
+## Jeni opens the session
+
+### Changed
+- **The session opens on Jeni, not on a form.** The welcome screen — its scene, its
+  headline and the Mr./Ms./Ven. question — is gone. The intro film hands straight over to
+  `/chat`, where Jeni is on screen animated from the first frame: she waves and nods
+  through the greeting, introduces herself, then asks for the name. Nothing is asked of
+  the client before she has introduced herself. `Welcome.jsx`, the `WELCOME` and
+  `HONORIFICS` copy, `honorificById` and every `.welcome-*` style are removed with it.
+- **Every line is now spoken in full before the next begins.** The conversation runs
+  through `utils/dialogue.js`, a queue that shows the typing dots, puts the words on
+  screen, speaks them, and only then moves on. The old fixed `setTimeout` delays — 2800ms
+  after the greeting, 2000ms after the name — meant a line that ran long was cut off by
+  the one behind it. The client's answer control appears on `onIdle`, so it can no longer
+  arrive while she is still mid-sentence.
+- **Nothing plays behind her.** Background music is stopped on every screen but the film,
+  which keeps its scored soundtrack. `startMusic` is gone from `/chat`, `/dreams` and the
+  legacy `/survey`; the route guard in `App.jsx` now stops music anywhere but `/journey`.
+
+### Fixed
+- **Whole stretches of dialogue went unspoken.** `onUtteranceEnd` in `utils/speech.js` was
+  a single callback slot, and the voice-over manager had registered its own completion
+  handler there at import. Any screen calling `onUtteranceEnd(...)` silently replaced it,
+  and calling `onUtteranceEnd(null)` on unmount removed it for the rest of the session. So
+  the first line spoken by the system voice never reported back, `speaking` stayed true
+  forever, and every line queued behind it — from "Hello {name}" onward — was never
+  spoken at all. Starts and ends are now subscriptions with unsubscribe functions, and the
+  manager's own wiring cannot be unhooked by a screen.
+- **A line that ends without an end event no longer stalls the app.** Every route reports
+  completion exactly once, guarded by a token so a late event from an abandoned line is
+  ignored, and backed by a watchdog sized from the audio's own duration or the reading
+  time of the words. With no voice on the machine at all, lines still take their reading
+  time so the conversation keeps its rhythm.
+- **The questions had no words behind them.** `speakLine` resolved text only against the
+  film's `LINES`, so `q_age`, `jeni_intro` and the rest resolved to `null` — no caption,
+  and no text for the speech engine when the recorded file was missing. `data/voiceLines.js`
+  now merges the film lines, Jeni's lines and the question labels into one registry.
+- **Sinhala dynamic lines were read as Sinhala script by an English voice.** Jeni's
+  greeting with the client's name and her closing reflection now carry `siSay` phonetics,
+  the same arrangement the film narration uses.
+- Jeni's last line was hidden behind the answer control when it appeared, and the
+  auto-scroll used `scrollIntoView`, which walked up the ancestors and dragged the whole
+  page sideways. The thread now scrolls itself, and follows the control when it resizes.
+- The next question's buttons flashed on screen for a frame before Jeni had asked it.
+
 ## [Unreleased]
 
 ### Added
