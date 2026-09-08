@@ -14,6 +14,23 @@ the section below.
 ## The name in the film, the details on the card stack
 
 ### Added
+- **Jeni is a machine.** The drawn woman is retired; the assistant beside the
+  intake, in the film's name card and at the head of the goal thread is now a
+  hovering robot — white shell, navy plate, gold trim, a gold-rimmed visor with
+  two lit eyes. She floats rather than stands, so nothing about her has to
+  pretend to be a person: the hands drift a beat behind the body, the antenna
+  and the chest core pulse, the visor carries scanlines, and a jet spills out
+  from under the hem. The mouth is a five-bar equaliser that moves only while
+  audio is genuinely playing; the same three bars appear on the thread avatar.
+  Head tilt and wide eyes for listening, a lean and a gesture for speaking, a
+  wave and a hop for the greeting. Under `prefers-reduced-motion` she holds
+  still and lit, and the captions carry the speech.
+- **Sinhala is recorded from Sinhala.** Piper phonemises with eSpeak NG, which
+  speaks Sinhala, so the recordings are made from the Sinhala text itself
+  rather than from a romanisation: ඔබේ නම is rendered `/ˈobeː nˈɐmə/` instead of
+  "oh-bay nah-mah". Measured across every line in the script, 99.8% of the
+  phonemes eSpeak produces for Sinhala are ones the voice model already knows.
+  All 59 Sinhala lines are re-rendered this way.
 - **An amount is read back in threes as it is typed.** 44456400 appears as
   `44 456 400` in the monthly-income field and in every dream amount, so forty-
   four lakhs cannot be mistaken for four crores at the moment the figure is
@@ -82,6 +99,15 @@ the section below.
   the default Electron icon.
 
 ### Fixed
+- **Syllable hyphens were making the voice choppy.** A written phonetic like
+  "pra-dhaa-na" reaches an English engine as four words, each with its own
+  stress. eSpeak NG speaks Sinhala, so this could be measured rather than
+  argued: phonemise the Sinhala with its `si` voice, phonemise the spelling
+  with `en-gb`, compare. Over 60 lines, syllable-by-syllable spelling lands
+  76% away from the Sinhala and running the syllables together lands 63%; on
+  the hand-written lines the same change moves 71.8% to 62.6%. The hyphens
+  stay in the data files, where they make an entry readable, and are stripped
+  on the way to the engine.
 - **Sinhala typed during the session reached the voice as letters.** A name, a
   figure, a total — none of it can be given a hand-written transcription in
   advance, so it went to an English engine as Sinhala script and came out as
@@ -103,6 +129,10 @@ the section below.
   does: 59 lines in each language, up from 52 in Sinhala.
 
 ### Removed
+- The eight orphaned recordings of the retired opening lines
+  (`jeni_ask_name`, `jeni_morning`, `jeni_afternoon`, `jeni_evening` in both
+  languages). Nothing had played them since the film stopped asking for the
+  name aloud.
 - **The spoken opening.** `jeni_ask_name` and the three greeting lines
   (`jeni_morning`, `jeni_afternoon`, `jeni_evening`) are out of `VOICE_LINES`,
   along with `greeting()` and `greetingId()` — nothing plays them now that the

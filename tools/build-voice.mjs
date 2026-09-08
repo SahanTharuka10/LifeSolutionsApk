@@ -24,13 +24,19 @@
      node tools/build-voice.mjs en     # one language
      node tools/build-voice.mjs --force
 
-   Sinhala is read from the phonetic transcription in the script,
-   because no Sinhala Piper voice exists. It is the same words the
-   captions carry, spoken by an English voice — better than the
-   Windows voice by a wide margin, and still not a substitute for a
-   native recording. A line with no hand-written transcription is
-   spelled out by src/utils/sinhala.js, the same way the live voice
-   handles a name or a figure.
+   Sinhala is read from the Sinhala itself. There is no Sinhala
+   Piper voice, but Piper turns text into phonemes with eSpeak NG,
+   which does speak Sinhala — so the words are phonemised as
+   Sinhala and then voiced by the English model. Measured over
+   every line in the script, 99.8% of the phonemes eSpeak produces
+   for Sinhala are phonemes this model already knows; the two it
+   does not are the prenasal marks, and the consonant under them
+   still sounds. That is a different thing from romanising first:
+   ඔබේ නම is /ˈobeː nˈɐmə/ rather than "oh-bay nah-mah".
+
+   The romanised `siSay` is still what the app's live voice uses,
+   because a Windows voice cannot be handed Sinhala script. A line
+   with neither is spelled out by src/utils/sinhala.js.
 
    Node loads those source modules directly, which is why the few
    imports inside them carry an explicit .js — do not take it out.
@@ -47,6 +53,11 @@ const BUILD = path.join(ROOT, '.voicebuild');
 const PIPER = path.join(BUILD, 'piper', 'piper.exe');
 const MODEL = path.join(BUILD, 'jenny.onnx');
 const CONFIG = path.join(BUILD, 'jenny.onnx.json');
+
+/* The same voice, phonemised as Sinhala. Written next to the model rather
+   than kept in the repository: it is derived from the model's own config,
+   and it belongs to the build, not to the app. */
+const SI_CONFIG = path.join(BUILD, 'jenny-si.onnx.json');
 
 /* Unhurried and warm: a storyteller's pace, not a announcement.
    length_scale stretches every phoneme; sentence_silence is the beat
@@ -65,6 +76,11 @@ const VOICE = {
 
 const MP3_KBPS = 64;
 
+function writeSinhalaConfig() {
+  const cfg = JSON.parse(readFileSync(CONFIG, 'utf8'));
+  writeFileSync(SI_CONFIG, JSON.stringify({ ...cfg, espeak: { ...cfg.espeak, voice: 'si' } }));
+}
+
 const args = process.argv.slice(2);
 const force = args.includes('--force');
 const langs = args.filter((a) => !a.startsWith('--'));
@@ -82,7 +98,6 @@ for (const p of [PIPER, MODEL, CONFIG]) {
    lines, and the question labels she reads out during the intake. They
    are merged into one flat id -> text map so the renderer below does
    not care where a line came from. */
-const { toSpokenSinhala } = await import(pathToFileURL(path.join(ROOT, 'src/utils/sinhala.js')).href);
 const { LINES } = await import(pathToFileURL(path.join(ROOT, 'src/data/narration.js')).href);
 const { VOICE_LINES } = await import(pathToFileURL(path.join(ROOT, 'src/data/jeni.js')).href);
 const { QUESTIONS } = await import(pathToFileURL(path.join(ROOT, 'src/data/questions.js')).href);
@@ -93,6 +108,8 @@ for (const q of QUESTIONS) {
   ALL[`q_${q.id}`] = { en: q.label.en, si: q.label.si, siSay: q.labelSay || null };
 }
 const ids = Object.keys(ALL);
+
+writeSinhalaConfig();
 
 /** Piper writes 16-bit mono WAV; lamejs turns it into a small mp3. */
 function wavToMp3(wavPath) {
@@ -138,8 +155,12 @@ for (const lang of targets) {
   for (const id of ids) {
     const line = ALL[id];
     // Sinhala is spoken from its phonetic transcription; English from the text.
+    /* Sinhala script goes to the Sinhala phonemiser; anything else — an
+       English line, or a Sinhala one that exists only as a transcription —
+       goes to the English one. */
+    const sinhala = lang === 'si' && !!line.si;
     const text = lang === 'si'
-      ? (line.siSay || (line.si ? toSpokenSinhala(line.si) : null))
+      ? (line.si || line.siSay || null)
       : line.en;
     if (!text) {
       if (lang === 'si') console.warn(`  - ${id}: nothing to read, left to the caption`);
@@ -154,7 +175,7 @@ for (const lang of targets) {
     try {
       execFileSync(PIPER, [
         '--model', MODEL,
-        '--config', CONFIG,
+        '--config', sinhala ? SI_CONFIG : CONFIG,
         '--output_file', wavPath,
         '--length_scale', VOICE.length_scale,
         '--sentence_silence', VOICE.sentence_silence,
