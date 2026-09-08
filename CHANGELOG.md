@@ -5,6 +5,32 @@ versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+- **The three typefaces are bundled.** `Inter`, `Outfit` and `Noto Sans
+  Sinhala` were named in the design tokens and never loaded, so every
+  surface fell back to Segoe UI and Sinhala depended on the laptop
+  happening to carry Iskoola Pota. All three now ship in `src/fonts/` as
+  one variable file each — 206 kB for the set — fetched by `npm run fonts`
+  and never asked for at runtime. Fonts are the second binary exception D2
+  allows, and all three are SIL OFL 1.1.
+- **A calm score under the whole session.** Four slow chords, thirty-two
+  seconds round, warm rather than bright: the same unbroken piece from the
+  intake through to the plan, so the room is never silent while a family is
+  deciding something. It sits at `BED_AMBIENT` (0.055), roughly a third of
+  the film's bed, and drops to almost nothing whenever Jeni speaks. The
+  film still scores itself and the intro still carries its own audio.
+- **A smoke test that mounts every route.** `npm run smoke` loads the built
+  app in Electron, seeds a complete session, and visits all eight routes at
+  1024×680 in English, at 1920×1080 in Sinhala, and signed out — failing on
+  any console error, exception, blank render or missing font. Both of the
+  historical white-screen defects passed lint and build; this is the check
+  that would have caught them.
+- **A content-security policy on the packaged app.** `connect-src 'none'`
+  and `default-src 'none'` make D1 something the runtime enforces rather
+  than something a reviewer has to notice: a stray `fetch` or a CDN font
+  added later cannot leave the machine. Injected at build time only, so hot
+  reload still works.
+
 ### Changed
 - **The recorded voice is a Microsoft neural engine, not Piper.** English
   is `en-US-AvaNeural` and Sinhala is native `si-LK-ThiliniNeural` — the
@@ -12,6 +38,36 @@ versions follow Semantic Versioning.
   All 118 files in `public/voice/` are re-rendered at 24 kHz / 96 kbps.
   `node tools/generate-voice.mjs --force` rebuilds them; Piper remains
   available in `tools/build-voice.mjs` as a fully offline fallback.
+- **The score is held down for as long as a line actually runs.** Ducking
+  used to be a guess — drop the music, then raise it again after four
+  seconds whether the sentence had finished or not. The voice-over manager
+  now holds the duck from the moment a line starts until it reports back by
+  any of its four routes, so the music can no longer swell up mid-sentence.
+- **A limiter across the output.** The film can stack the crash, the dread
+  drone, the heart monitor and the score on one beat, which sums into
+  distortion on a laptop speaker and reads as a broken app rather than as
+  drama.
+
+### Fixed
+- **The speaker button now means silence.** It only ever moved the Web Audio
+  master gain, and narration is an `<audio>` element and the speech engine —
+  neither of which that gain can reach. Turning sound off in front of a
+  client left Jeni talking. All three are switched together, and the
+  confirming click is swallowed on the way off.
+- **Sinhala rendered in a font with no Sinhala in it.** Anything reached by
+  `--font-display` — headings, every monetary figure, the step numbers — was
+  asking Outfit for glyphs it does not have. Every stack now ends in Noto
+  Sans Sinhala and each face is declared over the range it actually covers,
+  so the browser resolves per character and a Sinhala word renders correctly
+  even on a surface that forgot its `.si` class.
+- **Every film narration line ducked the music twice**, arming two restore
+  timers, neither of which was tracked or cancelled. One duck, one tracked
+  timer, and the level is recomputed from current state rather than assumed.
+- **Replaying the film left the score running** over the ready screen.
+- **The studio kept whatever mood was auditioned in it.** Closing it hands
+  the score back to the screen underneath.
+- **`<html lang>` never changed.** It said `en` through an entire Sinhala
+  session, which is what a screen reader reads it as.
 
 ## [2.0.0] — 2026-09-08
 

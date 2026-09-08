@@ -36,6 +36,19 @@ npm run dev
 
 Then open http://localhost:5173.
 
+### Checking it before you ship
+
+```bash
+npm run smoke
+```
+
+Builds, then loads the real app in Electron and visits every route at
+1024×680 in English, at 1920×1080 in Sinhala, and signed out. It fails on any
+console error, uncaught exception, blank render or missing font.
+
+Lint and a green build cannot see a runtime fault — this app has shipped a
+white screen twice with both passing. Run this as well.
+
 ### Building the installer
 
 ```bash
@@ -172,15 +185,49 @@ Everything is generated in code with the Web Audio API — `src/utils/audio.js`.
 No audio files ship with the app, so nothing to download and nothing to break
 offline.
 
-- A calm four-chord loop under the form and the dream table
+- A calm four-chord bed under the whole session — the same unbroken piece
+  from the intake to the plan, thirty-two seconds round and warm rather than
+  bright, so the room is never silent while a family is deciding something
 - Soft chimes as each milestone lands
 - Tyre screech, impact and debris for the accident
 - A heart monitor, then a flat line
 - A low drone under the reversal
 
-The speaker button in the top bar mutes everything; the journey has its own
-mute button too. Browsers only allow audio after a click, so the music starts
-from the client's first tap.
+The film is scored separately and louder; the intro carries the audio of its
+own video. **Nothing ever plays over the voice** — the score is held down from
+the moment a line starts until it has finished, however long it runs, rather
+than for a guessed number of seconds. A limiter across the output stops the
+crash, the drone, the monitor and the score summing into distortion.
+
+The speaker button in the top bar silences all three sound paths together:
+synthesised audio, the recorded narration and the speech engine. The journey
+has its own mute button too. Browsers only allow audio after a click, so the
+score starts from the advisor's first tap and the login screen is silent.
+
+---
+
+## Type
+
+Three faces ship inside the app, one variable file each, 206 kB for the set:
+
+| Family | Used for |
+|---|---|
+| Inter | body text, buttons, inputs |
+| Outfit | headings, figures, the step numbers |
+| Noto Sans Sinhala | every Sinhala glyph |
+
+Each is declared over the range of characters it actually covers, and every
+stack ends in Noto — so the browser picks the face per character and Sinhala
+renders correctly even where a surface forgot to mark itself as Sinhala.
+Nothing is fetched at runtime and nothing depends on what the advisor's
+laptop happens to have installed.
+
+```bash
+npm run fonts          # re-vendor into src/fonts/
+```
+
+All three are SIL Open Font License 1.1, which permits redistribution inside
+an application.
 
 ---
 
@@ -237,7 +284,9 @@ src/
     AdminDashboard.jsx / ProblemBoard.jsx
   utils/
     audio.js         all sound, synthesised
+    voiceover.js     the narration queue and its four routes
     format.js        currency and name formatting
+  fonts/             the three bundled typefaces  ← generated
   index.css          design system
   journey.css        the film
   dreams.css         stage 2 table
@@ -246,6 +295,8 @@ tools/
   generate-voice.mjs neural voice renderer (Ava / Thilini)
   render-neural-voice.py  Edge TTS helper for generate-voice.mjs
   build-voice.mjs    offline Piper fallback
+  fetch-fonts.mjs    vendors the three typefaces into src/fonts/
+  smoke-routes.cjs   mounts every route and reads the console
 ```
 
 `npm run lint` is clean. Run it before shipping a change.
