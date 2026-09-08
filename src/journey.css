@@ -222,7 +222,13 @@
 .journey-flatline { margin-bottom: 20px; display: flex; justify-content: center; }
 
 @media (max-width: 1180px) {
-  .journey-total { position: static; width: auto; margin: 14px 34px 0; text-align: left; }
+  /* The total used to drop into the flow here and run the full width of the
+     frame. The sky is the only place the film has to put a roof, a
+     mortarboard or an aeroplane, and a white bar across it left nowhere for
+     any of them — it also buried the year badge underneath itself. It stays
+     a corner card at this size too, just a smaller one. */
+  .journey-total { right: 26px; width: 226px; padding: 14px 18px; }
+  .journey-total-value { font-size: 1.42rem; }
   .journey-card { width: 134px; }
   .journey-caption { font-size: .94rem; width: calc(100% - 60px); }
 }

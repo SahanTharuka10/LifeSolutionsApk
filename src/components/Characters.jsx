@@ -196,6 +196,18 @@ function SceneDefs() {
         <stop offset="100%" stopColor="#16233D" />
       </linearGradient>
 
+      {/* the graduation kit, and the paper the degree is rolled from */}
+      <linearGradient id="gown" x1="0.2" y1="0" x2="0.9" y2="1">
+        <stop offset="0%" stopColor="#4C2A93" />
+        <stop offset="52%" stopColor="#331A6B" />
+        <stop offset="100%" stopColor="#1E0E45" />
+      </linearGradient>
+      <linearGradient id="paper" x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0%" stopColor="#FFFDF6" />
+        <stop offset="60%" stopColor="#FBF5E6" />
+        <stop offset="100%" stopColor="#F0E7D2" />
+      </linearGradient>
+
       <radialGradient id="contact" cx="50%" cy="50%">
         <stop offset="0%" stopColor="#0F172A" stopOpacity=".32" />
         <stop offset="70%" stopColor="#0F172A" stopOpacity=".08" />
@@ -313,7 +325,66 @@ function Sneaker({ x, y, flip = false, colour = '#E9EDF3' }) {
   );
 }
 
-function Person({ x = 0, mood = 'neutral', shirt = '#5AA9E6', shirtDark = '#3E86C4', long = false, scale = 1, dress = false }) {
+/* ---------- the graduation kit ----------
+   Worn by whoever the degree belongs to rather than stood beside them: the
+   dream is "my higher studies", so the client is the one in the gown. Both
+   pieces are drawn in the figure's own coordinates — hem on the shoe line,
+   shoulders at 30, the board settling over the crown at -38 — so they fit
+   an adult and a child alike. */
+
+function GraduationGown() {
+  return (
+    <g>
+      <path
+        d="M-22 30 C-34 34 -38 46 -41 66 C-44 88 -45 106 -46 118 Q0 128 46 118 C45 106 44 88 41 66 C38 46 34 34 22 30 Z"
+        fill="url(#gown)"
+      />
+      <path d="M8 30 C22 34 30 44 34 66 C38 88 40 106 41 117 Q22 123 6 125 Z" fill="#170A36" opacity=".42" />
+      {/* the pleats, which is what stops it reading as a sack */}
+      {[-28, -14, 0, 14, 28].map((px) => (
+        <path key={px} d={`M${px * 0.62} 36 C${px * 0.8} 62 ${px * 0.95} 90 ${px} 116`}
+          stroke="#150932" strokeWidth="1.6" fill="none" opacity=".35" />
+      ))}
+
+      {/* bell sleeves, over where the shirt sleeves were */}
+      <path d="M-24 34 C-40 42 -49 62 -52 86 L-35 90 C-32 68 -28 50 -19 42 Z" fill="url(#gown)" />
+      <path d="M24 34 C40 42 49 62 52 86 L35 90 C32 68 28 50 19 42 Z" fill="url(#gown)" />
+      <path d="M24 34 C40 42 49 62 52 86 L44 88 C40 66 34 48 22 40 Z" fill="#170A36" opacity=".4" />
+
+      <circle cx="-43" cy="92" r="6.4" fill="url(#skin3d)" />
+      <circle cx="43" cy="92" r="6.4" fill="url(#skin3d)" />
+      <g transform="translate(47 88) rotate(-24)">
+        <rect x="-5" y="-19" width="10" height="38" rx="5" fill="url(#paper)" stroke="#D6C7A4" strokeWidth="1.2" />
+        <rect x="-6.5" y="-4" width="13" height="7" rx="1.5" fill="#DC2626" />
+        <path d="M-5 -15 h10 M-5 -9 h10 M-5 8 h10 M-5 14 h10" stroke="#CFC0A0" strokeWidth="1" />
+      </g>
+
+      {/* the hood, in the faculty colour */}
+      <path d="M-19 30 q19 13 38 0 l5 9 q-24 15 -48 0 Z" fill="#F59E0B" />
+      <path d="M-15 40 l5 46 h10 l-4 -44 Z" fill="#F59E0B" />
+      <path d="M15 40 l-5 46 h-10 l4 -44 Z" fill="#D98209" />
+    </g>
+  );
+}
+
+function Mortarboard() {
+  return (
+    <g>
+      <path d="M-17 -38 q17 11 34 0 q-2 12 -17 14 q-15 -2 -17 -14 Z" fill="#241056" />
+      <path d="M-32 -40 L0 -52 L32 -40 L0 -28 Z" fill="#3B1E78" />
+      <path d="M0 -52 L32 -40 L0 -28 Z" fill="#2A1258" />
+      <circle cx="0" cy="-40" r="3" fill="#F59E0B" />
+      <path d="M0 -40 L30 -38 L31 -14" stroke="#F59E0B" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <path d="M31 -14 l-3 12 M31 -14 l0 12 M31 -14 l3 12" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/* The kit does not snap on. The shirt sleeves fade out as the gown fades in,
+   so nobody is briefly armless, and the board settles onto the head. */
+const KIT_FADE = { transition: 'opacity 1.1s ease' };
+
+function Person({ x = 0, mood = 'neutral', shirt = '#5AA9E6', shirtDark = '#3E86C4', long = false, scale = 1, dress = false, graduated = false }) {
   const armsUp = mood === 'happy';
   const trousers = long ? '#F2842B' : '#4A6FA5';
   const trousersDark = long ? '#CC6A16' : '#3A5883';
@@ -360,26 +431,31 @@ function Person({ x = 0, mood = 'neutral', shirt = '#5AA9E6', shirtDark = '#3E86
       )}
 
       {/* arms */}
-      <path d={armsUp ? 'M-19 38 q-16 -10 -21 -26' : 'M-19 40 q-12 14 -14 30'}
-        stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
-      <path d={armsUp ? 'M19 38 q16 -10 21 -26' : 'M19 40 q12 14 14 30'}
-        stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
-      {/* forearms in skin, so the sleeve reads as short */}
-      <path d={armsUp ? 'M-36 0 q-3 -6 -4 -12' : 'M-32 58 q-1 7 -1 12'}
-        stroke="#F2C39A" strokeWidth="10" fill="none" strokeLinecap="round" />
-      <path d={armsUp ? 'M36 0 q3 -6 4 -12' : 'M32 58 q1 7 1 12'}
-        stroke="#F2C39A" strokeWidth="10" fill="none" strokeLinecap="round" />
-      <circle cx={armsUp ? -40 : -33} cy={armsUp ? -14 : 72} r="6.4" fill="url(#skin3d)" />
-      <circle cx={armsUp ? 40 : 33} cy={armsUp ? -14 : 72} r="6.4" fill="url(#skin3d)" />
+      <g opacity={graduated ? 0 : 1} style={KIT_FADE}>
+        <path d={armsUp ? 'M-19 38 q-16 -10 -21 -26' : 'M-19 40 q-12 14 -14 30'}
+          stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
+        <path d={armsUp ? 'M19 38 q16 -10 21 -26' : 'M19 40 q12 14 14 30'}
+          stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
+        {/* forearms in skin, so the sleeve reads as short */}
+        <path d={armsUp ? 'M-36 0 q-3 -6 -4 -12' : 'M-32 58 q-1 7 -1 12'}
+          stroke="#F2C39A" strokeWidth="10" fill="none" strokeLinecap="round" />
+        <path d={armsUp ? 'M36 0 q3 -6 4 -12' : 'M32 58 q1 7 1 12'}
+          stroke="#F2C39A" strokeWidth="10" fill="none" strokeLinecap="round" />
+        <circle cx={armsUp ? -40 : -33} cy={armsUp ? -14 : 72} r="6.4" fill="url(#skin3d)" />
+        <circle cx={armsUp ? 40 : 33} cy={armsUp ? -14 : 72} r="6.4" fill="url(#skin3d)" />
+      </g>
+
+      <g opacity={graduated ? 1 : 0} style={KIT_FADE}><GraduationGown /></g>
 
       {/* neck */}
       <path d="M-6 14 h12 v14 q-6 4 -12 0 Z" fill="#E8B48C" />
       <g transform="translate(0 -6)"><Face mood={mood} long={long} /></g>
+      <Prop show={graduated} delay={.35}><Mortarboard /></Prop>
     </g>
   );
 }
 
-function Child({ x = 0, mood = 'neutral', shirt = '#59C08A', shirtDark = '#3E9A6B', long = false }) {
+function Child({ x = 0, mood = 'neutral', shirt = '#59C08A', shirtDark = '#3E9A6B', long = false, graduated = false }) {
   return (
     <g transform={`translate(${x} 46) scale(.62)`}>
       <ellipse cx="0" cy="128" rx="32" ry="7" fill="url(#contact)" />
@@ -389,14 +465,18 @@ function Child({ x = 0, mood = 'neutral', shirt = '#59C08A', shirtDark = '#3E9A6
       <Sneaker x={7} y={116} flip colour={long ? '#F05A5A' : '#E9EDF3'} />
       <path d="M-19 34 q-4 12 -3 26 q1 14 3 20 q9 5 19 5 q10 0 19 -5 q2 -6 3 -20 q1 -14 -3 -26 q-8 -7 -19 -7 q-11 0 -19 7 Z" fill={shirt} />
       <path d="M6 28 q9 2 13 6 q4 12 3 26 q-1 14 -3 20 q-7 4 -15 5 Z" fill={shirtDark} opacity=".42" />
-      <path d="M-18 40 q-11 14 -13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
-      <path d="M18 40 q11 14 13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
-      <path d="M-30 60 q-1 6 -1 10" stroke="#F2C39A" strokeWidth="9" fill="none" strokeLinecap="round" />
-      <path d="M30 60 q1 6 1 10" stroke="#F2C39A" strokeWidth="9" fill="none" strokeLinecap="round" />
-      <circle cx="-31" cy="72" r="5.8" fill="url(#skin3d)" />
-      <circle cx="31" cy="72" r="5.8" fill="url(#skin3d)" />
+      <g opacity={graduated ? 0 : 1} style={KIT_FADE}>
+        <path d="M-18 40 q-11 14 -13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
+        <path d="M18 40 q11 14 13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
+        <path d="M-30 60 q-1 6 -1 10" stroke="#F2C39A" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <path d="M30 60 q1 6 1 10" stroke="#F2C39A" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <circle cx="-31" cy="72" r="5.8" fill="url(#skin3d)" />
+        <circle cx="31" cy="72" r="5.8" fill="url(#skin3d)" />
+      </g>
+      <g opacity={graduated ? 1 : 0} style={KIT_FADE}><GraduationGown /></g>
       <path d="M-6 14 h12 v14 q-6 4 -12 0 Z" fill="#E8B48C" />
       <g transform="translate(0 -6)"><Face mood={mood} long={long} /></g>
+      <Prop show={graduated} delay={.35}><Mortarboard /></Prop>
     </g>
   );
 }
@@ -723,6 +803,10 @@ export default function CinematicScene({
      the ground plane behind the family. The scene owns the world; the film
      owns which dreams have arrived in it. */
   stage = null,
+  /* Which of them are in cap and gown. "My higher studies" belongs to the
+     client, so the lead figure wears it; the children's education puts it
+     on the children. Nothing is stood beside them — they put it on. */
+  graduated = {},
   drift = 0,
   dark = false,
   breathing = true,
@@ -837,6 +921,7 @@ export default function CinematicScene({
         <g className={breathing ? 'scene-cast breathe' : 'scene-cast'}>
           <Person
             x={-spread} mood={mood} long={leadIsFemale} dress={leadIsFemale}
+            graduated={!!graduated.lead}
             shirt={leadIsFemale ? '#59C08A' : '#5AA9E6'}
             shirtDark={leadIsFemale ? '#3E9A6B' : '#3E86C4'}
           />
@@ -850,6 +935,7 @@ export default function CinematicScene({
           {Array.from({ length: kids }).map((_, i) => (
             <Child
               key={i} x={kidStart + i * 44} mood={mood} long={i % 2 === 1}
+              graduated={!!graduated.children}
               shirt={['#F59E0B', '#10B981', '#06B6D4'][i % 3]}
               shirtDark={['#C2740B', '#0B7A4E', '#0891B2'][i % 3]}
             />

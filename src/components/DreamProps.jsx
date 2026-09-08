@@ -1,5 +1,5 @@
 import React from 'react';
-import { Prop, Face, House, Car } from './Characters';
+import { Prop, House, Car } from './Characters';
 
 /* ============================================================
    WHAT THEY ARE SAVING FOR
@@ -44,27 +44,18 @@ const STAGE = [
   { id: 'wedding', place: `translate(210 ${BEHIND - 2}) scale(.5)` },
   { id: 'child_wedding', place: `translate(268 ${BEHIND + 2}) scale(.44)` },
   { id: 'retirement', place: 'translate(336 96) scale(.46)' },
-  { id: 'higher_studies', place: `translate(28 ${GROUND}) scale(.88)` },
-  { id: 'child_education', place: `translate(96 ${GROUND}) scale(.72)` },
-  { id: 'vehicle', place: 'translate(146 66) scale(.82)', slideFrom: 130 },
-  { id: 'land', place: 'translate(292 94) scale(.6)' },
+  { id: 'vehicle', place: 'translate(70 66) scale(.82)', slideFrom: 130 },
+  { id: 'land', place: 'translate(288 96) scale(.6)' },
 ];
+
+/* Higher studies and the children's education are deliberately absent: they
+   are worn, not stood next to. See `graduated` on CinematicScene. */
 
 /* ---------- paint used only by these props ---------- */
 
 function PropDefs() {
   return (
     <defs>
-      <linearGradient id="dp-gown" x1="0.2" y1="0" x2="0.9" y2="1">
-        <stop offset="0%" stopColor="#4C2A93" />
-        <stop offset="52%" stopColor="#331A6B" />
-        <stop offset="100%" stopColor="#1E0E45" />
-      </linearGradient>
-      <linearGradient id="dp-paper" x1="0" y1="0" x2="0.3" y2="1">
-        <stop offset="0%" stopColor="#FFFDF6" />
-        <stop offset="60%" stopColor="#FBF5E6" />
-        <stop offset="100%" stopColor="#F0E7D2" />
-      </linearGradient>
       <linearGradient id="dp-deed-head" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#19C4B0" />
         <stop offset="100%" stopColor="#0E8C7E" />
@@ -84,69 +75,6 @@ function PropDefs() {
         <stop offset="100%" stopColor="#C7D8EE" />
       </linearGradient>
     </defs>
-  );
-}
-
-/* ---------- higher studies: cap and gown ---------- */
-
-/**
- * A graduate standing on y = 0, built to the same proportions as the
- * family so they read as the same person a few years on: the head sits
- * 136 units above the feet, as it does on every other figure.
- */
-function Graduate({ child = false }) {
-  const s = child ? 0.78 : 1;
-  return (
-    <g transform={`scale(${s})`}>
-      <ellipse cx="0" cy="0" rx="36" ry="7.5" fill="url(#contact)" />
-
-      {/* shoes under the hem */}
-      <ellipse cx="-11" cy="-4" rx="9" ry="5" fill="#2C3444" />
-      <ellipse cx="11" cy="-4" rx="9" ry="5" fill="#232A38" />
-
-      {/* the gown, falling from the shoulders to just off the ground */}
-      <path
-        d="M-22 -98 C-34 -94 -38 -82 -41 -62 C-44 -40 -45 -22 -46 -10 Q0 0 46 -10 C45 -22 44 -40 41 -62 C38 -82 34 -94 22 -98 Z"
-        fill="url(#dp-gown)"
-      />
-      <path d="M8 -98 C22 -94 30 -84 34 -62 C38 -40 40 -22 41 -11 Q22 -5 6 -3 Z" fill="#170A36" opacity=".42" />
-      {/* the pleats, which is what stops it reading as a sack */}
-      {[-28, -14, 0, 14, 28].map((x) => (
-        <path key={x} d={`M${x * 0.62} -92 C${x * 0.8} -66 ${x * 0.95} -38 ${x} -12`}
-          stroke="#150932" strokeWidth="1.6" fill="none" opacity=".35" />
-      ))}
-
-      {/* bell sleeves */}
-      <path d="M-24 -94 C-40 -86 -49 -66 -52 -42 L-35 -38 C-32 -60 -28 -78 -19 -86 Z" fill="url(#dp-gown)" />
-      <path d="M24 -94 C40 -86 49 -66 52 -42 L35 -38 C32 -60 28 -78 19 -86 Z" fill="url(#dp-gown)" />
-      <path d="M24 -94 C40 -86 49 -66 52 -42 L44 -40 C40 -62 34 -80 22 -88 Z" fill="#170A36" opacity=".4" />
-
-      {/* hands, and the rolled degree in one of them */}
-      <circle cx="-43" cy="-36" r="6.4" fill="url(#skin3d)" />
-      <circle cx="43" cy="-36" r="6.4" fill="url(#skin3d)" />
-      <g transform="translate(47 -40) rotate(-24)">
-        <rect x="-5" y="-19" width="10" height="38" rx="5" fill="url(#dp-paper)" stroke="#D6C7A4" strokeWidth="1.2" />
-        <rect x="-6.5" y="-4" width="13" height="7" rx="1.5" fill="#DC2626" />
-        <path d="M-5 -15 h10 M-5 -9 h10 M-5 8 h10 M-5 14 h10" stroke="#CFC0A0" strokeWidth="1" />
-      </g>
-
-      {/* the hood, in the faculty colour */}
-      <path d="M-19 -98 q19 13 38 0 l5 9 q-24 15 -48 0 Z" fill="#F59E0B" />
-      <path d="M-15 -88 l5 46 h10 l-4 -44 Z" fill="#F59E0B" />
-      <path d="M15 -88 l-5 46 h-10 l4 -44 Z" fill="#D98209" />
-
-      {/* neck and head */}
-      <path d="M-6 -114 h12 v14 q-6 4 -12 0 Z" fill="#E8B48C" />
-      <g transform="translate(0 -134)"><Face mood="happy" long={child} /></g>
-
-      {/* mortarboard */}
-      <path d="M-17 -166 q17 11 34 0 q-2 12 -17 14 q-15 -2 -17 -14 Z" fill="#241056" />
-      <path d="M-32 -168 L0 -180 L32 -168 L0 -156 Z" fill="#3B1E78" />
-      <path d="M0 -180 L32 -168 L0 -156 Z" fill="#2A1258" />
-      <circle cx="0" cy="-168" r="3" fill="#F59E0B" />
-      <path d="M0 -168 L30 -166 L31 -142" stroke="#F59E0B" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <path d="M31 -142 l-3 12 M31 -142 l0 12 M31 -142 l3 12" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
-    </g>
   );
 }
 
@@ -174,7 +102,7 @@ function LandDeed({ si }) {
 
       {/* the document */}
       <rect x="-86" y="-60" width="172" height="118" rx="5" fill="#C9BB99" opacity=".45" transform="translate(4 5)" />
-      <rect x="-86" y="-60" width="172" height="118" rx="5" fill="url(#dp-paper)" stroke="#D8C9A6" strokeWidth="2" />
+      <rect x="-86" y="-60" width="172" height="118" rx="5" fill="url(#paper)" stroke="#D8C9A6" strokeWidth="2" />
 
       <path d="M-86 -55 a5 5 0 0 1 5 -5 h162 a5 5 0 0 1 5 5 v23 h-172 Z" fill="url(#dp-deed-head)" />
       <text className="deed-title" x="0" y="-39" textAnchor="middle" fontSize="14" fill="#FFFFFF">{title}</text>
@@ -287,8 +215,6 @@ const DRAWING = {
   house: () => <House show />,
   wedding: () => <WeddingArch />,
   child_wedding: () => <WeddingArch />,
-  higher_studies: () => <Graduate />,
-  child_education: () => <Graduate child />,
   vehicle: () => <Car />,
   retirement: () => <RetirementBench />,
   land: ({ si }) => <LandDeed si={si} />,

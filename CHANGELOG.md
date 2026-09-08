@@ -14,7 +14,8 @@ versions follow Semantic Versioning.
 
   | Dream | What arrives |
   |---|---|
-  | Higher studies | A graduate in cap, gown and hood, holding the rolled degree |
+  | Higher studies | The client puts on cap, gown and hood, and holds the rolled degree |
+  | Children's education | The children put the same kit on |
   | Buy a land | The deed held up in two hands — survey plan, signature and seal |
   | Build or buy a house | The house, standing behind the household |
   | Buy a vehicle | The car, pulling in from the right |
@@ -22,8 +23,14 @@ versions follow Semantic Versioning.
   | Wedding, children's wedding | A flower arch, set back up the hill |
   | Retirement | A bench under a lamp, further back still |
 
+  The degree is worn rather than stood beside: "my higher studies" is the
+  client's own dream, so it is the figure already on screen who graduates. The
+  shirt sleeves fade out as the gown fades in, so nobody is briefly armless,
+  and the board settles onto the head a beat later.
+
   The frame still opens bare — the household on grass under an open sky — and
-  fills one thing at a time. During the reversal each one leaves again, in order.
+  fills one thing at a time. During the reversal each one leaves again, in
+  order, and the gown comes back off.
 
   Family health, parents, business and settling loans have no scenery yet. They
   keep their card, their dot on the axis and their spoken line.
@@ -106,6 +113,11 @@ versions follow Semantic Versioning.
   spoken. `speakLine` and `speakDynamic` now take an `onStart`, fired when the
   line actually begins. It fires in silent mode too: with no voice available,
   the caption is the only thing carrying the script.
+- **At 1024×680 the running total ran across the whole sky.** Below 1180px it
+  dropped out of position and into the flow as a full-width white bar, which
+  is the only band the film has for a roof, a mortarboard or an aeroplane —
+  and it painted over the year badge, which had therefore never been seen at
+  the minimum supported size. It stays a corner card here too, just smaller.
 - **The dreams stayed brightly lit through the accident.** The sky, ground and
   foreground all darken when the film turns; the props did not, so a sunlit
   house and a graduate in full colour sat pasted over a night road.

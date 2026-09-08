@@ -461,6 +461,10 @@ export default function DreamJourney({ lang }) {
               mood={mood}
               household={household}
               stage={<DreamStage achieved={achievedIds} si={si} />}
+              graduated={{
+                lead: achievedIds.includes('higher_studies'),
+                children: achievedIds.includes('child_education'),
+              }}
               drift={drift}
               dark={dark}
               breathing={phase !== 'accident'}
