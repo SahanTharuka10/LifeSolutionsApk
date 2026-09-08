@@ -108,7 +108,7 @@ export const QUESTIONS = [
     ],
   },
   {
-    id: 'monthlyIncome', group: 'money', type: 'number', prefix: 'LKR',
+    id: 'monthlyIncome', group: 'money', type: 'number', money: true, prefix: 'LKR',
     label: { en: 'Your monthly income', si: 'ඔබේ මාසික ආදායම' },
     labelSay: 'Obay maa-si-ka aa-daa-ya-ma.',
     hint: { en: 'A rough figure is enough. This is never shared.', si: 'ආසන්න අගයක් ප්‍රමාණවත්. මෙය කිසිවෙකුට බෙදා නොහැරේ.' },

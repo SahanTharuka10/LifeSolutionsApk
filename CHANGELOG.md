@@ -14,6 +14,15 @@ the section below.
 ## The name in the film, the details on the card stack
 
 ### Added
+- **An amount is read back in threes as it is typed.** 44456400 appears as
+  `44 456 400` in the monthly-income field and in every dream amount, so forty-
+  four lakhs cannot be mistaken for four crores at the moment the figure is
+  entered. `MoneyInput` is one component behind both: the grouping is display
+  only, `onChange` still hands up plain digits, and the caret is counted in
+  digits rather than characters so a separator appearing to its left does not
+  throw it to the end of the field. Backspace against a separator takes the
+  digit in front of it rather than a space the field would put straight back,
+  non-digits are dropped, and a leading zero is not stored.
 - **The film ends on the name.** When the intro video reaches its end — or the
   client skips — the frame dims and a glass card opens over it with Jeni beside
   one field labelled "Your name", already holding the caret. Nothing is said

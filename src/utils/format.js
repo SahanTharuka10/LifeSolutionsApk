@@ -23,6 +23,34 @@ export function moneyShort(n, lang) {
   return `Rs. ${num(v)}`;
 }
 
+/* ---------- typing an amount ----------
+   A figure is read back in threes while it is being typed — 44 456 400 —
+   so the client can see at a glance whether they have entered forty-four
+   lakhs or four crores. The grouping is display only: what is stored and
+   what every `Number()` downstream sees is plain digits. */
+
+/** Everything that is not a digit, removed. */
+export const digitsOnly = (v) => String(v ?? '').replace(/\D/g, '');
+
+/** "44456400" -> "44 456 400". Empty in, empty out. */
+export function groupDigits(v) {
+  const d = digitsOnly(v);
+  return d === '' ? '' : d.replace(/\B(?=(\d{3})+$)/g, ' ');
+}
+
+/** Where the caret sits in `text` once `n` digits are behind it. */
+export function caretAfterDigits(text, n) {
+  if (n <= 0) return 0;
+  let seen = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] >= '0' && text[i] <= '9') {
+      seen += 1;
+      if (seen === n) return i + 1;
+    }
+  }
+  return text.length;
+}
+
 /** First name only, for a warmer tone in the story. */
 export function firstName(full) {
   const s = String(full || '').trim();

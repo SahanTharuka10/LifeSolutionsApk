@@ -6,6 +6,7 @@ import {
   Users, Plane, Briefcase, Unlock, Sunset, Check, ArrowRight, Sparkles,
 } from 'lucide-react';
 import Jeni from './Jeni';
+import MoneyInput from './MoneyInput';
 import { availableDreams, selectedDreams, dreamTotal } from '../data/dreams';
 import { PICK_REACTIONS, REMOVE_REACTION, FIRST_PICK, READY_TO_WATCH } from '../data/jeni';
 import { t, num, firstName } from '../utils/format';
@@ -218,10 +219,11 @@ export default function DreamPlan({ lang }) {
                   >
                     <div className="dream-col-amt money-field">
                       <span>LKR</span>
-                      <input
-                        type="number" min="0" step="50000"
+                      <MoneyInput
+                        className=""
+                        aria-label={`${t(d.name, lang)} — LKR`}
                         value={val.amount ?? ''}
-                        onChange={(e) => setField(d.id, { amount: e.target.value })}
+                        onChange={(amount) => setField(d.id, { amount })}
                       />
                     </div>
                     <select

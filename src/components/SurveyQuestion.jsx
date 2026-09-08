@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Pencil, ArrowRight } from 'lucide-react';
+import MoneyInput from './MoneyInput';
 import { GROUPS, isAnswered, answerText } from '../data/questions';
 import { sfxHover } from '../utils/audio';
 import { t } from '../utils/format';
@@ -63,21 +64,35 @@ function FreeInput({ q, lang, value, onChange, onCommit }) {
 
   useEffect(() => { ref.current?.focus(); }, []);
 
+  const enterCommits = (e) => { if (e.key === 'Enter') { e.preventDefault(); if (ok) onCommit(); } };
+
   return (
     <>
       <div className="q-entry">
         {q.prefix && <span className="q-prefix">{q.prefix}</span>}
-        <input
-          ref={ref}
-          className="input input-lg"
-          type={q.type === 'number' ? 'number' : 'text'}
-          min={q.min} max={q.max}
-          placeholder={t(q.placeholder, lang)}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (ok) onCommit(); } }}
-          style={q.prefix ? { paddingLeft: 'var(--q-prefix-pad)' } : undefined}
-        />
+        {q.money ? (
+          <MoneyInput
+            ref={ref}
+            className="input input-lg"
+            placeholder={t(q.placeholder, lang)}
+            value={value}
+            onChange={onChange}
+            onKeyDown={enterCommits}
+            style={q.prefix ? { paddingLeft: 'var(--q-prefix-pad)' } : undefined}
+          />
+        ) : (
+          <input
+            ref={ref}
+            className="input input-lg"
+            type={q.type === 'number' ? 'number' : 'text'}
+            min={q.min} max={q.max}
+            placeholder={t(q.placeholder, lang)}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={enterCommits}
+            style={q.prefix ? { paddingLeft: 'var(--q-prefix-pad)' } : undefined}
+          />
+        )}
       </div>
       {err && <p className={si ? 'si q-error' : 'q-error'}>{t(err, lang)}</p>}
       <button className="btn btn-primary q-next" disabled={!ok} onMouseEnter={sfxHover} onClick={onCommit}>
