@@ -59,10 +59,48 @@ the section below.
   cleared on pause and on unmount.
 
 ### Changed
+- **Every amount is grouped in threes, everywhere.** `num()` now separates
+  with a no-break space — `LKR 1 250 000` — matching the way a figure is
+  typed into the field. The speech engine takes the separators back out
+  before it reads a number, so a total is still said as one figure and not
+  as three.
+- **She speaks more slowly.** The default rate drops from 0.78 to 0.70, the
+  Sinhala phonetic route from 0.71 to 0.64, and the recorded narration is
+  re-rendered at `length_scale` 1.36 with a 0.70s beat between sentences.
+  A machine that already carries a stored speech config keeps only the
+  choices the advisor made by hand; the pace comes from the new defaults.
+- **A voice is only ever chosen from the engines installed on the machine.**
+  The old ranking preferred anything called "natural", "neural" or "online",
+  and a Microsoft Online voice streams from a server — a runtime network call
+  (D1) hidden inside the voice picker. Online voices are now filtered out of
+  the studio's list and can never be selected automatically. Among what is
+  left the order is: a natural female engine, any natural one, then the
+  known-good names.
 - **The installer is rebuilt and stamped 2.0.0**
   (`release/Life Solution Setup 2.0.0.exe`, 95 MB). It carries the three intro
   films and the narration inside `app.asar`. It is still unsigned and still uses
   the default Electron icon.
+
+### Fixed
+- **Sinhala typed during the session reached the voice as letters.** A name, a
+  figure, a total — none of it can be given a hand-written transcription in
+  advance, so it went to an English engine as Sinhala script and came out as
+  nothing or as spelled-out characters. `utils/sinhala.js` now writes any
+  Sinhala text the way the hand-written lines are written — ආයුබෝවන් becomes
+  `aa-yu-boh-wan` — so the whole session is spoken in one accent. Checked
+  against the transcriptions already in the script: it reproduces them, down
+  to `pra-dhaa-na`, `chith-ra-pa-ta-yak` and `sing-ha-la`.
+- **Names and loan words are said as words, not spelled out.**
+  `data/pronunciation.js` holds the exceptions the letter-by-letter rules get
+  wrong — ජෙනී is "Jenny", ලැප්ටොප් is "laptop", රු. is "rupees" — and an
+  advisor can add a word without opening a component.
+- **`node tools/build-voice.mjs` could no longer start.** The data modules it
+  loads had picked up an extensionless import, which Node does not resolve, so
+  the narration could not be re-rendered at all. Those imports now carry `.js`.
+- **`jeni_begin` had no recording** and fell through to the Windows voice
+  mid-conversation. The Sinhala side now also covers every line that has no
+  hand-written transcription, by spelling it out the same way the live voice
+  does: 59 lines in each language, up from 52 in Sinhala.
 
 ### Removed
 - **The spoken opening.** `jeni_ask_name` and the three greeting lines
