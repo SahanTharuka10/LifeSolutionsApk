@@ -10,7 +10,7 @@ import { selectedDreams, dreamTotal } from '../data/dreams';
 import { lineText } from '../data/narration';
 import { num, firstName } from '../utils/format';
 import {
-  startMusic, stopMusic, duckMusic, setMood, setIntensity, setMuted, isMuted,
+  startMusic, stopMusic, setMood, setIntensity, setMuted, isMuted,
   sfxMilestone, sfxSuccess, sfxCrash, sfxHeartMonitor, sfxFlatline, sfxUndo, sfxDread, sfxTick,
   sfxClick, sfxHover, sfxPageTransition,
 } from '../utils/audio';
@@ -176,9 +176,11 @@ export default function DreamJourney({ lang }) {
      speaks the fixed scripted line of the same beat. Read together they
      say the same thing, and the fixed wording is what makes a recorded
      Sinhala voice possible at all. */
+  /* No duck here: the voice-over manager holds the score down for exactly as
+     long as the line runs. Ducking here as well used to arm a second restore
+     timer that could lift the music back up mid-sentence. */
   const beat = (text, id) => {
     setCaption(text);
-    duckMusic(0.035, 5);        // the voice always sits on top
     speakLine(id, L);
   };
 
@@ -201,7 +203,6 @@ export default function DreamJourney({ lang }) {
     at(t + 700, () => {
       const hello = line(`Hello ${name}.`, `Aayu-bo-wan, ${name}.`);
       setCaption(si ? `ආයුබෝවන්, ${name}.` : `Hello, ${name}.`);
-      duckMusic(0.035, 4);
       speakDynamic(hello, L);
     });
 
@@ -287,7 +288,6 @@ export default function DreamJourney({ lang }) {
       sfxSuccess();
       setIntensity(1);
       setMood('full', 3);
-      duckMusic(0.05, 5);
       beat(line(
         `${horizon} years. LKR ${num(grandTotal)}. And not one promise broken.`,
         `අවුරුදු ${horizon}ක්. රුපියල් ${num(grandTotal)}ක්. එකදු පොරොන්දුවක්වත් කැඩුණේ නැත.`,
@@ -389,6 +389,7 @@ export default function DreamJourney({ lang }) {
     stopMonitor.current?.();
     stopVoiceover();
     clearTimers();
+    stopMusic(0.8);
     setPhase('ready');
     setShown(0);
     setCaption(null);

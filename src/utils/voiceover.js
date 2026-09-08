@@ -24,7 +24,7 @@
 import { voiceLineText, voiceLinePhonetic } from '../data/voiceLines';
 import { toSpokenSinhala } from './sinhala';
 import { say, stopSpeech, hasVoiceFor, onUtteranceStart, onUtteranceEnd } from './speech';
-import { duckMusic } from './audio';
+import { duckForVoice } from './audio';
 
 const cache = new Map();
 let current = null;
@@ -101,6 +101,15 @@ let token = 0;    // rises on every start and every stop, so a late end event
                   // from a line we walked away from is ignored
 let watchdog = null;
 
+/* The score is held down for as long as the line actually runs, rather than
+   for a guessed number of seconds. Held here, at the one place that knows
+   when a line starts and when it has finished by any of its four routes. */
+let releaseDuck = null;
+
+function unduck() {
+  if (releaseDuck) { releaseDuck(); releaseDuck = null; }
+}
+
 function clearWatchdog() {
   if (watchdog) { clearTimeout(watchdog); watchdog = null; }
 }
@@ -117,6 +126,7 @@ function finish(forToken) {
   const ended = job;
   job = null;
   clearWatchdog();
+  unduck();
   current = null;
   notifyState(false, null, null, null);
   try { ended.onEnd?.(); } catch { /* the caller's problem, not ours */ }
@@ -128,6 +138,7 @@ function drain() {
   const next = queue.shift();
   token += 1;
   job = { ...next, token };
+  releaseDuck = duckForVoice();
   if (job.kind === 'line') routeLine(job);
   else routeDynamic(job);
 }
@@ -137,6 +148,7 @@ export function stopVoiceover() {
   queue = [];
   job = null;
   clearWatchdog();
+  unduck();
   if (current) {
     try { current.pause(); current.currentTime = 0; } catch { /* already stopped */ }
     current = null;
@@ -195,7 +207,6 @@ function routeLine(active) {
   const { id, text, token: mine } = active;
 
   stopSpeech();
-  duckMusic(0.015, 4);
 
   if (voiceMode === 'tts') { speakAloud(active, l); return; }
 
@@ -230,7 +241,6 @@ function routeLine(active) {
 
 function routeDynamic(active) {
   stopSpeech();
-  duckMusic(0.015, 3);
   speakAloud(active, norm(active.lang));
 }
 

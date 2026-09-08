@@ -12,6 +12,7 @@
 const STORAGE_KEY = 'life_solution_audio_config';
 
 let ctx = null;
+let limiter = null;
 let masterGain = null;
 let musicGain = null;
 let sfxGain = null;
@@ -57,10 +58,23 @@ function ac() {
     if (!AC) return null;
     ctx = new AC();
 
+    /* A limiter across the whole output. The film can stack the crash, the
+       dread drone, the monitor and the score on the same beat, and on a
+       laptop speaker that sums into distortion — which reads as a broken
+       app, not as drama. It sits after the master gain so pulling the
+       volume down never pushes the signal into it. */
+    limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+    limiter.connect(ctx.destination);
+
     // Master Gain
     masterGain = ctx.createGain();
     masterGain.gain.value = muted.master ? 0 : volumes.master;
-    masterGain.connect(ctx.destination);
+    masterGain.connect(limiter);
 
     // Music Gain
     musicGain = ctx.createGain();
@@ -189,7 +203,13 @@ function noise({ at = 0, duration = 0.6, peak = 0.3, filterType = 'lowpass', fre
 
 /* ---------- score & ambient moods ---------- */
 
-const BED = 0.15;
+/* Two bed levels. The film is scored and the music is part of the drama;
+   every other screen carries a quiet room tone under a conversation, which
+   has to stay below the point where anyone notices it is there. */
+export const BED_SCORE = 0.15;
+export const BED_AMBIENT = 0.055;
+
+let bed = BED_SCORE;
 
 const MOODS = {
   calm: {
@@ -245,12 +265,20 @@ const MOODS = {
       [196.00, 293.66, 392.00], // G
     ],
   },
+  /* The bed under the whole session: four slow chords, thirty-two seconds
+     round, and warm rather than bright — the lowpass sits at 1.2 kHz so it
+     reads as a room the family is sitting in and not as a track playing.
+
+     E carries through all four voicings, so the progression turns over
+     without a seam and never announces that it has started again. Two
+     detuned cents keep the pad from sounding like a held keyboard note. */
   ambient: {
-    bar: 7, pad: 0.09, bell: 0.04, arp: 0, drone: 0.02, pulse: 0,
-    filter: 1200, filterTop: 2000, detune: 0,
+    bar: 8, pad: 0.085, bell: 0.026, arp: 0, drone: 0.018, pulse: 0,
+    filter: 1200, filterTop: 1900, detune: 2,
     chords: [
       [261.63, 329.63, 392.00], // C
-      [220.00, 261.63, 329.63], // Am
+      [246.94, 293.66, 392.00], // G/B
+      [220.00, 261.63, 329.63], // Am7
       [174.61, 261.63, 329.63], // Fmaj7
     ],
   },
@@ -405,20 +433,24 @@ export function setIntensity(value) {
   });
 }
 
-export function startMusic(name = 'calm') {
+export function startMusic(name = 'calm', level = BED_SCORE) {
   const c = ac(); if (!c) return;
+  bed = level;
   if (!bus) {
     bus = c.createGain();
     bus.gain.value = 0.0001;
-    bus.gain.exponentialRampToValueAtTime(BED, c.currentTime + 2);
     bus.connect(musicGain || masterGain);
+    bus.gain.exponentialRampToValueAtTime(musicTarget(), c.currentTime + 2);
   } else {
-    bus.gain.setTargetAtTime(BED, c.currentTime, 0.8);
+    rampBus(1.6);
   }
   setMood(name, layers.length ? 2.6 : 3);
 }
 
 export function stopMusic(fade = 1.2) {
+  clearTimeout(duckTimer);
+  duckLevel = null;
+  voiceHolds = 0;
   if (!ctx || !bus) return;
   bus.gain.setTargetAtTime(0.0001, ctx.currentTime, Math.max(fade, 0.1) / 3);
   const outgoing = layers;
@@ -431,13 +463,62 @@ export function stopMusic(fade = 1.2) {
   setTimeout(() => { try { dying.disconnect(); } catch { /* detached */ } }, fade * 1000 + 250);
 }
 
+/* ---------- ducking ----------
+   Two things pull the score down, and they must not fight each other.
+
+   A voice *holds* the duck: the score drops when a line starts and comes
+   back when that same line reports it has finished, however long it ran.
+   Guessing the length with a timer is what used to let the music swell
+   back up in the middle of a sentence.
+
+   An effect *ducks for a fixed time* — the crash knows exactly how long
+   it needs. Its restore is a single tracked timer, so a second duck
+   replaces the first rather than racing it.
+
+   Whichever is lower wins, and the level is always recomputed from the
+   current state rather than assumed. */
+
+const VOICE_DUCK = 0.018;
+
+let duckLevel = null;
+let duckTimer = 0;
+let voiceHolds = 0;
+
+function musicTarget() {
+  if (voiceHolds > 0) return Math.min(VOICE_DUCK, bed);
+  if (duckLevel !== null) return Math.min(duckLevel, bed);
+  return bed;
+}
+
+function rampBus(seconds) {
+  if (!bus || !ctx) return;
+  bus.gain.setTargetAtTime(musicTarget(), ctx.currentTime, Math.max(seconds, 0.1) / 3);
+}
+
 export function duckMusic(to = 0.04, seconds = 2) {
   if (!bus || !ctx) return;
-  const b = bus;
-  b.gain.setTargetAtTime(to, ctx.currentTime, 0.2);
-  setTimeout(() => {
-    if (bus === b && ctx) b.gain.setTargetAtTime(BED, ctx.currentTime, 0.6);
+  clearTimeout(duckTimer);
+  duckLevel = to;
+  rampBus(0.6);
+  duckTimer = setTimeout(() => {
+    duckTimer = 0;
+    duckLevel = null;
+    rampBus(1.8);
   }, seconds * 1000);
+}
+
+/** Hold the score under a line for exactly as long as it speaks.
+    Returns the release, which is safe to call more than once. */
+export function duckForVoice() {
+  voiceHolds += 1;
+  rampBus(0.5);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    voiceHolds = Math.max(0, voiceHolds - 1);
+    rampBus(1.6);
+  };
 }
 
 /* ---------- interactive UI sound effects ---------- */
@@ -589,6 +670,7 @@ export function releaseAudio() {
     if (ctx) {
       try { ctx.close(); } catch { /* closed */ }
       ctx = null;
+      limiter = null;
       masterGain = null;
       musicGain = null;
       sfxGain = null;
