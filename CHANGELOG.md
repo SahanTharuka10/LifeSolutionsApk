@@ -76,6 +76,13 @@ the section below.
   cleared on pause and on unmount.
 
 ### Changed
+- **The narration is recorded in a higher-quality voice.** `en_GB-cori-high`
+  replaces `en_GB-jenny_dioco-medium` — the same British female register at
+  Piper's "high" tier rather than "medium" (a 114MB model against 63MB, both
+  at 22.05kHz). It carries every Sinhala phoneme eSpeak produces, same as
+  before. All 118 lines are re-rendered. The voice is one constant at the top
+  of `tools/build-voice.mjs`; `jenny` and `alba` are still on disk, so going
+  back is one word and one `--force` run.
 - **Every amount is grouped in threes, everywhere.** `num()` now separates
   with a no-break space — `LKR 1 250 000` — matching the way a figure is
   typed into the field. The speech engine takes the separators back out

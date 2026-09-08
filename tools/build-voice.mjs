@@ -15,8 +15,13 @@
 
      mkdir .voicebuild && cd .voicebuild
      # piper_windows_amd64.zip  -> extract so .voicebuild/piper/piper.exe exists
-     # en_GB-jenny_dioco-medium.onnx      -> jenny.onnx
-     # en_GB-jenny_dioco-medium.onnx.json -> jenny.onnx.json
+     # en_GB-cori-high.onnx      -> cori.onnx
+     # en_GB-cori-high.onnx.json -> cori.onnx.json
+
+   VOICE below names the model. `cori` is en_GB at Piper's "high"
+   quality tier; `jenny` (en_GB medium) and `alba` (en_GB medium,
+   Scottish) are the two it was chosen over. Change the one word
+   and re-run with --force to hear a different one.
 
    Then:
 
@@ -50,14 +55,17 @@ import * as lamejs from '@breezystack/lamejs';
 
 const ROOT = process.cwd();
 const BUILD = path.join(ROOT, '.voicebuild');
+/** The voice everything is recorded in. See the setup notes above. */
+const VOICE = 'cori';
+
 const PIPER = path.join(BUILD, 'piper', 'piper.exe');
-const MODEL = path.join(BUILD, 'jenny.onnx');
-const CONFIG = path.join(BUILD, 'jenny.onnx.json');
+const MODEL = path.join(BUILD, `${VOICE}.onnx`);
+const CONFIG = path.join(BUILD, `${VOICE}.onnx.json`);
 
 /* The same voice, phonemised as Sinhala. Written next to the model rather
    than kept in the repository: it is derived from the model's own config,
    and it belongs to the build, not to the app. */
-const SI_CONFIG = path.join(BUILD, 'jenny-si.onnx.json');
+const SI_CONFIG = path.join(BUILD, `${VOICE}-si.onnx.json`);
 
 /* Unhurried and warm: a storyteller's pace, not a announcement.
    length_scale stretches every phoneme; sentence_silence is the beat
@@ -67,7 +75,7 @@ const SI_CONFIG = path.join(BUILD, 'jenny-si.onnx.json');
    The stretch was raised from 1.22 because the client is listening in
    their second language, often to figures — a word missed is a point
    missed, and there is no way to ask her to say it again. */
-const VOICE = {
+const PACE = {
   length_scale: '1.36',
   sentence_silence: '0.70',
   noise_scale: '0.72',
@@ -177,10 +185,10 @@ for (const lang of targets) {
         '--model', MODEL,
         '--config', sinhala ? SI_CONFIG : CONFIG,
         '--output_file', wavPath,
-        '--length_scale', VOICE.length_scale,
-        '--sentence_silence', VOICE.sentence_silence,
-        '--noise_scale', VOICE.noise_scale,
-        '--noise_w', VOICE.noise_w,
+        '--length_scale', PACE.length_scale,
+        '--sentence_silence', PACE.sentence_silence,
+        '--noise_scale', PACE.noise_scale,
+        '--noise_w', PACE.noise_w,
       ], { input: text, stdio: ['pipe', 'ignore', 'ignore'] });
 
       const { mp3, seconds } = wavToMp3(wavPath);
