@@ -39,13 +39,17 @@ const BEHIND = 100;
    A dream with no entry here still has its card, its dot on the axis and its
    spoken line; it simply does not add scenery. */
 const STAGE = [
-  { id: 'travel', place: 'translate(130 -214)', flyIn: -620 },
-  { id: 'house', place: 'translate(-125 -24) scale(1.15)' },
+  /* sky first: the plane flies in from the left and holds */
+  { id: 'travel', place: 'translate(168 -188) scale(1.22)', flyIn: -640 },
+  /* house behind the household — left of centre, up the hill */
+  { id: 'house', place: 'translate(-200 -38) scale(1.32)' },
   { id: 'wedding', place: `translate(210 ${BEHIND - 2}) scale(.5)` },
   { id: 'child_wedding', place: `translate(268 ${BEHIND + 2}) scale(.44)` },
   { id: 'retirement', place: 'translate(336 96) scale(.46)' },
-  { id: 'vehicle', place: 'translate(70 66) scale(.82)', slideFrom: 130 },
-  { id: 'land', place: 'translate(288 96) scale(.6)' },
+  /* car on the open grass to the right of the people */
+  { id: 'vehicle', place: 'translate(28 72) scale(.9)', slideFrom: 160 },
+  /* deed held up in the foreground, clear of the timeline */
+  { id: 'land', place: 'translate(276 32) scale(.78)' },
 ];
 
 /* Higher studies and the children's education are deliberately absent: they
@@ -86,46 +90,44 @@ function PropDefs() {
  * title, gripped at both edges and turned towards them.
  */
 function LandDeed({ si }) {
-  const title = si ? 'ඉඩම් ඔප්පුව' : 'PROPERTY DETAILS';
   const finger = (x, i) => (
-    <rect key={`${x}-${i}`} x={x} y={-14 + i * 16} width="26" height="13" rx="6.5"
+    <rect key={`${x}-${i}`} x={x} y={-16 + i * 17} width="28" height="14" rx="7"
       fill="#F2C39A" stroke="#D69C72" strokeWidth="1.2" />
   );
 
   return (
     <g>
-      {/* forearms, entering from below the frame */}
-      <path d="M-104 128 C-100 88 -94 56 -86 30" stroke="url(#dp-arm)" strokeWidth="26" strokeLinecap="round" fill="none" />
-      <path d="M104 128 C100 88 94 56 86 30" stroke="url(#dp-arm)" strokeWidth="26" strokeLinecap="round" fill="none" />
-      <circle cx="-84" cy="24" r="17" fill="#EFBE97" />
-      <circle cx="84" cy="24" r="17" fill="#EFBE97" />
+      <path d="M-112 120 C-106 78 -98 48 -90 22" stroke="url(#dp-arm)" strokeWidth="28" strokeLinecap="round" fill="none" />
+      <path d="M112 120 C106 78 98 48 90 22" stroke="url(#dp-arm)" strokeWidth="28" strokeLinecap="round" fill="none" />
+      <circle cx="-88" cy="18" r="18" fill="#EFBE97" />
+      <circle cx="88" cy="18" r="18" fill="#EFBE97" />
 
-      {/* the document */}
-      <rect x="-86" y="-60" width="172" height="118" rx="5" fill="#C9BB99" opacity=".45" transform="translate(4 5)" />
-      <rect x="-86" y="-60" width="172" height="118" rx="5" fill="url(#paper)" stroke="#D8C9A6" strokeWidth="2" />
+      {/* a file, not a blank sheet — tab on the left, heading across the top */}
+      <rect x="-92" y="-68" width="184" height="128" rx="6" fill="#C9BB99" opacity=".45" transform="translate(5 6)" />
+      <path d="M-92 -52 h-16 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6 h40 v26 Z" fill="url(#dp-deed-head)" />
+      <rect x="-92" y="-68" width="184" height="128" rx="6" fill="url(#paper)" stroke="#D8C9A6" strokeWidth="2.2" />
 
-      <path d="M-86 -55 a5 5 0 0 1 5 -5 h162 a5 5 0 0 1 5 5 v23 h-172 Z" fill="url(#dp-deed-head)" />
-      <text className="deed-title" x="0" y="-39" textAnchor="middle" fontSize="14" fill="#FFFFFF">{title}</text>
+      <path d="M-92 -62 a6 6 0 0 1 6 -6 h172 a6 6 0 0 1 6 6 v28 h-184 Z" fill="url(#dp-deed-head)" />
+      <text className="deed-title" x="0" y="-44" textAnchor="middle" fontSize="13" fill="#FFFFFF">PROPERTY DETAILS</text>
+      {si && (
+        <text className="deed-title si" x="0" y="-28" textAnchor="middle" fontSize="11" fill="#E6FFFB">ඉඩම් ඔප්පුව</text>
+      )}
 
-      {/* the survey plan */}
-      <rect x="-74" y="-22" width="66" height="52" rx="2" fill="#E4F5F1" stroke="#0E8C7E" strokeWidth="1.6" strokeDasharray="5 3" />
-      <path d="M-74 4 L-41 -22 L-8 4 L-41 30 Z" fill="#14B8A6" opacity=".22" />
-      <circle cx="-41" cy="4" r="4" fill="#0E8C7E" />
+      <rect x="-78" y={si ? -12 : -22} width="70" height="56" rx="2" fill="#E4F5F1" stroke="#0E8C7E" strokeWidth="1.8" strokeDasharray="5 3" />
+      <path d={`M-78 ${si ? 16 : 6} L-43 ${si ? -12 : -22} L-8 ${si ? 16 : 6} L-43 ${si ? 44 : 34} Z`} fill="#14B8A6" opacity=".22" />
+      <circle cx="-43" cy={si ? 16 : 6} r="4.2" fill="#0E8C7E" />
 
-      {/* the wording beside it */}
-      {[-18, -6, 6, 18].map((y) => (
-        <rect key={y} x="2" y={y} width={y === 18 ? 44 : 70} height="4.5" rx="2.2" fill="#BFB49A" opacity=".8" />
+      {(si ? [-8, 6, 20, 34] : [-18, -6, 6, 20]).map((y) => (
+        <rect key={y} x="6" y={y} width={y === (si ? 34 : 20) ? 46 : 74} height="5" rx="2.4" fill="#BFB49A" opacity=".85" />
       ))}
 
-      {/* signed, and sealed */}
-      <path d="M-72 44 q10 -9 18 -1 q7 7 16 -3" stroke="#3F4A63" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <circle cx="58" cy="40" r="14" fill="#F0B429" />
-      <circle cx="58" cy="40" r="9.5" fill="none" stroke="#B77F0A" strokeWidth="1.6" />
-      <path d="M58 33 l2.2 4.6 l5 .7 l-3.6 3.5 .9 5 -4.5 -2.4 -4.5 2.4 .9 -5 -3.6 -3.5 5 -.7 Z" fill="#8A5D05" />
+      <path d="M-76 50 q12 -10 20 -1 q8 8 18 -4" stroke="#3F4A63" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      <circle cx="62" cy="46" r="15" fill="#F0B429" />
+      <circle cx="62" cy="46" r="10" fill="none" stroke="#B77F0A" strokeWidth="1.6" />
+      <path d="M62 38 l2.4 5 l5.4 .8 l-4 3.8 1 5.4 -4.8 -2.6 -4.8 2.6 1 -5.4 -4 -3.8 5.4 -.8 Z" fill="#8A5D05" />
 
-      {/* fingers, over the front of the sheet */}
-      <g>{[0, 1, 2, 3].map((i) => finger(-98, i))}</g>
-      <g>{[0, 1, 2, 3].map((i) => finger(72, i))}</g>
+      <g>{[0, 1, 2, 3].map((i) => finger(-104, i))}</g>
+      <g>{[0, 1, 2, 3].map((i) => finger(76, i))}</g>
     </g>
   );
 }

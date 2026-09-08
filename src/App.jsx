@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate, NavLink, useLocation } from 'react-router-dom';
-import { LogOut, ShieldCheck, Volume2, VolumeX, Check, Sliders, Mic } from 'lucide-react';
+import { LogOut, ShieldCheck, Volume2, VolumeX, Check, Sliders } from 'lucide-react';
 
 import Login from './components/Login';
 import AdminDashboard from './components/AdminDashboard';

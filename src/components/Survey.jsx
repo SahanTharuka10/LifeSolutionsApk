@@ -5,20 +5,21 @@ import { Sparkles, RotateCcw, Info } from 'lucide-react';
 import JeniCharacter from './JeniCharacter';
 import QuestionCard, { GroupHeader, AnsweredRow } from './SurveyQuestion';
 import { QUESTIONS, visibleQuestions, isAnswered } from '../data/questions';
-import { OPENING, helloSay, summary, SUMMARY_NOTE, TO_DREAMS } from '../data/jeni';
+import { OPENING, summary, SUMMARY_NOTE, TO_DREAMS } from '../data/jeni';
 import { onVoiceStateChange } from '../utils/voiceover';
 import { createDialogue } from '../utils/dialogue';
 import { sfxClick, sfxCardSelect, sfxPageTransition } from '../utils/audio';
-import { t, firstName } from '../utils/format';
+import { t } from '../utils/format';
 
 /* ============================================================
    STAGE 1 — the details, taken with Jeni in the room
    ------------------------------------------------------------
    The card stack is the client's, the voice is hers. She asks
    each question out loud; the card carrying it appears as she
-   starts, and its controls arrive when she stops. Her name for
-   the client comes from the intro film, so the first thing she
-   says here already knows who she is talking to.
+   starts, and its controls arrive when she stops. The name comes
+   from the intro film so the first card is already answered, but
+   she never reads it back. She answers it with one fixed line
+   and then explains what she will ask.
    ============================================================ */
 
 const DRAFT_KEY = 'ls_survey_draft';
@@ -71,7 +72,7 @@ const Survey = ({ lang, advisor }) => {
     dialogue.current?.say(...steps);
   }, []);
 
-  /* ---- she opens, knowing the name already ---- */
+  /* ---- she opens. The name is already on the card; she does not say it. ---- */
   useEffect(() => {
     const runner = createDialogue({
       lang: () => langRef.current,
@@ -81,16 +82,9 @@ const Survey = ({ lang, advisor }) => {
     });
     dialogue.current = runner;
 
-    const who = firstName(introName || readDraft().fullName);
+    const known = String(introName || readDraft().fullName || '').trim().length >= 3;
     runner.say(
-      who && {
-        text: {
-          en: OPENING.hello.en.replace('{name}', who),
-          si: OPENING.hello.si.replace('{name}', who),
-          siSay: helloSay(who, 'SI'),
-        },
-        think: 900,
-      },
+      known && { text: OPENING.hello, voiceId: 'jeni_hello', think: 900 },
       { text: OPENING.intro, voiceId: 'jeni_intro' },
       { text: OPENING.begin, voiceId: 'jeni_begin', greets: true },
     );
@@ -147,6 +141,9 @@ const Survey = ({ lang, advisor }) => {
     if (q.type === 'childAges') setAnswers((p) => ({ ...p, children: childRows }));
     setCommitted((p) => new Set(p).add(q.id));
     setEditing(null);
+    if (q.id === 'fullName') {
+      says({ text: OPENING.hello, voiceId: 'jeni_hello', think: 280 });
+    }
   };
 
   const pick = (q, value) => {

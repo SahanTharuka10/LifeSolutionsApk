@@ -14,7 +14,7 @@ import {
   sfxClick, sfxDreamAdd, sfxDreamRemove,
   sfxCardSelect, sfxSparkle, sfxPageTransition
 } from '../utils/audio';
-import { speakLine } from '../utils/voiceover';
+import { speakLine, stopVoiceover } from '../utils/voiceover';
 
 const ICONS = { GraduationCap, Home, Map: MapIcon, Car, Heart, BookOpen, Gift, HeartPulse, Users, Plane, Briefcase, Unlock, Sunset };
 
@@ -53,7 +53,9 @@ export default function DreamPlan({ lang }) {
   useEffect(() => {
     if (!hasClient) return;
     setChat([{ id: 'j0', from: 'jeni', text: FIRST_PICK }]);
-  }, [hasClient]);
+    speakLine('jeni_first_pick', L);
+    return () => stopVoiceover();
+  }, [hasClient, L]);
 
   const jeniSays = (pair, voiceKey = null) => {
     msgId.current += 1;
@@ -81,7 +83,7 @@ export default function DreamPlan({ lang }) {
     return (
       <div className="card card-pad" style={{ maxWidth: 520, margin: '80px auto', textAlign: 'center' }}>
         <h3>{si ? 'මුලින්ම තොරතුරු පුරවන්න' : 'Fill the intake form first'}</h3>
-        <button className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => navigate('/chat')}>
+        <button className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => navigate('/survey')}>
           {si ? 'ප්‍රශ්නාවලියට යන්න' : 'Go to the form'}
         </button>
       </div>

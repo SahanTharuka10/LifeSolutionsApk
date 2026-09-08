@@ -231,7 +231,7 @@ export default function SoundVoiceStudio({ isOpen, onClose, lang = 'EN' }) {
 
   const testDynamicName = () => {
     sfxClick();
-    const sample = si ? 'ආයුබෝවන් කසුන්, ඔබේ සිහින සැලසුම සූදානම්.' : 'Hello Kasun, your dream life plan is ready.';
+    const sample = si ? 'ඔබේ සිහින සැලසුම සූදානම්.' : 'Your dream life plan is ready.';
     speakDynamic(sample, lang);
   };
 

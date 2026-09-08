@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, Mic, EyeOff } from 'lucide-react';
+import { EyeOff } from 'lucide-react';
 import { onVoiceStateChange } from '../utils/voiceover';
 
 export default function VoiceCaptionOverlay({ lang = 'EN' }) {
@@ -28,23 +28,10 @@ export default function VoiceCaptionOverlay({ lang = 'EN' }) {
         transition={{ duration: 0.28, ease: 'easeOut' }}
       >
         <div className="caption-content">
-          <div className="caption-badge">
-            <span className="caption-live-dot" />
-            <Mic size={13} color="var(--gold)" />
-            <span>{state.mode?.toUpperCase() || 'VOICE'}</span>
-          </div>
-
+          <span className="caption-live-dot" />
           <div className={si ? 'si caption-text' : 'caption-text'}>
-            "{state.text}"
+            {state.text}
           </div>
-
-          <div className="caption-equalizer">
-            <span className="bar b1" />
-            <span className="bar b2" />
-            <span className="bar b3" />
-            <span className="bar b4" />
-          </div>
-
           <button
             className="caption-dismiss"
             onClick={() => setDismissed(true)}

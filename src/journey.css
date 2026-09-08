@@ -21,10 +21,11 @@
 
 .journey-scene {
   /* the world occupies the upper band; the timeline owns the lower one */
-  position: absolute; left: 0; right: 0; top: 0; bottom: 248px; z-index: 0;
+  position: absolute; left: 0; right: 0; top: 0; bottom: 266px; z-index: 0;
   transition: transform 1.8s cubic-bezier(.22,1,.36,1), filter 1.4s ease;
 }
 .journey-scene .scene-svg { width: 100%; height: 100%; display: block; }
+.journey-scene-layer { position: absolute; inset: 0; }
 
 /* a slow push-in as the years accumulate */
 .journey-scene.building { transform: scale(1.04); }
@@ -75,44 +76,51 @@
   background: rgba(30,41,59,.6); border-color: rgba(148,163,184,.3); color: #CBD5E1;
 }
 
-/* ---------- running total ---------- */
+/* ---------- running total, under the timeline ----------
+   The figure used var(--ink), which is the light console colour, on a
+   white card sitting in the sky — so LKR 16 000 000 was on the frame
+   and still unreadable. It now sits centred under the years, in the
+   dark ink the rest of the film chrome uses. */
 
 .journey-total {
-  position: absolute; z-index: 4; right: 38px; top: 100px; width: 258px;
-  padding: 18px 22px; border-radius: 20px; text-align: right;
-  background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.9);
-  box-shadow: 0 18px 40px rgba(15,23,42,.14); backdrop-filter: blur(14px) saturate(1.2);
-  transition: background 1.2s ease, border-color 1.2s ease;
-}
-.journey-root[data-dark='true'] .journey-total {
-  background: rgba(15,23,42,.68); border-color: rgba(148,163,184,.24);
+  position: absolute; z-index: 4; left: 50%; right: auto; top: auto; bottom: 0;
+  transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 16px);
+  padding: 2px 12px 0; text-align: center;
+  background: transparent; border: none; box-shadow: none; backdrop-filter: none;
 }
 .journey-total-label {
-  font-size: .64rem; font-weight: 750; letter-spacing: .13em;
-  text-transform: uppercase; color: var(--ink-3);
+  font-family: var(--font-ui); font-size: .66rem; font-weight: 750;
+  letter-spacing: .14em; text-transform: uppercase; color: #55627E;
+  text-shadow: 0 1px 2px rgba(255,255,255,.55);
 }
 .journey-total-value {
-  font-family: var(--font-display); font-size: 1.74rem; font-weight: 800;
-  letter-spacing: -.025em; color: var(--ink); margin-top: 2px;
-  font-variant-numeric: tabular-nums; transition: color .8s ease;
+  font-family: var(--font-ui); font-size: 1.55rem; font-weight: 750;
+  letter-spacing: -.02em; color: #101A2E; margin-top: 1px; line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(255,255,255,.7);
 }
-.journey-root[data-dark='true'] .journey-total-value,
-.journey-root[data-dark='true'] .journey-total-value { color: #F8FAFC; }
-.journey-total.zero .journey-total-value { color: #F87171; }
+.journey-root[data-dark='true'] .journey-total-label {
+  color: #8B97B4; text-shadow: none;
+}
+.journey-root[data-dark='true'] .journey-total-value {
+  color: #F8FAFC; text-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+.journey-total.zero .journey-total-value { color: #F87171; text-shadow: none; }
 .journey-total-bar {
-  height: 6px; border-radius: 99px; background: rgba(148,163,184,.3);
-  margin-top: 11px; overflow: hidden;
+  width: min(200px, 100%); height: 5px; border-radius: 99px;
+  background: rgba(148,163,184,.3); margin: 7px auto 0; overflow: hidden;
 }
 .journey-total-bar span {
   display: block; width: 0; height: 100%; border-radius: 99px;
-  background: linear-gradient(90deg, #8B5CF6, #0EA5E9, #10B981);
+  background: linear-gradient(90deg, #2A3D8F, #0F6E63, #D4A83C);
 }
 
 /* ---------- timeline ---------- */
 
 .journey-timeline {
-  position: relative; z-index: 3; height: 192px;
-  margin: auto 46px 86px;
+  position: relative; z-index: 3; height: 210px;
+  margin: auto 46px 96px;
 }
 .journey-line {
   position: absolute; left: 0; right: 0; top: 50%; height: 3px;
@@ -176,14 +184,15 @@
   font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em;
 }
 .journey-card-name {
-  font-size: .84rem; font-weight: 650; color: var(--ink); margin-top: 1px; line-height: 1.35;
+  font-size: .84rem; font-weight: 650; color: #101A2E; margin-top: 1px; line-height: 1.35;
 }
 .journey-card-amt {
-  font-size: .78rem; color: var(--ink-3); margin-top: 2px;
+  font-size: .78rem; color: #55637D; margin-top: 2px;
   font-weight: 650; font-variant-numeric: tabular-nums;
 }
 .journey-root[data-dark='true'] .journey-card-name { color: #E8EDF7; }
 .journey-root[data-dark='true'] .journey-card-amt { color: #94A3B8; }
+.journey-root[data-dark='true'] .journey-yearmark-label { color: #8B97B4; }
 
 /* ---------- narration caption ---------- */
 
@@ -206,11 +215,33 @@
 }
 .journey-overlay.dark { background: rgba(6,10,20,.955); }
 .journey-overlay-inner { max-width: 640px; }
-.journey-overlay h2 { font-size: 2.2rem; line-height: 1.22; letter-spacing: -.03em; }
+.journey-overlay-recap { max-width: 720px; width: min(720px, 100%); }
+.journey-overlay h2 { font-size: 2.2rem; line-height: 1.22; letter-spacing: -.03em; color: #101A2E; }
 .journey-overlay.dark h2 { color: #F8FAFC; }
-.journey-overlay p { color: var(--ink-2); margin-top: 12px; font-size: 1.02rem; line-height: 1.7; }
+.journey-overlay p { color: #33415C; margin-top: 12px; font-size: 1.02rem; line-height: 1.7; }
 .journey-overlay.dark p { color: #97A3B8; }
-
+.journey-recap-title { font-size: 1.55rem !important; text-align: left; margin-bottom: 14px; }
+.journey-recap {
+  display: grid; gap: 6px; text-align: left;
+  max-height: min(38vh, 320px); overflow-y: auto;
+  padding-right: 4px;
+}
+.journey-recap-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; border-radius: 10px;
+  background: rgba(248,250,252,.06);
+}
+.journey-recap-bar { width: 6px; height: 28px; border-radius: 99px; flex-shrink: 0; }
+.journey-recap-name { flex: 1; font-weight: 600; color: #F1F5F9; font-size: .9rem; }
+.journey-recap-year { color: #94A3B8; font-size: .8rem; font-weight: 650; flex-shrink: 0; }
+.journey-recap-amt {
+  font-family: var(--font-display); font-weight: 750; color: #F8FAFC;
+  min-width: 118px; text-align: right; font-size: .92rem; flex-shrink: 0;
+}
+.journey-recap-note {
+  text-align: left; margin-top: 14px; font-size: .85rem; line-height: 1.55;
+  color: #97A3B8;
+}
 .journey-play {
   margin-top: 26px;
   background: linear-gradient(135deg, #7C3AED, #2563EB);
@@ -222,13 +253,7 @@
 .journey-flatline { margin-bottom: 20px; display: flex; justify-content: center; }
 
 @media (max-width: 1180px) {
-  /* The total used to drop into the flow here and run the full width of the
-     frame. The sky is the only place the film has to put a roof, a
-     mortarboard or an aeroplane, and a white bar across it left nowhere for
-     any of them — it also buried the year badge underneath itself. It stays
-     a corner card at this size too, just a smaller one. */
-  .journey-total { right: 26px; width: 226px; padding: 14px 18px; }
-  .journey-total-value { font-size: 1.42rem; }
+  .journey-total-value { font-size: 1.38rem; }
   .journey-card { width: 134px; }
   .journey-caption { font-size: .94rem; width: calc(100% - 60px); }
 }
@@ -502,8 +527,15 @@
 }
 .journey-yearmark-label {
   font-size: .68rem; font-weight: 750; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--ink-3); margin-top: 2px;
+  text-transform: uppercase; color: #55627E; margin-top: 2px;
 }
+.journey-yearmark-dream {
+  margin-top: 10px; padding-top: 10px;
+  border-top: 2px solid var(--line);
+  text-align: left;
+}
+.journey-yearmark-dream .journey-card-name { margin-top: 0; }
+.journey-yearmark-dream .journey-card-amt { margin-top: 1px; }
 
 /* ---------- premium finish ---------- */
 
@@ -531,11 +563,6 @@
 .journey-root[data-dark='true'] .journey-card {
   background: rgba(16,24,40,.72);
   border-color: rgba(148,163,184,.16);
-}
-
-.journey-total {
-  background: rgba(255,255,255,.86);
-  box-shadow: 0 2px 8px rgba(14,22,38,.05), 0 22px 52px rgba(14,22,38,.15);
 }
 
 .journey-dot { box-shadow: 0 3px 10px rgba(14,22,38,.22), inset 0 1px 0 rgba(255,255,255,.3); }

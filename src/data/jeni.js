@@ -20,15 +20,16 @@ import { num } from '../utils/format.js';
 
 /* ---------- the opening exchange ----------
    The film ends on one quiet field: the client types their name and goes
-   on. Jeni says nothing until stage one, where she greets them once, by
-   name, and explains what she is about to ask for. */
+   on. Jeni never reads the name back. She answers it with one fixed line
+   and then explains what she is about to ask for. */
 
 export const OPENING = {
   nameLabel: { en: 'Your name', si: 'ඔබේ නම' },
   namePlaceholder: { en: 'Type your name', si: 'ඔබේ නම ලියන්න' },
   hello: {
-    en: 'Hello {name}. It is good to meet you.',
-    si: 'ආයුබෝවන් {name}. ඔබව හමුවීම සතුටක්.',
+    en: 'What a good name.',
+    si: 'හරිම හොඳ නමක්.',
+    siSay: 'Ha-ri-ma hon-da na-mak.',
   },
   intro: {
     en: "I am Jeni. I will ask you a few short things about yourself — it takes about two minutes, and none of it leaves this laptop.",
@@ -39,13 +40,6 @@ export const OPENING = {
     si: 'එහෙනම් පටන් ගමු.',
   },
 };
-
-/** The greeting with the client's own name, written for the speech engine.
-    Sinhala has no voice on Windows, so it is spelled out the way the film
-    narration is. */
-export const helloSay = (name, lang) => (lang === 'SI' || lang === 'si'
-  ? `Aayu-boh-wan ${name}. Oba-wa ha-mu-wee-ma sa-thu-tak.`
-  : `Hello ${name}. It is good to meet you.`);
 
 /* ---------- after the intake, before the goals ---------- */
 
@@ -154,7 +148,6 @@ function dependants(a, kids) {
  * `TO_DREAMS` follows it as the hand-over.
  */
 export function summary(a) {
-  const name = String(a.fullName || '').trim().split(/\s+/)[0];
   const age = Number(a.age) || 30;
   const years = Math.max(1, 60 - age);
   const income = Number(a.monthlyIncome) || 0;
@@ -163,9 +156,9 @@ export function summary(a) {
 
   return [
     {
-      en: `So, ${name}. You are ${age}, with about ${years} working years between here and sixty.`,
-      si: `එහෙනම්, ${name}. ඔබට වයස ${age}යි, මෙතන ඉඳන් හැට වෙනකම් වැඩ කරන අවුරුදු ${years}ක් විතර තියෙනවා.`,
-      siSay: `E-he-nam, ${name}. Oba-ta wa-ya-sa ${age}yi, me-tha-na in-dan ha-ta we-na-kam wada ka-ra-na awu-ru-du ${years}k wi-tha-ra thi-ye-na-waa.`,
+      en: `You are ${age}, with about ${years} working years between here and sixty.`,
+      si: `ඔබට වයස ${age}යි, මෙතන ඉඳන් හැට වෙනකම් වැඩ කරන අවුරුදු ${years}ක් විතර තියෙනවා.`,
+      siSay: `Oba-ta wa-ya-sa ${age}yi, me-tha-na in-dan ha-ta we-na-kam wada ka-ra-na awu-ru-du ${years}k wi-tha-ra thi-ye-na-waa.`,
     },
     dependants(a, kids),
     {
@@ -233,6 +226,11 @@ export const READY_TO_WATCH = {
    ============================================================ */
 
 export const VOICE_LINES = {
+  hello: {
+    en: 'What a good name.',
+    si: 'හරිම හොඳ නමක්.',
+    siSay: 'Ha-ri-ma hon-da na-mak.',
+  },
   intro: {
     en: 'I am Jeni. I will ask you a few short things about yourself. It takes about two minutes, and none of it leaves this laptop.',
     si: 'මම ජෙනී. මම ඔබ ගැන කුඩා දේවල් කිහිපයක් අහනවා. විනාඩි දෙකයි, ඒ කිසිවක් මේ ලැප්ටොප් එකෙන් පිටතට යන්නේ නෑ.',

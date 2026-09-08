@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   GraduationCap, Home, Map as MapIcon, Car, Heart, BookOpen, Gift, HeartPulse, Users, Plane,
@@ -19,12 +19,18 @@ import { speakLine, speakDynamic, stopVoiceover, setVoiceoverMuted } from '../ut
 
 const ICONS = { GraduationCap, Home, Map: MapIcon, Car, Heart, BookOpen, Gift, HeartPulse, Users, Plane, Briefcase, Unlock, Sunset };
 
+/* Chrome that appears mid-film fades rather than popping. Short enough that
+   it still lands with the beat, long enough that the eye can follow it. */
+const EASE = [0.22, 1, 0.36, 1];
+const FADE = { duration: 0.48, ease: EASE };
+const FADE_SLOW = { duration: 0.72, ease: EASE };
+const STILL = { duration: 0 };
+
 /* The film runs about a minute and a half and is deliberately unhurried:
    the timeline should feel like years passing, not a progress bar
    filling. The dream beats stretch or compress so the running time
    holds whether the client picked three dreams or nine. */
 const RUNTIME = {
-  greeting: 2900,
   intro: 8000,
   /* The years are walked one at a time. A year with something in it is
      given room to breathe; an empty year is passed over quickly, which
@@ -74,6 +80,9 @@ export default function DreamJourney({ lang }) {
   const navigate = useNavigate();
   const si = lang === 'SI';
   const L = si ? 'si' : 'en';
+  const reduce = useReducedMotion();
+  const fade = reduce ? STILL : FADE;
+  const fadeSlow = reduce ? STILL : FADE_SLOW;
 
   const record = useMemo(() => {
     try { return JSON.parse(localStorage.getItem('ls_active_client') || 'null'); } catch { return null; }
@@ -111,6 +120,7 @@ export default function DreamJourney({ lang }) {
      all three land together with the impact in the audio. */
   const [impact, setImpact] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
+  const [showRecap, setShowRecap] = useState(false);
 
   const timers = useRef([]);
   const stopMonitor = useRef(null);
@@ -143,7 +153,7 @@ export default function DreamJourney({ lang }) {
   const runtimeLabel = useMemo(() => {
     const years = horizon;
     const withGoals = new Set(dreams.map((d) => Math.max(1, Math.min(years, d.year - baseYear)))).size;
-    const ms = RUNTIME.greeting + RUNTIME.intro
+    const ms = RUNTIME.intro
       + withGoals * (RUNTIME.yearMove + RUNTIME.arrivalHold + RUNTIME.dreamHold + RUNTIME.progressHold)
       + (years - withGoals) * (RUNTIME.yearMoveEmpty + RUNTIME.yearEmptyHold)
       + RUNTIME.achieved + RUNTIME.accident + RUNTIME.hospital
@@ -215,28 +225,17 @@ export default function DreamJourney({ lang }) {
     setYearMark(0);
     setCardIdx(-1);
     setImpact(false);
+    setShowRecap(false);
     setPhase('intro');
     startMusic('calm');
 
     let t = 0;
 
-    /* ---- opening: greet them by name ---- */
-    at(t + 700, () => {
-      const hello = line(`Hello ${name}.`, `Aayu-bo-wan, ${name}.`);
-      const greeting = si ? `ආයුබෝවන්, ${name}.` : `Hello, ${name}.`;
-      speakDynamic(hello, L, { onStart: () => setCaption(greeting) });
-    });
+    /* ---- opening. The name stays on the title; it is never spoken. ---- */
+    at(t + 700, () => beat(lineText('open_1', L), 'open_1'));
+    at(t + 4100, () => beat(lineText('open_2', L), 'open_2'));
 
-    at(t + 3600, () => beat(line(
-      `${name}. What you are about to see is not a chart. It is your life, laid out year by year.`,
-      `${name}. ඔබ දැන් දකින්නට යන්නේ ප්‍රස්ථාරයක් නොවේ. එය ඔබේ ජීවිතයයි — වසරින් වසර.`,
-    ), 'open_1'));
-    at(t + 7000, () => beat(line(
-      'Every single thing on this line, you are paying for yourself.',
-      'මේ රේඛාවේ ඇති සෑම දෙයක්ම, ඔබ විසින්ම ගෙවනවා.',
-    ), 'open_2'));
-
-    t += RUNTIME.greeting + RUNTIME.intro;
+    t += RUNTIME.intro;
     at(t, () => {
       setPhase('building');
       setLineFill({ pct: 0, dur: 0 });
@@ -282,9 +281,11 @@ export default function DreamJourney({ lang }) {
         at(t + RUNTIME.arrivalHold + k * RUNTIME.dreamHold, () => {
           setShown(i + 1);
           setPulse(i);
-          setCardIdx(i);
           sfxMilestone(i);
           setIntensity(dreams.length > 1 ? i / (dreams.length - 1) : 1);
+          /* The prop starts moving first. The name on the badge follows a
+             beat later, so the frame does not fill all at once. */
+          at(reduce ? 0 : 280, () => setCardIdx(i));
           beat(`${dreamLabel(d)} — ${lineText(`dream_${d.id}`, L) || ''}`.trim(), `dream_${d.id}`);
         });
       });
@@ -315,10 +316,7 @@ export default function DreamJourney({ lang }) {
         `අවුරුදු ${horizon}ක්. රුපියල් ${num(grandTotal)}ක්. එකදු පොරොන්දුවක්වත් කැඩුණේ නැත.`,
       ), 'achieved_1');
     });
-    at(t + 4200, () => beat(line(
-      'Look at them. This is the life you built. Hold on to that picture.',
-      'ඔවුන් දෙස බලන්න. ඔබ ගොඩනැගූ ජීවිතය මෙයයි. ඒ චිත්‍රය මතක තබාගන්න.',
-    ), 'achieved_2'));
+    at(t + 4200, () =>       beat(lineText('achieved_2', L), 'achieved_2'));
 
     t += RUNTIME.achieved;
 
@@ -331,10 +329,7 @@ export default function DreamJourney({ lang }) {
       setPhase('accident');
       setImpact(false);
       setMood('unease', 2.2);
-      beat(line(
-        'And then comes a morning that looks like every other morning.',
-        'ඊට පස්සේ, හැම දවසක්ම වගේ උදෑසනක් එනවා.',
-      ), 'accident_1');
+      beat(lineText('accident_1', L), 'accident_1');
     });
     at(t + CONTACT - 1300, () => {
       setCaption(null);
@@ -344,10 +339,7 @@ export default function DreamJourney({ lang }) {
     });
     at(t + CONTACT, () => setImpact(true));
     at(t + CONTACT + 2600, () => setImpact(false));
-    at(t + CONTACT + 1400, () => beat(line(
-      'Four seconds. That is all it takes.',
-      'තත්පර හතරයි. යන්නේ ඒ විතරයි.',
-    ), 'accident_2'));
+    at(t + CONTACT + 1400, () => beat(lineText('accident_2', L), 'accident_2'));
 
     t += RUNTIME.accident;
 
@@ -357,19 +349,10 @@ export default function DreamJourney({ lang }) {
       sfxDread(10);
       startMusic('sustained');
       stopMonitor.current = sfxHeartMonitor();
-      beat(line(
-        'He is alive. But he will not work again for a very long time.',
-        'ඔහු ජීවතුන් අතර සිටී. නමුත් බොහෝ කලකට ඔහුට නැවත වැඩ කරන්නට බැරි වේ.',
-      ), 'hospital_1');
+      beat(lineText('hospital_1', L), 'hospital_1');
     });
-    at(t + 4200, () => beat(line(
-      'On the first of the month, the salary does not come. The bills still do.',
-      'මාසයේ පළමුවැනිදා වැටුප එන්නේ නැත. බිල් නම් එනවා.',
-    ), 'hospital_2'));
-    at(t + 8000, () => beat(line(
-      'And in the corridor outside, the family starts doing the arithmetic.',
-      'පිටත කොරිඩෝවේ, පවුල ගණන් හදන්නට පටන් ගනී.',
-    ), 'hospital_3'));
+    at(t + 4200, () => beat(lineText('hospital_2', L), 'hospital_2'));
+    at(t + 8000, () => beat(lineText('hospital_3', L), 'hospital_3'));
 
     t += RUNTIME.hospital;
 
@@ -377,7 +360,7 @@ export default function DreamJourney({ lang }) {
     at(t, () => {
       setPhase('reversing');
       setLineFill({ pct: 0, dur: RUNTIME.undoLead + RUNTIME.undoTotal });
-      beat(line('The savings go first.', 'මුලින්ම ඉතුරුම් යයි.'), 'reverse_1');
+      beat(lineText('reverse_1', L), 'reverse_1');
     });
 
     const undoPer = RUNTIME.undoTotal / Math.max(1, dreams.length);
@@ -386,7 +369,7 @@ export default function DreamJourney({ lang }) {
         setShown(dreams.length - i - 1);
         sfxUndo(i);
         if (i === 1) {
-          beat(line('Then, one by one, the promises.', 'ඉන්පසු, එකින් එක, පොරොන්දු.'), 'reverse_2');
+          beat(lineText('reverse_2', L), 'reverse_2');
         }
       });
     });
@@ -403,7 +386,18 @@ export default function DreamJourney({ lang }) {
       stopMusic(3.5);   // the held tone lets go, and the screen is quiet
       setCaption(null);
       setPhase('zero');
-      at(1400, () => speakLine('zero_1', L));
+      at(1400, () => speakLine('zero_1', L, { onStart: () => setCaption(lineText('zero_1', L)) }));
+      /* After the zero lands, the same list the plan is built from is
+         read out: the total, then why none of it held. The figures are
+         the client's; the last sentence is the argument. */
+      at(4800, () => {
+        setShowRecap(true);
+        const said = si
+          ? `සිහින ${dreams.length}ක්. අවුරුදු ${horizon}ක් තුළ රු. ${num(grandTotal)}ක්.`
+          : `${dreams.length} dreams. LKR ${num(grandTotal)} over ${horizon} years.`;
+        speakDynamic(said, L, { onStart: () => setCaption(said) });
+      });
+      at(8600, () => beat(lineText('recap_cover', L), 'recap_cover'));
     });
   };
 
@@ -420,6 +414,7 @@ export default function DreamJourney({ lang }) {
     setYearMark(0);
     setCardIdx(-1);
     setImpact(false);
+    setShowRecap(false);
   };
 
   const toggleMute = () => {
@@ -454,24 +449,43 @@ export default function DreamJourney({ lang }) {
 
         {/* the illustrated world */}
         <div className={`journey-scene ${phase}`}>
-          {inHospital ? (
-            <HospitalScene flatline={flatline} household={household} />
-          ) : (
-            <CinematicScene
-              mood={mood}
-              household={household}
-              stage={<DreamStage achieved={achievedIds} si={si} />}
-              graduated={{
-                lead: achievedIds.includes('higher_studies'),
-                children: achievedIds.includes('child_education'),
-              }}
-              drift={drift}
-              dark={dark}
-              breathing={phase !== 'accident'}
-              accident={phase === 'accident'}
-              progress={horizon ? yearMark / horizon : 0}
-            />
-          )}
+          <AnimatePresence>
+            {inHospital ? (
+              <motion.div
+                key="ward"
+                className="journey-scene-layer"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={fadeSlow}
+              >
+                <HospitalScene flatline={flatline} household={household} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="life"
+                className="journey-scene-layer"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={fadeSlow}
+              >
+                <CinematicScene
+                  mood={mood}
+                  household={household}
+                  stage={<DreamStage achieved={achievedIds} si={si} />}
+                  graduated={{
+                    lead: achievedIds.includes('higher_studies'),
+                    children: achievedIds.includes('child_education'),
+                  }}
+                  drift={drift}
+                  dark={dark}
+                  breathing={phase !== 'accident'}
+                  accident={phase === 'accident'}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="journey-vignette" />
@@ -506,56 +520,94 @@ export default function DreamJourney({ lang }) {
         {/* title */}
         <div className="journey-top no-print">
           <div>
-            <div className="journey-eyebrow">
+            <motion.div
+              key={dark ? 'dusk' : 'day'}
+              className="journey-eyebrow"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={fade}
+            >
               {dark
                 ? (si ? 'එක් දිනකින්' : 'In a single day')
                 : (si ? `ඉදිරි අවුරුදු ${horizon}` : `The next ${horizon} years`)}
-            </div>
+            </motion.div>
             <div className="journey-title">{name}</div>
           </div>
           <div className="row gap-8">
             <button className="journey-icon-btn" onClick={toggleMute} title={muted ? 'Unmute' : 'Mute'}>
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
             </button>
-            {phase !== 'ready' && (
-              <button className="journey-icon-btn" onClick={replay} title="Replay">
-                <RotateCcw size={17} />
-              </button>
-            )}
+            <AnimatePresence>
+              {phase !== 'ready' && (
+                <motion.button
+                  key="replay"
+                  className="journey-icon-btn"
+                  onClick={replay}
+                  title="Replay"
+                  initial={{ opacity: 0, scale: 0.88 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.88 }}
+                  transition={fade}
+                >
+                  <RotateCcw size={17} />
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
         {/* which year we are standing in — one badge whose contents
             change, rather than a new element per year, so nothing can
             pile up if an exit animation is ever interrupted */}
-        {yearMark > 0 && phase === 'building' && (
-          <div className="journey-yearmark">
-            <motion.span
-              key={yearMark}
-              className="journey-yearmark-num"
-              initial={{ opacity: 0, y: 6 }}
+        <AnimatePresence>
+          {yearMark > 0 && phase === 'building' && (
+            <motion.div
+              key="yearmark"
+              className="journey-yearmark"
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .3 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={fade}
             >
-              {baseYear + yearMark}
-            </motion.span>
-            <span className="journey-yearmark-label">
-              {si ? `${yearMark} වෙනි අවුරුද්ද` : `Year ${yearMark} of ${horizon}`}
-            </span>
-          </div>
-        )}
-
-        {/* running total */}
-        <div className={`journey-total ${phase === 'zero' ? 'zero' : ''}`}>
-          <div className="journey-total-label">{si ? 'ඉටු වූ සිහින' : 'Dreams achieved'}</div>
-          <div className="journey-total-value">LKR {num(displayTotal)}</div>
-          <div className="journey-total-bar">
-            <motion.span
-              animate={{ width: `${grandTotal ? (runningTotal / grandTotal) * 100 : 0}%` }}
-              transition={{ duration: .8, ease: 'easeOut' }}
-            />
-          </div>
-        </div>
+              <motion.span
+                key={yearMark}
+                className="journey-yearmark-num"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={fade}
+              >
+                {baseYear + yearMark}
+              </motion.span>
+              <motion.span
+                key={`yl-${yearMark}`}
+                className="journey-yearmark-label"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={fade}
+              >
+                {si ? `${yearMark} වෙනි අවුරුද්ද` : `Year ${yearMark} of ${horizon}`}
+              </motion.span>
+              <AnimatePresence>
+                {cardIdx >= 0 && dreams[cardIdx] && (
+                  <motion.div
+                    key={dreams[cardIdx].id}
+                    className="journey-yearmark-dream"
+                    style={{ borderColor: dreams[cardIdx].color }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={fade}
+                  >
+                    <div className={si ? 'si journey-card-name' : 'journey-card-name'}>
+                      {si ? dreams[cardIdx].name.si : dreams[cardIdx].name.en}
+                    </div>
+                    <div className="journey-card-amt">LKR {num(dreams[cardIdx].amount)}</div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* timeline */}
         <div className="journey-timeline">
@@ -583,7 +635,6 @@ export default function DreamJourney({ lang }) {
             {dreams.map((d, i) => {
               const Icon = ICONS[d.icon] || Sparkles;
               const on = i < shown;
-              const showCard = i === cardIdx;
               const above = i % 2 === 0;
               return (
                 <div
@@ -591,12 +642,6 @@ export default function DreamJourney({ lang }) {
                   className={`journey-node ${above ? 'above' : 'below'} ${on ? 'on' : ''}`}
                   style={{ left: `${positions[i] * 100}%` }}
                 >
-                  <div className={`journey-card${showCard ? ' show' : ''}`}>
-                    <div className="journey-card-year" style={{ color: d.color }}>{d.year}</div>
-                    <div className={si ? 'si journey-card-name' : 'journey-card-name'}>{si ? d.name.si : d.name.en}</div>
-                    <div className="journey-card-amt">LKR {num(d.amount)}</div>
-                  </div>
-
                   <div className="journey-dot-wrap">
                     {pulse === i && on && (
                       <motion.span
@@ -617,10 +662,22 @@ export default function DreamJourney({ lang }) {
                       <Icon size={19} />
                     </motion.div>
                   </div>
-                  <div className="journey-index">{String(i + 1).padStart(2, '0')}</div>
                 </div>
               );
             })}
+          </div>
+
+          <div className={`journey-total ${phase === 'zero' ? 'zero' : ''}`}>
+            <div className={si ? 'si journey-total-label' : 'journey-total-label'}>
+              {si ? 'සිහින එකතුව' : 'Dream total'}
+            </div>
+            <div className="journey-total-value">LKR {num(displayTotal)}</div>
+            <div className="journey-total-bar">
+              <motion.span
+                animate={{ width: `${grandTotal ? (runningTotal / grandTotal) * 100 : 0}%` }}
+                transition={reduce ? { duration: 0 } : { duration: .8, ease: 'easeOut' }}
+              />
+            </div>
           </div>
         </div>
 
@@ -630,10 +687,10 @@ export default function DreamJourney({ lang }) {
             <motion.div
               key={caption}
               className={si ? 'si journey-caption' : 'journey-caption'}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: .35 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={fade}
             >
               {caption}
             </motion.div>
@@ -674,24 +731,59 @@ export default function DreamJourney({ lang }) {
 
           {phase === 'zero' && (
             <motion.div key="zero" className="journey-overlay dark" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .5, duration: 1 }}>
-              <div className="journey-overlay-inner">
-                <div className="journey-flatline">
-                  <svg viewBox="0 0 320 40" width="280">
-                    <motion.path
-                      d="M0 20 L120 20 L128 8 L136 32 L144 20 L320 20"
-                      stroke="#EF4444" strokeWidth="2.5" fill="none"
-                      initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, delay: .5 }}
-                    />
-                  </svg>
-                </div>
-                <h2 className={si ? 'si' : ''}>
-                  {si ? 'සියල්ල නැවත ශුන්‍යයට.' : 'All of it, back to zero.'}
-                </h2>
-                <p className={si ? 'si' : ''}>
-                  {si
-                    ? `සිහින ${dreams.length}ක්, අවුරුදු ${horizon}ක වෙහෙස, LKR ${num(grandTotal)}ක් — කිසිවක් ඉතිරි නොවීය. සිහින වැරදි නිසා නොවේ; ඒවාට පිටුපසින් කිසිවක් නොතිබූ නිසාය.`
-                    : `${dreams.length} dreams, ${horizon} years of work, LKR ${num(grandTotal)} — none of it survived. Not because the dreams were wrong, but because nothing was standing behind them.`}
-                </p>
+              <div className="journey-overlay-inner journey-overlay-recap">
+                {!showRecap ? (
+                  <>
+                    <div className="journey-flatline">
+                      <svg viewBox="0 0 320 40" width="280">
+                        <motion.path
+                          d="M0 20 L120 20 L128 8 L136 32 L144 20 L320 20"
+                          stroke="#EF4444" strokeWidth="2.5" fill="none"
+                          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, delay: .5 }}
+                        />
+                      </svg>
+                    </div>
+                    <h2 className={si ? 'si' : ''}>
+                      {si ? 'සියල්ල නැවත ශුන්‍යයට.' : 'All of it, back to zero.'}
+                    </h2>
+                    <p className={si ? 'si' : ''}>
+                      {si
+                        ? `සිහින ${dreams.length}ක්, අවුරුදු ${horizon}ක වෙහෙස, LKR ${num(grandTotal)}ක් — කිසිවක් ඉතිරි නොවීය. සිහින වැරදි නිසා නොවේ; ඒවාට පිටුපසින් කිසිවක් නොතිබූ නිසාය.`
+                        : `${dreams.length} dreams, ${horizon} years of work, LKR ${num(grandTotal)} — none of it survived. Not because the dreams were wrong, but because nothing was standing behind them.`}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className={si ? 'si journey-recap-title' : 'journey-recap-title'}>
+                      {si
+                        ? `වසර ${horizon}ක් තුළ LKR ${num(grandTotal)}`
+                        : `LKR ${num(grandTotal)} over ${horizon} years`}
+                    </h2>
+                    <div className="journey-recap">
+                      {dreams.map((d, i) => (
+                        <motion.div
+                          key={d.id}
+                          className="journey-recap-row"
+                          initial={reduce ? false : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ ...fade, delay: reduce ? 0 : i * 0.07 }}
+                        >
+                          <span className="journey-recap-bar" style={{ background: d.color }} />
+                          <span className={si ? 'si journey-recap-name' : 'journey-recap-name'}>
+                            {si ? d.name.si : d.name.en}
+                          </span>
+                          <span className="journey-recap-year">{d.year}</span>
+                          <span className="journey-recap-amt">LKR {num(d.amount)}</span>
+                        </motion.div>
+                      ))}
+                    </div>
+                    <p className={si ? 'si journey-recap-note' : 'journey-recap-note'}>
+                      {si
+                        ? 'ඔබ නොසිටියද මේ සෑම එකක්ම දිගටම ඉටු විය හැක්කේ, ඒවා ආවරණය කරන රක්ෂණයක් තිබේ නම් පමණි.'
+                        : 'Every one of these survives your absence only if the cover behind it is at least as big as the dream.'}
+                    </p>
+                  </>
+                )}
                 <div className="row gap-12" style={{ justifyContent: 'center', marginTop: 24, flexWrap: 'wrap' }}>
                   <button className="btn btn-ghost" onMouseEnter={sfxHover} onClick={() => { sfxClick(); replay(); }}>
                     <RotateCcw size={17} /> {si ? 'නැවත' : 'Replay'}

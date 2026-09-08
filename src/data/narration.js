@@ -185,6 +185,11 @@ export const LINES = {
     si: 'ආපහු බින්දුවට. සිහින ලොකු වැඩි නෙවෙයි. ඒවට පිටිපස්සෙන් මුකුත් තිබුණේ නෑ.',
     siSay: 'Aa-pa-hu bin-du-wa-ta. Si-hi-na loku wadi ne-we-yi. Ay-wa-ta pi-ti-pas-sen mu-kuth thi-bu-nay naa.',
   },
+  recap_cover: {
+    en: 'Every one of these survives your absence only if the cover behind it is at least as big as the dream.',
+    si: 'ඔබ නොසිටියද මේ සෑම එකක්ම දිගටම ඉටු විය හැක්කේ, ඒවා ආවරණය කරන රක්ෂණයක් තිබේ නම් පමණි.',
+    siSay: 'Oba no-si-ti-ya-da may saama ekak-ma diga-ta-ma itu wi-ya haek-kay, ay-waa aa-wa-ra-na-ya ka-ra-na rak-sha-na-yak thi-bay nam pa-ma-ni.',
+  },
 };
 
 export const lineText = (id, lang) => LINES[id]?.[lang === 'SI' || lang === 'si' ? 'si' : 'en'] || null;

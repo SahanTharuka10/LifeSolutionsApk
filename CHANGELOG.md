@@ -102,6 +102,57 @@ versions follow Semantic Versioning.
   drama.
 
 ### Fixed
+- **The client's name is never spoken.** After they type it, Jeni says
+  "What a good name" / "හරිම හොඳ නමක්" and the session continues. The
+  film, the intake summary and the report story used to greet them by
+  name; those lines now address "you". The name still appears on screen
+  — the intro card, the film title, the report heading — it is just not
+  read aloud, so a Sinhala name is no longer fed to an English voice.
+- **The film's dream total was unreadable, and in the sky.** The running
+  figure used the console's light `--ink` on a white card, so "LKR 16 000 000"
+  was on the frame and still invisible. It now sits centred under the
+  timeline, in Inter, in the same dark ink as the rest of the film chrome.
+- **The Stage 2 empty state went nowhere.** "Go to the form" routed to
+  `/chat`, which does not exist, so an advisor who opened Dreams first
+  landed on a blank hash. It now goes to `/survey`.
+- **Jeni was silent on the dream table.** The first-pick line was on the
+  card and never spoken. She now reads `jeni_first_pick` when the table
+  opens.
+- **Film captions drifted from the recordings.** Accident, hospital,
+  reversal and closing lines on screen were a second, slightly different
+  script from the mp3. They now show the same words that are heard.
+- **Light film chrome used the console's light ink.** Dream names on the
+  year badge, the play-screen title and the overlay copy were `--ink`
+  (#EDF3FC) on white, so they were in the DOM and still unreadable. They
+  now use the same dark ink as the title.
+- **The opening greeting and the film recap now have recordings.**
+  `jeni_hello` ("What a good name.") and `recap_cover` were spoken by the
+  system voice because the mp3s did not exist yet. Both languages are
+  recorded.
+- **The film ends on the list, spoken.** After the zero, the same dream
+  table from the plan fades in — year, name, amount — and the voice reads
+  the total, then the line that the cover has to be at least as big as the
+  dream. The figures are the client's. Nothing is invented.
+- **The everyday clothes leave when the degree arrives.** The gown used to
+  sit on top of the shirt, so the person on screen never looked like they had
+  changed. Shirt, trousers and sleeves now fade out as the cap, gown, hood and
+  scroll fade in — same figure, different kit. The land file is larger, held
+  in two hands, and titled `PROPERTY DETAILS` as asked.
+- **Film chrome no longer pops on.** The year badge, the dream name, the
+  caption, the replay control and the cut to the hospital all used to appear
+  in a single frame. Each now fades and lifts in over half a second, and when
+  a dream lands the picture starts moving before the name on the badge, so the
+  frame does not fill all at once. `prefers-reduced-motion` still cuts the
+  motion to nothing.
+- **The sun no longer walks the sky.** It used to track the plan — low in the
+  east at year one, high and west by the last — which read as a clock rather
+  than as a day, and pulled the light across the family's faces. It now holds
+  at noon. Time is on the axis underneath.
+- **The dream card sat on the house.** It floated off the timeline node, so a
+  dream in year two or three landed in the middle of the frame — over the
+  graduate, the roof, the car. The year, the dream and the amount now sit
+  together in the year badge at the top left. The lit dot on the axis is still
+  what records that the goal was reached.
 - **Two subtitles on the film at once.** The floating voice caption is mounted
   for the whole session, and the film writes its own caption in the client's
   own names and numbers, so both sat on the frame at the same time saying the

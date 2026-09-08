@@ -12,9 +12,10 @@ import { t } from '../utils/format';
    ------------------------------------------------------------
    The film runs to the end, then a single quiet field asks for
    nothing out loud: the client types their name and goes on.
-   Jeni saves her greeting for stage one, where she says it once,
-   by name. The name is handed over through the router, so the
-   intake screen opens already knowing who it is talking to.
+   Jeni saves her greeting for stage one, where she answers the
+   name with one fixed line and never reads it back. The name is
+   handed over through the router, so the intake screen opens
+   already knowing who it is talking to.
    ============================================================ */
 
 const MIN_NAME = 3;

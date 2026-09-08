@@ -335,34 +335,33 @@ function Sneaker({ x, y, flip = false, colour = '#E9EDF3' }) {
 function GraduationGown() {
   return (
     <g>
+      {/* hem to the shoes, so the trousers are gone rather than showing
+         through — this is a change of clothes, not a cloak on top */}
       <path
-        d="M-22 30 C-34 34 -38 46 -41 66 C-44 88 -45 106 -46 118 Q0 128 46 118 C45 106 44 88 41 66 C38 46 34 34 22 30 Z"
+        d="M-23 28 C-36 32 -40 48 -43 70 C-46 94 -47 110 -47 118 Q0 128 47 118 C47 110 46 94 43 70 C40 48 36 32 23 28 Z"
         fill="url(#gown)"
       />
-      <path d="M8 30 C22 34 30 44 34 66 C38 88 40 106 41 117 Q22 123 6 125 Z" fill="#170A36" opacity=".42" />
-      {/* the pleats, which is what stops it reading as a sack */}
-      {[-28, -14, 0, 14, 28].map((px) => (
-        <path key={px} d={`M${px * 0.62} 36 C${px * 0.8} 62 ${px * 0.95} 90 ${px} 116`}
-          stroke="#150932" strokeWidth="1.6" fill="none" opacity=".35" />
+      <path d="M8 28 C24 32 32 46 36 70 C40 94 42 110 43 118 Q22 124 6 126 Z" fill="#170A36" opacity=".45" />
+      {[-26, -13, 0, 13, 26].map((px) => (
+        <path key={px} d={`M${px * 0.55} 34 C${px * 0.78} 64 ${px * 0.95} 94 ${px} 118`}
+          stroke="#150932" strokeWidth="1.7" fill="none" opacity=".38" />
       ))}
 
-      {/* bell sleeves, over where the shirt sleeves were */}
-      <path d="M-24 34 C-40 42 -49 62 -52 86 L-35 90 C-32 68 -28 50 -19 42 Z" fill="url(#gown)" />
-      <path d="M24 34 C40 42 49 62 52 86 L35 90 C32 68 28 50 19 42 Z" fill="url(#gown)" />
-      <path d="M24 34 C40 42 49 62 52 86 L44 88 C40 66 34 48 22 40 Z" fill="#170A36" opacity=".4" />
+      <path d="M-22 32 C-42 40 -52 62 -54 88 L-34 92 C-32 68 -28 48 -18 40 Z" fill="url(#gown)" />
+      <path d="M22 32 C42 40 52 62 54 88 L34 92 C32 68 28 48 18 40 Z" fill="url(#gown)" />
+      <path d="M22 32 C42 40 52 62 54 88 L46 90 C42 66 34 48 20 38 Z" fill="#170A36" opacity=".4" />
 
-      <circle cx="-43" cy="92" r="6.4" fill="url(#skin3d)" />
-      <circle cx="43" cy="92" r="6.4" fill="url(#skin3d)" />
-      <g transform="translate(47 88) rotate(-24)">
-        <rect x="-5" y="-19" width="10" height="38" rx="5" fill="url(#paper)" stroke="#D6C7A4" strokeWidth="1.2" />
-        <rect x="-6.5" y="-4" width="13" height="7" rx="1.5" fill="#DC2626" />
-        <path d="M-5 -15 h10 M-5 -9 h10 M-5 8 h10 M-5 14 h10" stroke="#CFC0A0" strokeWidth="1" />
+      <circle cx="-44" cy="94" r="6.6" fill="url(#skin3d)" />
+      <circle cx="44" cy="94" r="6.6" fill="url(#skin3d)" />
+      <g transform="translate(50 90) rotate(-22)">
+        <rect x="-6" y="-22" width="12" height="44" rx="6" fill="url(#paper)" stroke="#D6C7A4" strokeWidth="1.2" />
+        <rect x="-7.5" y="-5" width="15" height="8" rx="1.6" fill="#DC2626" />
+        <path d="M-6 -16 h12 M-6 -9 h12 M-6 10 h12 M-6 17 h12" stroke="#CFC0A0" strokeWidth="1" />
       </g>
 
-      {/* the hood, in the faculty colour */}
-      <path d="M-19 30 q19 13 38 0 l5 9 q-24 15 -48 0 Z" fill="#F59E0B" />
-      <path d="M-15 40 l5 46 h10 l-4 -44 Z" fill="#F59E0B" />
-      <path d="M15 40 l-5 46 h-10 l4 -44 Z" fill="#D98209" />
+      <path d="M-20 28 q20 14 40 0 l6 10 q-26 16 -52 0 Z" fill="#F59E0B" />
+      <path d="M-16 40 l5 48 h11 l-4 -46 Z" fill="#F59E0B" />
+      <path d="M16 40 l-5 48 h-11 l4 -46 Z" fill="#D98209" />
     </g>
   );
 }
@@ -370,12 +369,12 @@ function GraduationGown() {
 function Mortarboard() {
   return (
     <g>
-      <path d="M-17 -38 q17 11 34 0 q-2 12 -17 14 q-15 -2 -17 -14 Z" fill="#241056" />
-      <path d="M-32 -40 L0 -52 L32 -40 L0 -28 Z" fill="#3B1E78" />
-      <path d="M0 -52 L32 -40 L0 -28 Z" fill="#2A1258" />
-      <circle cx="0" cy="-40" r="3" fill="#F59E0B" />
-      <path d="M0 -40 L30 -38 L31 -14" stroke="#F59E0B" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <path d="M31 -14 l-3 12 M31 -14 l0 12 M31 -14 l3 12" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+      <path d="M-20 -40 q20 12 40 0 q-2 14 -20 16 q-18 -2 -20 -16 Z" fill="#241056" />
+      <path d="M-38 -42 L0 -58 L38 -42 L0 -26 Z" fill="#3B1E78" />
+      <path d="M0 -58 L38 -42 L0 -26 Z" fill="#2A1258" />
+      <circle cx="0" cy="-42" r="3.4" fill="#F59E0B" />
+      <path d="M0 -42 L34 -40 L36 -12" stroke="#F59E0B" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+      <path d="M36 -12 l-4 14 M36 -12 l0 14 M36 -12 l4 14" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
     </g>
   );
 }
@@ -389,54 +388,48 @@ function Person({ x = 0, mood = 'neutral', shirt = '#5AA9E6', shirtDark = '#3E86
   const trousers = long ? '#F2842B' : '#4A6FA5';
   const trousersDark = long ? '#CC6A16' : '#3A5883';
   const shoe = long ? '#F05A5A' : '#E9EDF3';
+  const faceMood = graduated && mood !== 'sad' ? 'happy' : mood;
 
   return (
     <g transform={`translate(${x} 0) scale(${scale})`}>
       <ellipse cx="0" cy="128" rx="36" ry="7.5" fill="url(#contact)" />
-
-      {/* legs */}
-      {dress || long ? (
-        <>
-          <path d="M-11 74 q-2 22 -1 40 l11 0 q1 -20 2 -40 Z" fill={trousers} />
-          <path d="M11 74 q2 22 1 40 l-11 0 q-1 -20 -2 -40 Z" fill={trousersDark} />
-          <path d="M-10 92 q-1 12 -1 22 l10 0 q1 -12 1 -22 Z" fill="#F2C39A" />
-          <path d="M10 92 q1 12 1 22 l-10 0 q-1 -12 -1 -22 Z" fill="#E8B48C" />
-        </>
-      ) : (
-        <>
-          <path d="M-12 72 q-3 26 -2 46 l13 0 q1 -24 2 -46 Z" fill={trousers} />
-          <path d="M12 72 q3 26 2 46 l-13 0 q-1 -24 -2 -46 Z" fill={trousersDark} />
-          {/* turn-ups, like the reference */}
-          <path d="M-14 110 h13 v6 h-13 Z" fill="#6C8FC0" />
-          <path d="M1 110 h13 v6 h-13 Z" fill="#5A7BAC" />
-        </>
-      )}
       <Sneaker x={-8} y={116} colour={shoe} />
       <Sneaker x={8} y={116} flip colour={shoe} />
 
-      {/* body — soft and rounded */}
-      <path d="M-20 34 q-4 12 -3 26 q1 14 3 20 q10 5 20 5 q10 0 20 -5 q2 -6 3 -20 q1 -14 -3 -26 q-8 -7 -20 -7 q-12 0 -20 7 Z" fill={shirt} />
-      <path d="M6 28 q9 2 14 6 q4 12 3 26 q-1 14 -3 20 q-8 4 -16 5 Z" fill={shirtDark} opacity=".45" />
-      <path d="M-16 34 q7 -5 16 -5 q9 0 16 5 q1 4 1 6 q-8 -5 -17 -5 q-9 0 -17 5 Z" fill="#fff" opacity=".2" />
-
-      {!dress && !long && (
-        <>
-          {/* button placket and pocket, as on the reference shirt */}
-          <path d="M0 30 L0 82" stroke={shirtDark} strokeWidth="1.6" opacity=".7" />
-          {[44, 56, 68].map((cy) => <circle key={cy} cx="0" cy={cy} r="1.7" fill="#fff" opacity=".9" />)}
-          <rect x="-16" y="44" width="10" height="9" rx="1.6" fill={shirtDark} opacity=".35" />
-          <path d="M-22 34 q6 4 8 10" stroke={shirtDark} strokeWidth="1.6" fill="none" opacity=".5" />
-          <path d="M22 34 q-6 4 -8 10" stroke={shirtDark} strokeWidth="1.6" fill="none" opacity=".5" />
-        </>
-      )}
-
-      {/* arms */}
+      {/* everyday clothes leave as the kit arrives, so the person on
+          screen is the same one — only what they are wearing changes */}
       <g opacity={graduated ? 0 : 1} style={KIT_FADE}>
+        {dress || long ? (
+          <>
+            <path d="M-11 74 q-2 22 -1 40 l11 0 q1 -20 2 -40 Z" fill={trousers} />
+            <path d="M11 74 q2 22 1 40 l-11 0 q-1 -20 -2 -40 Z" fill={trousersDark} />
+            <path d="M-10 92 q-1 12 -1 22 l10 0 q1 -12 1 -22 Z" fill="#F2C39A" />
+            <path d="M10 92 q1 12 1 22 l-10 0 q-1 -12 -1 -22 Z" fill="#E8B48C" />
+          </>
+        ) : (
+          <>
+            <path d="M-12 72 q-3 26 -2 46 l13 0 q1 -24 2 -46 Z" fill={trousers} />
+            <path d="M12 72 q3 26 2 46 l-13 0 q-1 -24 -2 -46 Z" fill={trousersDark} />
+            <path d="M-14 110 h13 v6 h-13 Z" fill="#6C8FC0" />
+            <path d="M1 110 h13 v6 h-13 Z" fill="#5A7BAC" />
+          </>
+        )}
+        <path d="M-20 34 q-4 12 -3 26 q1 14 3 20 q10 5 20 5 q10 0 20 -5 q2 -6 3 -20 q1 -14 -3 -26 q-8 -7 -20 -7 q-12 0 -20 7 Z" fill={shirt} />
+        <path d="M6 28 q9 2 14 6 q4 12 3 26 q-1 14 -3 20 q-8 4 -16 5 Z" fill={shirtDark} opacity=".45" />
+        <path d="M-16 34 q7 -5 16 -5 q9 0 16 5 q1 4 1 6 q-8 -5 -17 -5 q-9 0 -17 5 Z" fill="#fff" opacity=".2" />
+        {!dress && !long && (
+          <>
+            <path d="M0 30 L0 82" stroke={shirtDark} strokeWidth="1.6" opacity=".7" />
+            {[44, 56, 68].map((cy) => <circle key={cy} cx="0" cy={cy} r="1.7" fill="#fff" opacity=".9" />)}
+            <rect x="-16" y="44" width="10" height="9" rx="1.6" fill={shirtDark} opacity=".35" />
+            <path d="M-22 34 q6 4 8 10" stroke={shirtDark} strokeWidth="1.6" fill="none" opacity=".5" />
+            <path d="M22 34 q-6 4 -8 10" stroke={shirtDark} strokeWidth="1.6" fill="none" opacity=".5" />
+          </>
+        )}
         <path d={armsUp ? 'M-19 38 q-16 -10 -21 -26' : 'M-19 40 q-12 14 -14 30'}
           stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
         <path d={armsUp ? 'M19 38 q16 -10 21 -26' : 'M19 40 q12 14 14 30'}
           stroke={shirt} strokeWidth="12" fill="none" strokeLinecap="round" />
-        {/* forearms in skin, so the sleeve reads as short */}
         <path d={armsUp ? 'M-36 0 q-3 -6 -4 -12' : 'M-32 58 q-1 7 -1 12'}
           stroke="#F2C39A" strokeWidth="10" fill="none" strokeLinecap="round" />
         <path d={armsUp ? 'M36 0 q3 -6 4 -12' : 'M32 58 q1 7 1 12'}
@@ -447,25 +440,25 @@ function Person({ x = 0, mood = 'neutral', shirt = '#5AA9E6', shirtDark = '#3E86
 
       <g opacity={graduated ? 1 : 0} style={KIT_FADE}><GraduationGown /></g>
 
-      {/* neck */}
       <path d="M-6 14 h12 v14 q-6 4 -12 0 Z" fill="#E8B48C" />
-      <g transform="translate(0 -6)"><Face mood={mood} long={long} /></g>
-      <Prop show={graduated} delay={.35}><Mortarboard /></Prop>
+      <g transform="translate(0 -6)"><Face mood={faceMood} long={long} /></g>
+      <Prop show={graduated} delay={.28} fade={0.7} glide={0.9}><Mortarboard /></Prop>
     </g>
   );
 }
 
 function Child({ x = 0, mood = 'neutral', shirt = '#59C08A', shirtDark = '#3E9A6B', long = false, graduated = false }) {
+  const faceMood = graduated && mood !== 'sad' ? 'happy' : mood;
   return (
     <g transform={`translate(${x} 46) scale(.62)`}>
       <ellipse cx="0" cy="128" rx="32" ry="7" fill="url(#contact)" />
-      <path d="M-11 74 q-3 24 -2 44 l12 0 q1 -22 2 -44 Z" fill={long ? '#F2842B' : '#4A6FA5'} />
-      <path d="M11 74 q3 24 2 44 l-12 0 q-1 -22 -2 -44 Z" fill={long ? '#CC6A16' : '#3A5883'} />
       <Sneaker x={-7} y={116} colour={long ? '#F05A5A' : '#E9EDF3'} />
       <Sneaker x={7} y={116} flip colour={long ? '#F05A5A' : '#E9EDF3'} />
-      <path d="M-19 34 q-4 12 -3 26 q1 14 3 20 q9 5 19 5 q10 0 19 -5 q2 -6 3 -20 q1 -14 -3 -26 q-8 -7 -19 -7 q-11 0 -19 7 Z" fill={shirt} />
-      <path d="M6 28 q9 2 13 6 q4 12 3 26 q-1 14 -3 20 q-7 4 -15 5 Z" fill={shirtDark} opacity=".42" />
       <g opacity={graduated ? 0 : 1} style={KIT_FADE}>
+        <path d="M-11 74 q-3 24 -2 44 l12 0 q1 -22 2 -44 Z" fill={long ? '#F2842B' : '#4A6FA5'} />
+        <path d="M11 74 q3 24 2 44 l-12 0 q-1 -22 -2 -44 Z" fill={long ? '#CC6A16' : '#3A5883'} />
+        <path d="M-19 34 q-4 12 -3 26 q1 14 3 20 q9 5 19 5 q10 0 19 -5 q2 -6 3 -20 q1 -14 -3 -26 q-8 -7 -19 -7 q-11 0 -19 7 Z" fill={shirt} />
+        <path d="M6 28 q9 2 13 6 q4 12 3 26 q-1 14 -3 20 q-7 4 -15 5 Z" fill={shirtDark} opacity=".42" />
         <path d="M-18 40 q-11 14 -13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
         <path d="M18 40 q11 14 13 28" stroke={shirt} strokeWidth="11" fill="none" strokeLinecap="round" />
         <path d="M-30 60 q-1 6 -1 10" stroke="#F2C39A" strokeWidth="9" fill="none" strokeLinecap="round" />
@@ -475,8 +468,8 @@ function Child({ x = 0, mood = 'neutral', shirt = '#59C08A', shirtDark = '#3E9A6
       </g>
       <g opacity={graduated ? 1 : 0} style={KIT_FADE}><GraduationGown /></g>
       <path d="M-6 14 h12 v14 q-6 4 -12 0 Z" fill="#E8B48C" />
-      <g transform="translate(0 -6)"><Face mood={mood} long={long} /></g>
-      <Prop show={graduated} delay={.35}><Mortarboard /></Prop>
+      <g transform="translate(0 -6)"><Face mood={faceMood} long={long} /></g>
+      <Prop show={graduated} delay={.28} fade={0.7} glide={0.9}><Mortarboard /></Prop>
     </g>
   );
 }
@@ -725,20 +718,17 @@ function Foreground({ dark, kids }) {
   );
 }
 
-function Backdrop({ dark, drift, progress = 0.5 }) {
-  /* The sun tracks the plan: low in the east at the first year, high and
-     to the west by the last. It is the one piece of the frame that says
-     "time is passing" without a caption. */
-  const p = Math.min(1, Math.max(0, progress));
-  const sunX = -320 + p * 650;
-  const sunY = -168 - Math.sin(p * Math.PI) * 74;
+function Backdrop({ dark, drift }) {
+  /* The sun holds still. Walking it east-to-west as the years passed
+     read as a clock, not as a day, and pulled the light across the
+     family's faces. Time is on the axis underneath; the sky stays noon. */
   return (
     <g style={{ transform: `translateX(${drift * -0.25}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
       <rect x="-900" y="-420" width="1800" height="900" fill={dark ? 'url(#sky-dusk)' : 'url(#sky-day)'} style={{ transition: 'all 1.8s ease' }} />
 
       <g
         opacity={dark ? 0 : 1}
-        style={{ transform: `translate(${sunX}px, ${sunY}px)`, transition: 'opacity 1.8s ease, transform 2.2s cubic-bezier(.33,1,.68,1)' }}
+        style={{ transform: 'translate(40px, -196px)', transition: 'opacity 1.8s ease' }}
       >
         <circle cx="0" cy="0" r="155" fill="url(#sun)" />
         <g className="scene-rays">
@@ -811,7 +801,6 @@ export default function CinematicScene({
   dark = false,
   breathing = true,
   accident = false,
-  progress = 0.5,
 }) {
   const { couple = false, children = 0, leadIsFemale = false } = household;
   const kids = Math.min(Number(children) || 0, 3);
@@ -821,7 +810,7 @@ export default function CinematicScene({
   return (
     <svg className="scene-svg" viewBox="-366 -232 732 378" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <SceneDefs />
-      <Backdrop dark={dark} drift={drift} progress={progress} />
+      <Backdrop dark={dark} drift={drift} />
       <Hills drift={drift} />
 
       <g style={{ transform: `translateX(${drift * -1}px)`, transition: 'transform 2.4s cubic-bezier(.22,1,.36,1)' }}>
