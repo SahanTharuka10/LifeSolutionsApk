@@ -139,6 +139,10 @@ function drain() {
   token += 1;
   job = { ...next, token };
   releaseDuck = duckForVoice();
+  /* Here, not when the line was queued. A caller that puts its subtitle up
+     at queue time has it on screen while the previous line is still being
+     spoken — the words on the frame run ahead of the voice reading them. */
+  try { job.onStart?.(); } catch { /* the caller's problem, not ours */ }
   if (job.kind === 'line') routeLine(job);
   else routeDynamic(job);
 }
@@ -179,23 +183,26 @@ onUtteranceEnd(() => {
  */
 export function speakLine(id, lang = 'en', options = {}) {
   const text = id ? voiceLineText(id, lang) : null;
-  if (muted || voiceMode === 'silent' || !id) return silently(text, id, options.onEnd);
-  queue.push({ kind: 'line', id, text, lang, onEnd: options.onEnd });
+  if (muted || voiceMode === 'silent' || !id) return silently(text, id, options);
+  queue.push({ kind: 'line', id, text, lang, onStart: options.onStart, onEnd: options.onEnd });
   drain();
   return 'queued';
 }
 
 /** Speak words that could not be pre-recorded — a name, a number, a total. */
 export function speakDynamic(text, lang = 'en', options = {}) {
-  if (muted || voiceMode === 'silent' || !text) return silently(text, null, options.onEnd);
-  queue.push({ kind: 'dynamic', id: null, text, lang, onEnd: options.onEnd });
+  if (muted || voiceMode === 'silent' || !text) return silently(text, null, options);
+  queue.push({ kind: 'dynamic', id: null, text, lang, onStart: options.onStart, onEnd: options.onEnd });
   drain();
   return 'queued';
 }
 
-/** No audio, but the words still take their time so the script keeps pace. */
-function silently(text, id, onEnd) {
+/** No audio, but the words still take their time so the script keeps pace.
+    The subtitle still goes up: on a machine with no voice the caption is the
+    only thing carrying the line, so it is the last thing to drop. */
+function silently(text, id, { onStart, onEnd } = {}) {
   notifyState(false, null, id, 'silent');
+  try { onStart?.(); } catch { /* caller's problem */ }
   if (onEnd) {
     setTimeout(() => { try { onEnd(); } catch { /* caller's problem */ } }, readingTime(text));
   }
