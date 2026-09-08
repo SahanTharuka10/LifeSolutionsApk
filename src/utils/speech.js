@@ -16,8 +16,16 @@ let voices = [];
 const startListeners = new Set();
 const endListeners = new Set();
 
+/* `tuning` is the version of the defaults below. The pace was lowered after
+   advisors said the voice ran ahead of the words, and a stored config from
+   before that would have kept every existing machine on the old speed, so a
+   config written against older defaults keeps only the choices the advisor
+   made by hand. */
+const TUNING = 2;
+
 let speechConfig = {
-  rate: 0.78,
+  tuning: TUNING,
+  rate: 0.70,
   pitch: 1.06,
   volume: 1.0,
   selectedVoiceName: null,
@@ -28,8 +36,12 @@ const STORAGE_KEY = 'life_solution_speech_config';
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
-    const parsed = JSON.parse(saved);
-    speechConfig = { ...speechConfig, ...parsed };
+    const parsed = JSON.parse(saved) || {};
+    const carried = ['selectedVoiceName', 'volume'].filter((k) => parsed[k] !== undefined);
+    const kept = parsed.tuning === TUNING
+      ? parsed
+      : Object.fromEntries(carried.map((k) => [k, parsed[k]]));
+    speechConfig = { ...speechConfig, ...kept, tuning: TUNING };
   }
 } catch {
   /* use defaults */
@@ -74,7 +86,7 @@ if (synth && typeof synth.addEventListener === 'function') {
 
 export function getAvailableVoices() {
   if (!voices.length) refreshVoices();
-  return voices.map((v) => ({
+  return voices.filter(isLocal).map((v) => ({
     name: v.name,
     lang: v.lang,
     default: v.default,
@@ -106,6 +118,16 @@ export function setSelectedVoice(name) {
   saveSpeechConfig();
 }
 
+/* An "Online" voice streams from a server. That is a runtime network call in
+   disguise, which the app does not make (D1), so those engines are never
+   offered and never chosen — however good they sound. */
+const isLocal = (v) => v.localService !== false && !/online/i.test(v.name || '');
+
+/* Windows 11 installs these alongside the older SAPI voices and they are a
+   long way ahead of them. All are local; the streaming twins carry "Online"
+   in the name and are filtered out above. */
+const NATURAL_HINT = /natural|neural/i;
+
 const FEMALE_VOICES = [
   'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Michelle', 'Microsoft Ana',
   'Google UK English Female', 'Google US English',
@@ -118,32 +140,34 @@ const MALE_HINT = /(male|man|david|mark|george|james|ryan|guy|daniel|alex|fred|t
 function pickVoice(lang) {
   if (!voices.length) refreshVoices();
 
-  // 1. Explicit user selection if specified
+  // 1. Explicit user selection, as long as it is an engine on this machine
   if (speechConfig.selectedVoiceName) {
     const custom = voices.find((v) => v.name === speechConfig.selectedVoiceName);
-    if (custom) return custom;
+    if (custom && isLocal(custom)) return custom;
   }
 
   const want = lang === 'si' ? 'si' : 'en';
-  const pool = voices.filter((v) => v.lang?.toLowerCase().startsWith(want));
+  const pool = voices.filter((v) => v.lang?.toLowerCase().startsWith(want) && isLocal(v));
   if (!pool.length) return null;
 
-  // 2. Known-good female voice in preference order
+  // 2. The best installed voice, warmest first: a natural female engine, then
+  //    a natural one of any voice, then the known-good older names in order.
+  const female = pool.filter((v) => FEMALE_HINT.test(v.name || ''));
+  const naturalFemale = female.find((v) => NATURAL_HINT.test(v.name || ''));
+  if (naturalFemale) return naturalFemale;
+
+  const natural = pool.find((v) => NATURAL_HINT.test(v.name || '') && !MALE_HINT.test(v.name || ''));
+  if (natural) return natural;
+
   for (const name of FEMALE_VOICES) {
     const hit = pool.find((v) => v.name?.toLowerCase().includes(name.toLowerCase()));
     if (hit) return hit;
   }
 
-  // 3. Female hint match
-  const female = pool.filter((v) => FEMALE_HINT.test(v.name || ''));
-  if (female.length) {
-    return female.find((v) => /natural|neural|online/i.test(v.name)) || female[0];
-  }
-
-  // 4. Fallback neutral/any voice
+  // 3. Any female voice, then anything that is not obviously male
+  if (female.length) return female[0];
   const neutral = pool.filter((v) => !MALE_HINT.test(v.name || ''));
-  const rest = neutral.length ? neutral : pool;
-  return rest.find((v) => /natural|neural|online/i.test(v.name)) || rest[0];
+  return (neutral.length ? neutral : pool)[0];
 }
 
 export function voiceName(lang = 'en') {
@@ -154,6 +178,11 @@ export function hasVoiceFor(lang) {
   return !!pickVoice(lang);
 }
 
+/* An amount is grouped for the eye — 1 250 000 — but an engine reads the
+   groups as three separate numbers. The separators come out before it speaks,
+   so the figure is said as one. */
+const forSpeech = (text) => String(text).replace(/(\d)[\u00A0\u202F ](?=\d{3}(\D|$))/g, '$1');
+
 export function say(text, lang = 'en', options = {}) {
   if (!synth || !text) return;
   const voice = pickVoice(lang);
@@ -163,7 +192,7 @@ export function say(text, lang = 'en', options = {}) {
   const pitch = options.pitch ?? speechConfig.pitch;
   const volume = options.volume ?? speechConfig.volume;
 
-  const pieces = String(text)
+  const pieces = forSpeech(text)
     .split(/(?<=[.!?…])\s+|\s+—\s+/)
     .map((p) => p.trim())
     .filter(Boolean);

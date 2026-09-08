@@ -1,11 +1,18 @@
 /* Shared formatting helpers. */
 
-/** 1250000 -> "1,250,000" */
+/** The separator between groups of three. A no-break space, so a figure never
+    wraps across two lines. Declared above its first use on purpose. */
+export const GROUP_SPACE = '\u00A0';
+
+/** 1250000 -> "1 250 000", grouped the way an amount is typed into the app.
+    The speech engine takes the separators back out before reading a number. */
 export function num(n) {
-  return new Intl.NumberFormat('en-LK').format(Math.round(Number(n) || 0));
+  return new Intl.NumberFormat('en-LK')
+    .format(Math.round(Number(n) || 0))
+    .replace(/,/g, GROUP_SPACE);
 }
 
-/** 1250000 -> "LKR 1,250,000" */
+/** 1250000 -> "LKR 1 250 000" */
 export function money(n) {
   return `LKR ${num(n)}`;
 }
