@@ -11,9 +11,11 @@
    and for anything the advisor hears come out crooked.
 
    To fix a word: add the Sinhala on the left and the English
-   spelling that sounds right on the right. Hyphens separate
-   syllables and slow the voice down; no hyphen keeps it as one
-   English word. Nothing else in the app needs to change.
+   spelling that sounds right on the right. Write it the way it
+   should sound if it were an English word. Hyphens are welcome —
+   they make the entry readable — and they are stripped out again
+   before the engine sees it, because it treats every hyphen as the
+   start of a new word. Nothing else in the app needs to change.
 
    The key is the word exactly as it is written on screen, with
    no punctuation. Match is exact — a word with a different

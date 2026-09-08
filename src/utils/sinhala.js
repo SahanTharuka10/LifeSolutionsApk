@@ -15,8 +15,16 @@
    Sinhala is an abugida: a consonant carries an inherent "a"
    unless a vowel sign replaces it or hal kirīma (්) removes it.
    A dead consonant closes the syllable in front of it — ගන්න is
-   ga-n-na, said "gan-na" — and starts the word when there is no
-   syllable yet, so ප්‍රධාන is "pra-dhaa-na".
+   ga-n-na, written "ganna" — and starts the word when there is no
+   syllable yet, so ප්‍රධාන is "pradhaana".
+
+   The syllables run together on purpose. eSpeak NG speaks Sinhala,
+   so what a word should sound like can be measured rather than
+   guessed: phonemise the Sinhala with its `si` voice, phonemise a
+   spelling with `en-gb`, and compare. Over 60 lines of the script,
+   spelling by syllable — "pra-dhaa-na" — lands 76% away from the
+   Sinhala, and running them together lands 63%. Every hyphen makes
+   the engine start a new word, with a new stress on it.
 
    Words the table gets wrong, and every loan word, are listed in
    data/pronunciation.js instead. Add to that file, not this one.
@@ -90,7 +98,7 @@ function syllables(word) {
     push(cons + 'a');
   }
 
-  return (out.join('-') + pending).replace(/^-|-$/g, '');
+  return out.join('') + pending;
 }
 
 /**
