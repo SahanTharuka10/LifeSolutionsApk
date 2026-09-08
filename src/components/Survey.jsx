@@ -8,7 +8,7 @@ import { QUESTIONS, visibleQuestions, isAnswered } from '../data/questions';
 import { OPENING, helloSay, summary, SUMMARY_NOTE, TO_DREAMS } from '../data/jeni';
 import { onVoiceStateChange } from '../utils/voiceover';
 import { createDialogue } from '../utils/dialogue';
-import { sfxClick, sfxHover, sfxCardSelect, sfxPageTransition } from '../utils/audio';
+import { sfxClick, sfxCardSelect, sfxPageTransition } from '../utils/audio';
 import { t, firstName } from '../utils/format';
 
 /* ============================================================
@@ -207,7 +207,7 @@ const Survey = ({ lang, advisor }) => {
               {si ? 'ඔබ ගැන කුඩා ප්‍රශ්න කිහිපයක්' : 'A few short questions about you'}
             </h1>
           </div>
-          <button className="btn btn-ghost btn-sm no-print" onMouseEnter={sfxHover} onClick={restart}>
+          <button className="btn btn-ghost btn-sm no-print" onClick={restart}>
             <RotateCcw size={15} /> {si ? 'නැවත' : 'Restart'}
           </button>
         </header>
@@ -277,7 +277,7 @@ const Survey = ({ lang, advisor }) => {
                 <Info size={13} /> {t(SUMMARY_NOTE, lang)}
               </p>
 
-              <button className="btn btn-lg intake-cta" onMouseEnter={sfxHover} onClick={finish}>
+              <button className="btn btn-lg intake-cta" onClick={finish}>
                 <Sparkles size={18} />
                 <span className={si ? 'si' : ''}>
                   {si ? 'මගේ සිහින ගැන කතා කරමු' : 'Let us talk about my dreams'}

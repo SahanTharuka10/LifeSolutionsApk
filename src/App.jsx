@@ -21,9 +21,17 @@ import { setVoiceoverMuted, stopVoiceover } from './utils/voiceover';
 const ADMIN_USER = 'sahantharu2003';
 
 const SCORES_ITSELF = '/journey';
-/* Login is silent because the audio engine cannot legally make a sound
-   before the first click of the session, and the intro plays its own film. */
-const NO_BED = new Set(['/login', '/intro']);
+/* Silent screens.
+
+   Login, because the audio engine cannot legally make a sound before the
+   first click of the session. The intro, because it plays its own film.
+
+   Intake and the dream table, because they are data entry: the advisor is
+   typing a stranger's income and their children's ages while the client
+   watches, and anything repeating underneath that reads as a machine
+   beeping at them rather than as a room. The bed belongs on the screens
+   the client is being talked through, not the ones being filled in. */
+const NO_BED = new Set(['/login', '/intro', '/survey', '/dreams']);
 
 function ScrollToTop() {
   const { pathname } = useLocation();

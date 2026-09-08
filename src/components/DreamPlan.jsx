@@ -11,7 +11,7 @@ import { availableDreams, selectedDreams, dreamTotal } from '../data/dreams';
 import { PICK_REACTIONS, REMOVE_REACTION, FIRST_PICK, READY_TO_WATCH } from '../data/jeni';
 import { t, num, firstName } from '../utils/format';
 import {
-  sfxClick, sfxHover, sfxDreamAdd, sfxDreamRemove,
+  sfxClick, sfxDreamAdd, sfxDreamRemove,
   sfxCardSelect, sfxSparkle, sfxPageTransition
 } from '../utils/audio';
 import { speakLine } from '../utils/voiceover';
@@ -160,7 +160,6 @@ export default function DreamPlan({ lang }) {
                 key={h}
                 onClick={() => { sfxCardSelect(); setHorizon(h); }}
                 className={`horizon-btn${horizon === h ? ' on' : ''}`}
-                onMouseEnter={sfxHover}
               >
                 {si ? `අවුරුදු ${h}` : `${h} years`}
                 <span>{thisYear + 1}–{thisYear + h}</span>
@@ -192,7 +191,6 @@ export default function DreamPlan({ lang }) {
                 <button
                   className="dream-pick"
                   onClick={() => toggle(d)}
-                  onMouseEnter={sfxHover}
                   aria-pressed={picked}
                 >
                   <span className={`dream-tick${picked ? ' on' : ''}`} style={picked ? { background: d.color, borderColor: d.color } : undefined}>
@@ -266,7 +264,6 @@ export default function DreamPlan({ lang }) {
               </div>
               <button
                 className="btn btn-lg dream-cta"
-                onMouseEnter={sfxHover}
                 onClick={proceed}
               >
                 <Sparkles size={18} /> {si ? 'චිත්‍රපටය බලන්න' : 'Play the film'} <ArrowRight size={18} />

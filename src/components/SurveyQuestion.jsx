@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { Check, Pencil, ArrowRight } from 'lucide-react';
 import MoneyInput from './MoneyInput';
 import { GROUPS, isAnswered, answerText } from '../data/questions';
-import { sfxHover } from '../utils/audio';
 import { t } from '../utils/format';
 
 /* ============================================================
@@ -22,7 +21,7 @@ export function GroupHeader({ group, lang }) {
 export function AnsweredRow({ q, answers, lang, onEdit }) {
   const si = lang === 'SI';
   return (
-    <motion.button layout type="button" className="q-done" onClick={onEdit} onMouseEnter={sfxHover}>
+    <motion.button layout type="button" className="q-done" onClick={onEdit}>
       <span className="q-done-tick"><Check size={13} strokeWidth={3} /></span>
       <span className="q-done-text">
         <span className={si ? 'si q-done-label' : 'q-done-label'}>{t(q.label, lang)}</span>
@@ -44,7 +43,6 @@ function Choices({ q, lang, value, onPick }) {
             key={o.value}
             type="button"
             className={`q-choice${on ? ' on' : ''}${si ? ' si' : ''}`}
-            onMouseEnter={sfxHover}
             onClick={() => onPick(o.value)}
           >
             <span>{t(o, lang)}</span>
@@ -95,7 +93,7 @@ function FreeInput({ q, lang, value, onChange, onCommit }) {
         )}
       </div>
       {err && <p className={si ? 'si q-error' : 'q-error'}>{t(err, lang)}</p>}
-      <button className="btn btn-primary q-next" disabled={!ok} onMouseEnter={sfxHover} onClick={onCommit}>
+      <button className="btn btn-primary q-next" disabled={!ok} onClick={onCommit}>
         {si ? 'ඉදිරියට' : 'Continue'} <ArrowRight size={17} />
       </button>
     </>
@@ -125,7 +123,7 @@ function ChildRows({ lang, rows, onRow, onCommit, canCommit }) {
           </div>
         ))}
       </div>
-      <button className="btn btn-primary q-next" disabled={!canCommit} onMouseEnter={sfxHover} onClick={onCommit}>
+      <button className="btn btn-primary q-next" disabled={!canCommit} onClick={onCommit}>
         {si ? 'ඉදිරියට' : 'Continue'} <ArrowRight size={17} />
       </button>
     </>

@@ -13,12 +13,16 @@ versions follow Semantic Versioning.
   one variable file each — 206 kB for the set — fetched by `npm run fonts`
   and never asked for at runtime. Fonts are the second binary exception D2
   allows, and all three are SIL OFL 1.1.
-- **A calm score under the whole session.** Four slow chords, thirty-two
-  seconds round, warm rather than bright: the same unbroken piece from the
-  intake through to the plan, so the room is never silent while a family is
-  deciding something. It sits at `BED_AMBIENT` (0.055), roughly a third of
-  the film's bed, and drops to almost nothing whenever Jeni speaks. The
-  film still scores itself and the intro still carries its own audio.
+- **A calm score on the screens the client is talked through.** Four slow
+  chords, thirty-two seconds round, warm rather than bright. It sits at
+  `BED_AMBIENT` (0.055), roughly a third of the film's bed, and drops to
+  almost nothing whenever Jeni speaks. The film still scores itself and the
+  intro still carries its own audio.
+
+  Intake and the dream table stay silent, and their hover tones are gone.
+  Those two screens are data entry — the advisor is typing a stranger's
+  income and their children's ages while the client watches, and anything
+  repeating underneath that reads as a machine beeping at them.
 - **A smoke test that mounts every route.** `npm run smoke` loads the built
   app in Electron, seeds a complete session, and visits all eight routes at
   1024×680 in English, at 1920×1080 in Sinhala, and signed out — failing on

@@ -185,9 +185,10 @@ Everything is generated in code with the Web Audio API — `src/utils/audio.js`.
 No audio files ship with the app, so nothing to download and nothing to break
 offline.
 
-- A calm four-chord bed under the whole session — the same unbroken piece
-  from the intake to the plan, thirty-two seconds round and warm rather than
-  bright, so the room is never silent while a family is deciding something
+- A calm four-chord bed on the screens the client is talked through — thirty-
+  two seconds round, warm rather than bright. Intake and the dream table stay
+  silent: those are data entry, and anything repeating under someone typing
+  your income reads as a machine beeping at you
 - Soft chimes as each milestone lands
 - Tyre screech, impact and debris for the accident
 - A heart monitor, then a flat line
