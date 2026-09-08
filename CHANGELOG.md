@@ -3,6 +3,14 @@
 All notable changes to Life Solution. Format follows Keep a Changelog;
 versions follow Semantic Versioning.
 
+## [2.0.0] — 2026-09-08
+
+Everything from here down to 1.0.0 ships in this release: the film that opens
+the session, Jeni herself, the card-stack intake, the scored soundtrack and the
+four voice routes. `package.json` is stamped 2.0.0, so the installer no longer
+reports the version of the release before it — the open item left at the end of
+the section below.
+
 ## The name in the film, the details on the card stack
 
 ### Added
@@ -40,6 +48,12 @@ versions follow Semantic Versioning.
   the last frame. The cut is timed from where playback actually is rather than
   from `timeupdate`, which only fires four times a second, and the timer is
   cleared on pause and on unmount.
+
+### Changed
+- **The installer is rebuilt and stamped 2.0.0**
+  (`release/Life Solution Setup 2.0.0.exe`, 95 MB). It carries the three intro
+  films and the narration inside `app.asar`. It is still unsigned and still uses
+  the default Electron icon.
 
 ### Removed
 - **The spoken opening.** `jeni_ask_name` and the three greeting lines
