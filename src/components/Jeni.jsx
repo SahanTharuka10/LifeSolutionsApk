@@ -11,21 +11,21 @@ import { t } from '../utils/format';
    goal table.
    ============================================================ */
 
-/** Her face. Drawn, like everything else here, rather than shipped. */
+/** Her face, the same machine as the full figure, at thread size. */
 export function JeniAvatar({ size = 56, speaking = false }) {
   return (
     <span className={`jeni-avatar${speaking ? ' speaking' : ''}`} style={{ width: size, height: size }}>
       <svg viewBox="-34 -34 68 68" aria-hidden="true">
         <defs>
-          <radialGradient id="jeni-skin" cx="36%" cy="28%">
-            <stop offset="0%" stopColor="#FFE6CE" />
-            <stop offset="60%" stopColor="#F4C49B" />
-            <stop offset="100%" stopColor="#D9A175" />
-          </radialGradient>
-          <radialGradient id="jeni-hair" cx="34%" cy="22%">
-            <stop offset="0%" stopColor="#4A3550" />
-            <stop offset="60%" stopColor="#2E2136" />
-            <stop offset="100%" stopColor="#1D1424" />
+          <linearGradient id="jeni-shell" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stopColor="#F4F8FF" />
+            <stop offset="45%" stopColor="#CBD9F2" />
+            <stop offset="100%" stopColor="#8FA6CE" />
+          </linearGradient>
+          <radialGradient id="jeni-eye" cx="42%" cy="36%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="36%" stopColor="#8FD9FF" />
+            <stop offset="100%" stopColor="#2E86D8" />
           </radialGradient>
           <linearGradient id="jeni-ring" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#E8BC4E" />
@@ -34,29 +34,32 @@ export function JeniAvatar({ size = 56, speaking = false }) {
         </defs>
 
         <circle cx="0" cy="0" r="32" fill="none" stroke="url(#jeni-ring)" strokeWidth="2" opacity=".85" />
-        <circle cx="0" cy="0" r="28" fill="#132444" />
+        <circle cx="0" cy="0" r="28" fill="#101F3C" />
 
-        {/* hair behind */}
-        <path d="M-22 2 C-24 -20 -12 -27 0 -27 C12 -27 24 -20 22 2 C22 12 18 20 14 24 L-14 24 C-18 20 -22 12 -22 2 Z" fill="url(#jeni-hair)" />
-        {/* face */}
-        <ellipse cx="0" cy="-1" rx="15.5" ry="16.5" fill="url(#jeni-skin)" />
-        {/* fringe */}
-        <path d="M-16 -4 C-17 -18 -9 -24 0 -24 C9 -24 17 -18 16 -4 C13 -13 8 -16 0 -16 C-8 -16 -13 -13 -16 -4 Z" fill="url(#jeni-hair)" />
-        {/* brows and eyes */}
-        <path d="M-9.5 -6.5 Q-6 -9 -2.5 -6.5" stroke="#3A2C26" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        <path d="M2.5 -6.5 Q6 -9 9.5 -6.5" stroke="#3A2C26" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        <ellipse cx="-5.6" cy="-1" rx="3.2" ry="3.6" fill="#fff" />
-        <ellipse cx="5.6" cy="-1" rx="3.2" ry="3.6" fill="#fff" />
-        <circle cx="-5.4" cy="-.6" r="2.2" fill="#4A3324" />
-        <circle cx="5.8" cy="-.6" r="2.2" fill="#4A3324" />
-        <circle cx="-4.7" cy="-1.6" r=".9" fill="#fff" />
-        <circle cx="6.5" cy="-1.6" r=".9" fill="#fff" />
-        {/* cheeks and a small, steady smile */}
-        <ellipse cx="-10" cy="4" rx="3" ry="2" fill="#F0907F" opacity=".38" />
-        <ellipse cx="10" cy="4" rx="3" ry="2" fill="#F0907F" opacity=".38" />
-        <path d="M-4.5 7.5 Q0 11 4.5 7.5" stroke="#8E4038" strokeWidth="1.7" fill="none" strokeLinecap="round" />
-        {/* collar */}
-        <path d="M-15 24 Q0 30 15 24 L15 30 L-15 30 Z" fill="#2C4680" />
+        {/* antenna */}
+        <rect x="-1.4" y="-27" width="2.8" height="7" rx="1.4" fill="#7C93BE" />
+        <circle cx="0" cy="-28" r="3.4" fill="#E8BC4E" />
+
+        {/* ear pods */}
+        <rect x="-27" y="-8" width="6" height="16" rx="3" fill="#22396E" />
+        <rect x="21" y="-8" width="6" height="16" rx="3" fill="#22396E" />
+
+        {/* helmet and visor */}
+        <rect x="-21" y="-20" width="42" height="40" rx="14" fill="url(#jeni-shell)" />
+        <path d="M-21 -6 q0 -14 11 -14 h20 q11 0 11 14 q-21 -8 -42 0 Z" fill="#FFFFFF" opacity=".55" />
+        <rect x="-16" y="-15" width="32" height="29" rx="11" fill="#0A1428" />
+        <rect x="-16" y="-15" width="32" height="29" rx="11" fill="none" stroke="url(#jeni-ring)" strokeWidth="1.2" opacity=".7" />
+
+        {/* eyes, and the equaliser that only moves with audio */}
+        <ellipse cx="-7" cy="-3.5" rx="4.4" ry="4.8" fill="url(#jeni-eye)" />
+        <ellipse cx="7" cy="-3.5" rx="4.4" ry="4.8" fill="url(#jeni-eye)" />
+        <circle cx="-8.4" cy="-5.2" r="1.3" fill="#FFFFFF" opacity=".95" />
+        <circle cx="5.6" cy="-5.2" r="1.3" fill="#FFFFFF" opacity=".95" />
+        <g className="jeni-avatar-eq">
+          <rect x="-7.5" y="6" width="2.4" height="4" rx="1.2" fill="#8FD9FF" />
+          <rect x="-1.2" y="5" width="2.4" height="6" rx="1.2" fill="#BDEBFF" />
+          <rect x="5.1" y="6" width="2.4" height="4" rx="1.2" fill="#8FD9FF" />
+        </g>
       </svg>
     </span>
   );

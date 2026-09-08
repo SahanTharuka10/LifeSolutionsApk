@@ -140,6 +140,23 @@
   100% { transform: scale(1.16); opacity: 0; }
 }
 
+/* The three bars on her visor answer to audio and nothing else. */
+.jeni-avatar-eq rect { transform-origin: 0px 10px; transform: scaleY(.35); opacity: .45; }
+.jeni-avatar.speaking .jeni-avatar-eq rect { opacity: 1; }
+.jeni-avatar.speaking .jeni-avatar-eq rect:nth-child(1) { animation: jeni-eq .46s ease-in-out infinite; }
+.jeni-avatar.speaking .jeni-avatar-eq rect:nth-child(2) { animation: jeni-eq .38s ease-in-out infinite .05s; }
+.jeni-avatar.speaking .jeni-avatar-eq rect:nth-child(3) { animation: jeni-eq .52s ease-in-out infinite .02s; }
+@keyframes jeni-eq {
+  0%, 100% { transform: scaleY(.3); }
+  35%      { transform: scaleY(1); }
+  70%      { transform: scaleY(.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jeni-avatar.speaking::after,
+  .jeni-avatar.speaking .jeni-avatar-eq rect { animation: none; }
+  .jeni-avatar.speaking .jeni-avatar-eq rect { transform: scaleY(.7); }
+}
+
 .jeni-thread {
   flex: 1 1 auto; min-height: 0;
   overflow-y: auto;
@@ -227,29 +244,62 @@
 .jc { position: relative; flex-shrink: 0; max-width: 100%; }
 .jc-svg { width: 100%; height: auto; display: block; overflow: visible; }
 
-/* She breathes whether or not anyone is talking to her. */
-.jc-body {
-  transform-origin: 50% 100%;
-  animation: jc-breathe 4.4s ease-in-out infinite;
+/* She hovers the whole time, and the shadow tightens as she rises. */
+.jc-float {
+  transform-origin: 50% 60%;
+  animation: jc-hover 4.6s ease-in-out infinite;
 }
-@keyframes jc-breathe {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50%      { transform: translateY(-1.5px) scaleY(1.012); }
-}
-
-/* and shifts her weight now and then */
-.jc-head {
-  transform-origin: 50% 90%;
-  animation: jc-sway 7.5s ease-in-out infinite;
-}
-@keyframes jc-sway {
-  0%, 100% { transform: rotate(-1.1deg) translateX(-1px); }
-  50%      { transform: rotate(1.1deg) translateX(1px); }
+@keyframes jc-hover {
+  0%, 100% { transform: translateY(0) rotate(-.5deg); }
+  50%      { transform: translateY(-7px) rotate(.5deg); }
 }
 
-/* the blink: lids drop, twice, on an uneven cycle so it reads as real */
+.jc-shadow { transform-origin: 50% 80px; animation: jc-shadow 4.6s ease-in-out infinite; }
+@keyframes jc-shadow {
+  0%, 100% { transform: scale(1); opacity: .38; }
+  50%      { transform: scale(.86); opacity: .24; }
+}
+
+/* the hands drift a beat behind the body, and out of step with each other */
+.jc-hand-l { animation: jc-hand 4.6s ease-in-out infinite .35s; }
+.jc-hand-r { animation: jc-hand 4.6s ease-in-out infinite .6s; }
+@keyframes jc-hand {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-4px) rotate(3deg); }
+}
+
+/* the core and the antenna are her pulse: always on, never hurried */
+.jc-core, .jc-core-glow { transform-origin: 0px 20px; }
+.jc-core-glow { animation: jc-pulse 3.4s ease-in-out infinite; }
+.jc-antenna-bulb { transform-origin: 0px -129px; animation: jc-pulse 3.4s ease-in-out infinite .2s; }
+@keyframes jc-pulse {
+  0%, 100% { opacity: .55; transform: scale(.9); }
+  50%      { opacity: 1;   transform: scale(1.08); }
+}
+
+.jc-glow { animation: jc-ambient 6s ease-in-out infinite; }
+.jc-thrust { transform-origin: 0px 54px; animation: jc-thrust 4.6s ease-in-out infinite; }
+.jc-visor-glow { transform-origin: 0px -80px; animation: jc-ambient 5s ease-in-out infinite; }
+@keyframes jc-thrust {
+  0%, 100% { opacity: .9; transform: scaleY(1); }
+  50%      { opacity: .55; transform: scaleY(.7); }
+}
+@keyframes jc-ambient {
+  0%, 100% { opacity: .75; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.04); }
+}
+
+/* the visor scanlines creep, the way a screen refreshing does */
+.jc-scan { animation: jc-scan 7s linear infinite; }
+@keyframes jc-scan {
+  0%   { transform: translateY(-4px); opacity: .06; }
+  50%  { transform: translateY(4px);  opacity: .16; }
+  100% { transform: translateY(-4px); opacity: .06; }
+}
+
+/* the blink: shutters drop over both eyes, twice, on an uneven cycle */
 .jc-lids {
-  transform-origin: 50% 0%;
+  transform-origin: 50% -95px;
   transform: scaleY(0);
   animation: jc-blink 6.2s ease-in-out infinite;
 }
@@ -261,96 +311,91 @@
   99%           { transform: scaleY(0); }
 }
 
-/* the arm rests unless she is making a point */
-.jc-arm { transform-origin: 72% 62%; transition: transform .5s var(--ease); }
-.jc .speaking .jc-arm, .jc.speaking .jc-arm {
-  animation: jc-gesture 2.6s ease-in-out infinite;
+/* ---------- while there is audio ---------- */
+
+/* The mouth is five bars and nothing else moves them: no audio, no bars. */
+.jc-mouth rect { transform-origin: 0px -58px; transform: scaleY(.18); opacity: .35; }
+.jc.speaking .jc-mouth rect { opacity: 1; }
+.jc.speaking .jc-mouth .b1 { animation: jc-eq .50s ease-in-out infinite .00s; }
+.jc.speaking .jc-mouth .b2 { animation: jc-eq .43s ease-in-out infinite .06s; }
+.jc.speaking .jc-mouth .b3 { animation: jc-eq .38s ease-in-out infinite .02s; }
+.jc.speaking .jc-mouth .b4 { animation: jc-eq .46s ease-in-out infinite .09s; }
+.jc.speaking .jc-mouth .b5 { animation: jc-eq .53s ease-in-out infinite .04s; }
+@keyframes jc-eq {
+  0%, 100% { transform: scaleY(.25); }
+  30%      { transform: scaleY(1); }
+  60%      { transform: scaleY(.45); }
+  80%      { transform: scaleY(.85); }
+}
+
+/* she leans into the sentence, the halo lifts, the ear rings run */
+.jc.speaking .jc-head { animation: jc-lean 3.1s ease-in-out infinite; }
+.jc.speaking .jc-float { animation: jc-hover 3.2s ease-in-out infinite; }
+.jc.speaking .jc-core-glow { animation: jc-pulse 1.5s ease-in-out infinite; }
+.jc.speaking .jc-ear-ring { animation: jc-ring 1.5s ease-in-out infinite; }
+.jc.speaking .jc-hand-r { animation: jc-gesture 2.6s ease-in-out infinite; }
+@keyframes jc-lean {
+  0%, 100% { transform: rotate(-1.4deg) translateX(-1px); }
+  50%      { transform: rotate(1.4deg) translateX(1px); }
+}
+@keyframes jc-ring {
+  0%, 100% { opacity: .5; transform: scale(.9); }
+  50%      { opacity: 1;  transform: scale(1.15); }
 }
 @keyframes jc-gesture {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  40%      { transform: rotate(-13deg) translateY(-7px); }
-  70%      { transform: rotate(-7deg) translateY(-3px); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40%      { transform: translateY(-11px) rotate(-11deg); }
+  70%      { transform: translateY(-5px) rotate(-5deg); }
 }
-
-/* the mouth is shut until there is audio */
-.jc-open, .jc-teeth { opacity: 0; transform-origin: 0px -6px; }
-.jc-lips { opacity: 1; }
-
-.jc.speaking .jc-lips { opacity: 0; }
-.jc.speaking .jc-open {
-  opacity: 1;
-  animation: jc-talk .42s ease-in-out infinite;
-}
-.jc.speaking .jc-teeth {
-  opacity: .9;
-  animation: jc-teeth .42s ease-in-out infinite;
-}
-/* Five shapes on an uneven cycle, so the jaw reads as syllables
-   rather than a shutter opening and closing on the beat. */
-@keyframes jc-talk {
-  0%, 100% { transform: scaleY(.30) scaleX(.92); }
-  18%      { transform: scaleY(1)   scaleX(1); }
-  38%      { transform: scaleY(.48) scaleX(.95); }
-  58%      { transform: scaleY(.86) scaleX(1.03); }
-  78%      { transform: scaleY(.40) scaleX(.94); }
-}
-@keyframes jc-teeth {
-  0%, 100% { transform: translateY(.6px); opacity: .55; }
-  18%      { transform: translateY(-.4px); opacity: .95; }
-  58%      { transform: translateY(-.2px); opacity: .85; }
-}
-
-/* she leans in, and her brows carry the sentence with her */
-.jc.speaking .jc-head { animation: jc-sway 3.4s ease-in-out infinite; }
-.jc.speaking .jc-body { animation: jc-breathe 3.2s ease-in-out infinite; }
-.jc.speaking .jc-glow { animation: jc-listen 2.2s ease-in-out infinite; }
-.jc.speaking .jc-brows { animation: jc-brows 3.1s ease-in-out infinite; }
-@keyframes jc-listen {
-  0%, 100% { opacity: .7; transform: scale(1); }
-  50%      { opacity: 1;  transform: scale(1.05); }
-}
-.jc-brows { transform-origin: 50% -38px; }
-@keyframes jc-brows {
-  0%, 100% { transform: translateY(0); }
-  30%      { transform: translateY(-1.6px); }
-  62%      { transform: translateY(-.5px); }
-}
+.jc-ear-ring { transform-origin: -46px -77px; }
+.jc-ear-r .jc-ear-ring { transform-origin: 46px -77px; }
 
 /* ---------- waiting on the client ---------- */
 
-/* Head tilted, brows up, glow steady: she is listening, not idle. */
+/* Head tilted, eyes wide, the pulse slowed: attention, not idling. */
 .jc.listening .jc-head { animation: jc-attend 6s ease-in-out infinite; }
-.jc.listening .jc-brows { transform: translateY(-1.2px); }
+.jc.listening .jc-eyes { transform: scale(1.06); transform-origin: 0px -84px; }
+.jc.listening .jc-ear-ring { animation: jc-ring 2.6s ease-in-out infinite; }
 @keyframes jc-attend {
-  0%, 100% { transform: rotate(-3deg) translateX(-1.5px); }
+  0%, 100% { transform: rotate(-3.4deg) translateX(-1.5px); }
   50%      { transform: rotate(-1.4deg) translateX(.5px); }
 }
 
 /* ---------- the wave she opens with ---------- */
 
-.jc.greeting .jc-arm { animation: jc-wave 1.25s ease-in-out 3; }
+.jc.greeting .jc-hand-r { animation: jc-wave 1.25s ease-in-out 3; }
 @keyframes jc-wave {
-  0%       { transform: rotate(0deg) translateY(0); }
-  14%      { transform: rotate(-36deg) translateY(-19px); }
-  33%      { transform: rotate(-15deg) translateY(-20px); }
-  52%      { transform: rotate(-38deg) translateY(-19px); }
-  71%      { transform: rotate(-16deg) translateY(-20px); }
-  86%      { transform: rotate(-32deg) translateY(-18px); }
-  100%     { transform: rotate(0deg) translateY(0); }
+  0%   { transform: translateY(0) rotate(0deg); }
+  14%  { transform: translateY(-34px) rotate(-30deg); }
+  33%  { transform: translateY(-36px) rotate(12deg); }
+  52%  { transform: translateY(-34px) rotate(-30deg); }
+  71%  { transform: translateY(-36px) rotate(12deg); }
+  86%  { transform: translateY(-30px) rotate(-18deg); }
+  100% { transform: translateY(0) rotate(0deg); }
 }
-/* and the nod that goes with it */
-.jc.greeting .jc-head { animation: jc-greet 1.25s ease-in-out 2; }
+/* and the hop that goes with it */
+.jc.greeting .jc-float { animation: jc-greet 1.25s ease-in-out 2; }
 @keyframes jc-greet {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  28%      { transform: rotate(3.4deg) translateY(1.6px); }
-  62%      { transform: rotate(-2.2deg) translateY(0); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  28%      { transform: translateY(-12px) rotate(2.6deg); }
+  62%      { transform: translateY(-3px) rotate(-1.8deg); }
 }
 
-/* With motion turned down her mouth simply stays closed — the caption
-   bar and the typing dots carry the fact that she is speaking. */
+/* With motion turned down she holds still and lit: the eyes, the core and
+   the antenna stay on, the caption bar carries the fact that she is
+   speaking, and nothing on the screen moves. */
 @media (prefers-reduced-motion: reduce) {
-  .jc.speaking .jc-lips { opacity: 1; }
-  .jc.speaking .jc-open, .jc.speaking .jc-teeth { opacity: 0; }
+  .jc-float, .jc-shadow, .jc-hand-l, .jc-hand-r, .jc-core-glow, .jc-antenna-bulb,
+  .jc-glow, .jc-thrust, .jc-visor-glow, .jc-scan, .jc-lids, .jc-head, .jc-ear-ring, .jc-mouth rect,
+  .jc.speaking .jc-float, .jc.speaking .jc-head, .jc.speaking .jc-hand-r,
+  .jc.speaking .jc-mouth .b1, .jc.speaking .jc-mouth .b2, .jc.speaking .jc-mouth .b3,
+  .jc.speaking .jc-mouth .b4, .jc.speaking .jc-mouth .b5,
+  .jc.listening .jc-head, .jc.listening .jc-ear-ring,
+  .jc.greeting .jc-float, .jc.greeting .jc-hand-r {
+    animation: none;
+  }
+  .jc-lids { transform: scaleY(0); }
+  .jc.speaking .jc-mouth rect { transform: scaleY(.6); }
 }
 
 /* ============================================================
