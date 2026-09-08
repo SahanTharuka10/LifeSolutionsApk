@@ -90,10 +90,15 @@
   --dur: calc(260ms * var(--motion));
   --dur-slow: calc(520ms * var(--motion));
 
-  /* ---- type ---- */
-  --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'Outfit', 'Segoe UI', system-ui, sans-serif;
-  --font-si: 'Noto Sans Sinhala', 'Iskoola Pota', 'Segoe UI', sans-serif;
+  /* ---- type ----
+     All three faces are bundled (src/fonts/), and each is declared over the
+     range of characters it actually covers: Latin from Inter and Outfit,
+     Sinhala from Noto. Because every stack ends in Noto Sans Sinhala, a
+     Sinhala word renders correctly even on a surface that forgot its `.si`
+     class — the browser resolves the face per character, not per element. */
+  --font-ui: 'Inter', 'Noto Sans Sinhala', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', 'Noto Sans Sinhala', 'Segoe UI', system-ui, sans-serif;
+  --font-si: 'Noto Sans Sinhala', 'Inter', 'Iskoola Pota', 'Segoe UI', sans-serif;
 
   color-scheme: dark;
 }
@@ -124,8 +129,10 @@ body {
   line-height: 1.6;
 }
 
-/* Sinhala needs a larger base and looser leading or it clips. */
-[lang="si"], .si { font-family: var(--font-si); line-height: 1.85; font-size: 1.04em; }
+/* Sinhala needs a larger base and looser leading or it clips. Scoped to the
+   class rather than the lang attribute: the attribute now sits on <html> for
+   screen readers, and matching it here would resize the whole app. */
+.si { font-family: var(--font-si); line-height: 1.85; font-size: 1.04em; }
 
 h1, h2, h3, h4, .display {
   font-family: var(--font-display);
