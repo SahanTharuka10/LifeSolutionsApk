@@ -11,7 +11,7 @@ import { availableDreams, selectedDreams, dreamTotal } from '../data/dreams';
 import { PICK_REACTIONS, REMOVE_REACTION, FIRST_PICK, READY_TO_WATCH } from '../data/jeni';
 import { t, num, firstName } from '../utils/format';
 import {
-  stopMusic, sfxClick, sfxHover, sfxDreamAdd, sfxDreamRemove,
+  sfxClick, sfxHover, sfxDreamAdd, sfxDreamRemove,
   sfxCardSelect, sfxSparkle, sfxPageTransition
 } from '../utils/audio';
 import { speakLine } from '../utils/voiceover';
@@ -48,9 +48,6 @@ export default function DreamPlan({ lang }) {
     } catch { /* start fresh */ }
     setHydrated(true);
   }, [record?.id]);
-
-  // Nothing plays behind Jeni. The film is the only scored screen.
-  useEffect(() => { stopMusic(0.8); }, []);
 
   const hasClient = !!record?.answers?.fullName;
   useEffect(() => {

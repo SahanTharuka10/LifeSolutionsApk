@@ -12,9 +12,18 @@ import ProblemBoard from './components/ProblemBoard';
 import SoundVoiceStudio from './components/SoundVoiceStudio';
 import VoiceCaptionOverlay from './components/VoiceCaptionOverlay';
 import VideoIntro from './components/VideoIntro';
-import { setMuted, stopMusic, sfxClick, sfxHover, sfxPageTransition } from './utils/audio';
+import {
+  setMuted, startMusic, stopMusic, BED_AMBIENT,
+  sfxClick, sfxHover, sfxPageTransition,
+} from './utils/audio';
+import { setVoiceoverMuted, stopVoiceover } from './utils/voiceover';
 
 const ADMIN_USER = 'sahantharu2003';
+
+const SCORES_ITSELF = '/journey';
+/* Login is silent because the audio engine cannot legally make a sound
+   before the first click of the session, and the intro plays its own film. */
+const NO_BED = new Set(['/login', '/intro']);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -63,10 +72,20 @@ function Chrome({ onBare }) {
   return null;
 }
 
-function MusicGuard({ onRoute }) {
+function RouteWatch({ onRoute }) {
   const { pathname } = useLocation();
   useEffect(() => { onRoute(pathname); }, [pathname, onRoute]);
   return null;
+}
+
+/* The speaker button is the one control a client sees, so it has to mean
+   silence. Synthesised sound runs through the Web Audio master gain, but
+   narration is an <audio> element and the speech engine, neither of which
+   that gain can reach — all three are switched here together. */
+function silence(off) {
+  setMuted(off);
+  setVoiceoverMuted(off);
+  if (off) { stopVoiceover(); stopMusic(0.3); }
 }
 
 const App = () => {
@@ -76,6 +95,7 @@ const App = () => {
   const [bare, setBare] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [route, setRoute] = useState('/');
   const isAdmin = user?.username === ADMIN_USER;
 
   useEffect(() => {
@@ -86,7 +106,7 @@ const App = () => {
     const savedLang = localStorage.getItem('life_solution_lang');
     if (savedLang) setLang(savedLang);
     const savedSound = localStorage.getItem('life_solution_sound');
-    if (savedSound === 'off') { setSoundOn(false); setMuted(true); }
+    if (savedSound === 'off') { setSoundOn(false); silence(true); }
     setAuthReady(true);
   }, []);
 
@@ -97,10 +117,15 @@ const App = () => {
 
   const handleLogout = () => {
     sfxClick();
+    stopVoiceover();
     stopMusic(0.3);
     setUser(null);
     localStorage.removeItem('life_solution_user');
   };
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'SI' ? 'si' : 'en';
+  }, [lang]);
 
   const toggleLang = (val) => {
     sfxClick();
@@ -109,12 +134,12 @@ const App = () => {
   };
 
   const toggleSound = () => {
-    sfxClick();
     const next = !soundOn;
+    // The click is the confirmation, so it plays on the way on and is
+    // deliberately swallowed on the way off.
+    if (next) { silence(false); sfxClick(); } else { sfxClick(); silence(true); }
     setSoundOn(next);
-    setMuted(!next);
     localStorage.setItem('life_solution_sound', next ? 'on' : 'off');
-    if (!next) stopMusic(0.3);
   };
 
   const openStudio = () => {
@@ -122,11 +147,20 @@ const App = () => {
     setStudioOpen(true);
   };
 
-  const handleRoute = React.useCallback((pathname) => {
-    // The film is the only screen scored. Everywhere else the client is
-    // being spoken to, and a bed under Jeni's voice only muddies it.
-    if (pathname !== '/journey') stopMusic(0.6);
-  }, []);
+  /* The calm bed follows the client through the session and is the same
+     unbroken piece from one screen to the next — asking for a mood that is
+     already running is a no-op, so nothing restarts on navigation. It sits
+     far under speech and drops further while Jeni is talking.
+
+     Two screens are left out: the film scores itself, and the intro carries
+     the audio of its own video. So does the studio, for as long as it is
+     open — the advisor is auditioning moods in there, and this would talk
+     over them. Closing it hands the session's own score back. */
+  useEffect(() => {
+    if (studioOpen || route === SCORES_ITSELF) return;
+    if (!soundOn || NO_BED.has(route)) { stopMusic(0.6); return; }
+    startMusic('ambient', BED_AMBIENT);
+  }, [route, soundOn, studioOpen]);
 
   const si = lang === 'SI';
 
@@ -191,7 +225,7 @@ const App = () => {
 
         <main className="app-main">
           <ScrollToTop />
-          <MusicGuard onRoute={handleRoute} />
+          <RouteWatch onRoute={setRoute} />
           <Chrome onBare={setBare} />
           <Routes>
             <Route path="/login" element={user ? <Navigate to={sessionStorage.getItem('ls_intro_watched') === 'true' ? '/survey' : '/intro'} replace /> : <Login onLogin={handleLogin} lang={lang} toggleLang={toggleLang} />} />

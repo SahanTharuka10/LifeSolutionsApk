@@ -8,7 +8,7 @@ import { QUESTIONS, visibleQuestions, isAnswered } from '../data/questions';
 import { OPENING, helloSay, summary, SUMMARY_NOTE, TO_DREAMS } from '../data/jeni';
 import { onVoiceStateChange } from '../utils/voiceover';
 import { createDialogue } from '../utils/dialogue';
-import { stopMusic, sfxClick, sfxHover, sfxCardSelect, sfxPageTransition } from '../utils/audio';
+import { sfxClick, sfxHover, sfxCardSelect, sfxPageTransition } from '../utils/audio';
 import { t, firstName } from '../utils/format';
 
 /* ============================================================
@@ -64,7 +64,6 @@ const Survey = ({ lang, advisor }) => {
   langRef.current = lang;
 
   useEffect(() => onVoiceStateChange((s) => setSpeaking(s.speaking)), []);
-  useEffect(() => { stopMusic(0.8); }, []);
   useEffect(() => { localStorage.setItem(DRAFT_KEY, JSON.stringify(answers)); }, [answers]);
 
   const says = useCallback((...steps) => {
