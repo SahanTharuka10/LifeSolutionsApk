@@ -248,8 +248,10 @@ const App = () => {
           </Routes>
         </main>
 
-        {/* Global Floating Voice Subtitle Caption Bar */}
-        <VoiceCaptionOverlay lang={lang} />
+        {/* The spoken line, captioned, everywhere except the film — that
+            screen writes its own caption in the client's own names and
+            numbers, and two subtitles on one frame is one too many. */}
+        {route !== SCORES_ITSELF && <VoiceCaptionOverlay lang={lang} />}
 
         {/* Studio Modal */}
         <SoundVoiceStudio
